@@ -8534,9 +8534,8 @@
         </p>
 
         <div class="form-group" style="margin-bottom: 0.5rem;">
-          <label class="form-label">Masukkan Kode Hapus <span class="req">*</span></label>
-          <input type="text" class="form-control" id="inputDeleteCode" placeholder="Contoh: 123456" style="font-family: var(--font-mono); font-size: 1.1rem; text-align: center; letter-spacing: 0.2em; font-weight: 700;">
-          <div class="form-help" style="color: #64748b;">(Petunjuk: Kode otorisasi hapus sistem adalah <strong>123456</strong>)</div>
+          <label class="form-label">Masukkan Kata Sandi Hapus Data <span class="req">*</span></label>
+          <input type="password" class="form-control" id="inputDeleteCode" placeholder="Masukkan Kata Sandi" style="font-family: var(--font-mono); font-size: 1.1rem; text-align: center; letter-spacing: 0.2em; font-weight: 700;" onkeydown="if(event.key==='Enter'){event.preventDefault();executeDeleteWithCode();}">
         </div>
 
         <div id="deleteErrorMessage" style="color: var(--danger); font-size: 0.8rem; font-weight: 700; margin-top: 0.75rem; display: none;"></div>
@@ -9120,6 +9119,32 @@
     </div>
   </div>
 
+  <!-- Modal Kata Sandi Perubahan (Simpan Pengaturan & Edit Data) -->
+  <div class="modal-backdrop" id="modalActionPasswordGate" style="z-index: 20050 !important;">
+    <div class="modal-dialog modal-sm" style="max-width: 400px;">
+      <div class="modal-header" style="background: linear-gradient(135deg, #20409a 0%, #172b6b 100%); color: #ffffff; border-bottom: none; border-radius: var(--radius-lg) var(--radius-lg) 0 0;">
+        <h3 id="actionPasswordGateTitle" style="color: #ffffff; margin: 0; font-size: 0.98rem;">Kata Sandi Perubahan</h3>
+        <button type="button" class="modal-close-btn" onclick="closeModal('modalActionPasswordGate')" style="color: #ffffff; background: rgba(255,255,255,0.18);">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="padding: 1.25rem;">
+        <p id="actionPasswordGateDesc" style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.85rem;">
+          Masukkan kata sandi perubahan untuk melanjutkan tindakan ini.
+        </p>
+        <div class="form-group" style="margin-bottom: 0.4rem;">
+          <label class="form-label">Kata Sandi Perubahan <span class="req">*</span></label>
+          <input type="password" class="form-control" id="actionPasswordInput" placeholder="Masukkan Kata Sandi" style="font-family: var(--font-mono); font-size: 1.05rem; text-align: center; letter-spacing: 0.2em; font-weight: 700;" onkeydown="if(event.key==='Enter'){event.preventDefault();submitActionPasswordGate();}">
+        </div>
+        <div id="actionPasswordError" style="color: var(--danger); font-size: 0.78rem; font-weight: 700; margin-top: 0.6rem; display: none;"></div>
+      </div>
+      <div class="modal-footer" style="background: #f8fafc;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modalActionPasswordGate')">Batal</button>
+        <button type="button" class="btn btn-primary" onclick="submitActionPasswordGate()">Verifikasi</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Sukses Simpan Profil (Motion Centang Biru) -->
   <div class="modal-backdrop" id="modalProfileSaveSuccess">
     <div class="modal-dialog modal-success-dialog" style="max-width: 430px; width: 90%; background: #ffffff; border-radius: 16px; padding: 2.2rem 1.75rem 2rem 1.75rem; text-align: center; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25); animation: popSuccessIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
@@ -9471,7 +9496,43 @@
 
     const STORAGE_KEY = 'ESTIMATOR_PROJECT_DATABASE_WEB2_ZERO_2026';
     const AUTH_SESSION_KEY = 'ESTIMATOR_AUTH_SESSION_USER';
-    const DELETE_SECRET_CODE = '123456';
+    const DELETE_SECRET_CODE = '909090';
+    const ACTION_CHANGE_PASSWORD = '909090';
+    let _pendingActionPasswordCallback = null;
+
+    function openActionPasswordGate(title, desc, onVerified) {
+      _pendingActionPasswordCallback = typeof onVerified === 'function' ? onVerified : null;
+      const titleEl = document.getElementById('actionPasswordGateTitle');
+      const descEl = document.getElementById('actionPasswordGateDesc');
+      const inputEl = document.getElementById('actionPasswordInput');
+      const errEl = document.getElementById('actionPasswordError');
+      if (titleEl) titleEl.textContent = title || 'Kata Sandi Perubahan';
+      if (descEl) descEl.textContent = desc || 'Masukkan kata sandi perubahan untuk melanjutkan tindakan ini.';
+      if (inputEl) inputEl.value = '';
+      if (errEl) errEl.style.display = 'none';
+      openModal('modalActionPasswordGate');
+      setTimeout(() => {
+        if (inputEl) inputEl.focus();
+      }, 180);
+    }
+
+    function submitActionPasswordGate() {
+      const inputEl = document.getElementById('actionPasswordInput');
+      const errEl = document.getElementById('actionPasswordError');
+      const val = inputEl ? inputEl.value.trim() : '';
+      if (val !== ACTION_CHANGE_PASSWORD) {
+        if (errEl) {
+          errEl.textContent = 'Kata sandi salah! Silakan masukkan kata sandi perubahan yang benar.';
+          errEl.style.display = 'block';
+        }
+        if (inputEl) inputEl.focus();
+        return;
+      }
+      const cb = _pendingActionPasswordCallback;
+      _pendingActionPasswordCallback = null;
+      closeModal('modalActionPasswordGate');
+      if (typeof cb === 'function') cb();
+    }
 
     // Daftar Kredensial Pengguna Login Sesuai Instruksi User
     const USER_ACCOUNTS = {
@@ -17141,6 +17202,16 @@
         alert('Akses ditolak: Hanya username Sales (Rini, Priyo, Samuel) yang dapat melakukan edit perubahan!');
         return;
       }
+      const item = projectDatabase.find(x => x.id === id);
+      if (!item) return;
+      openActionPasswordGate(
+        'Kata Sandi Edit Data',
+        'Masukkan kata sandi terlebih dahulu untuk mengedit data antrian: ' + (item.queueCode || ''),
+        function() { _openEditSalesDataModal(id); }
+      );
+    }
+
+    function _openEditSalesDataModal(id) {
       isSubmittingSalesForm = false;
       const item = projectDatabase.find(x => x.id === id);
       if (!item) return;
@@ -17558,7 +17629,7 @@
       const errBox = document.getElementById('deleteErrorMessage');
 
       if (enteredCode !== DELETE_SECRET_CODE) {
-        errBox.textContent = 'Kode Hapus salah! Anda harus memasukkan kode 123456 untuk menghapus data antrian ini.';
+        errBox.textContent = 'Kata sandi salah! Anda harus memasukkan kata sandi yang benar untuk menghapus data antrian ini.';
         errBox.style.display = 'block';
         document.getElementById('inputDeleteCode').focus();
         return;
@@ -18377,15 +18448,21 @@
     }
 
     function saveGasSettings() {
-      const input = document.getElementById('gasWebAppUrlInput');
-      const val = input ? input.value.trim() : '';
-      setGoogleScriptUrl(val);
-      closeModal('modalGasSettings');
-      if (val) {
-        showSpreadsheetSyncToast('Pengaturan URL Google Apps Script berhasil disimpan!');
-      } else {
-        showSpreadsheetSyncToast('URL Google Apps Script dikosongkan.');
-      }
+      openActionPasswordGate(
+        'Kata Sandi Perubahan',
+        'Masukkan kata sandi perubahan untuk menyimpan pengaturan Google Apps Script.',
+        function() {
+          const input = document.getElementById('gasWebAppUrlInput');
+          const val = input ? input.value.trim() : '';
+          setGoogleScriptUrl(val);
+          closeModal('modalGasSettings');
+          if (val) {
+            showSpreadsheetSyncToast('Pengaturan URL Google Apps Script berhasil disimpan!');
+          } else {
+            showSpreadsheetSyncToast('URL Google Apps Script dikosongkan.');
+          }
+        }
+      );
     }
 
     const SPREADSHEET_PUBLIC_ID = '1lUbqBjIcvOCMa7RTKvuWdlI_O7HQwZb5GPZYbIv4MhU';
