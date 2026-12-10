@@ -903,11 +903,20 @@
       border-bottom: 1px solid var(--border-sidebar);
       background: rgba(15, 23, 42, 0.7);
       transition: padding 0.2s ease;
+      justify-content: space-between;
+    }
+
+    .brand-left-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+      flex: 1;
     }
 
     .brand-icon {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: var(--radius-md);
       background: #ffffff;
       display: flex;
@@ -915,27 +924,64 @@
       justify-content: center;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
       flex-shrink: 0;
-      padding: 3px;
+      padding: 4px;
     }
 
     .brand-logo-img {
-      width: 38px;
-      height: 38px;
+      width: 100%;
+      height: 100%;
       object-fit: contain;
     }
 
+    .brand-text {
+      min-width: 0;
+    }
+
     .brand-text h2 {
-      font-size: 0.94rem;
+      font-size: 0.88rem;
       font-weight: 800;
-      letter-spacing: -0.01em;
+      letter-spacing: 0.01em;
       color: var(--text-sidebar-bright);
-      line-height: 1.25;
-      white-space: normal;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-subtitle {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #60a5fa;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+    }
+
+    .btn-sidebar-mobile-close {
+      display: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      font-size: 1.25rem;
+      line-height: 1;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+
+    .btn-sidebar-mobile-close:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
     }
 
     /* Bar Garis Tiga Sejajar untuk Minimize Menu */
     .sidebar-minimize-bar {
-      padding: 0.65rem 0.9rem;
+      padding: 0.55rem 0.9rem;
       border-bottom: 1px solid var(--border-sidebar);
       display: flex;
       align-items: center;
@@ -946,11 +992,11 @@
       display: flex;
       align-items: center;
       gap: 0.65rem;
-      padding: 0.48rem 0.75rem;
+      padding: 0.45rem 0.7rem;
       border-radius: var(--radius-sm);
       border: 1px solid rgba(255, 255, 255, 0.12);
       background: rgba(255, 255, 255, 0.06);
-      color: #94a3b8;
+      color: #cbd5e1;
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
@@ -981,22 +1027,27 @@
     }
 
     .sidebar.minimized .sidebar-brand {
-      padding: 1.25rem 0;
+      padding: 1rem 0.5rem;
       justify-content: center;
     }
 
-    .sidebar.minimized .brand-text {
-      display: none;
+    .sidebar.minimized .brand-left-wrap {
+      justify-content: center;
+    }
+
+    .sidebar.minimized .brand-text,
+    .sidebar.minimized .btn-sidebar-mobile-close {
+      display: none !important;
     }
 
     .sidebar.minimized .sidebar-minimize-bar {
-      padding: 0.65rem 0;
+      padding: 0.55rem 0;
       justify-content: center;
     }
 
     .sidebar.minimized .btn-sidebar-toggle {
       width: 42px;
-      height: 38px;
+      height: 36px;
       padding: 0;
       justify-content: center;
     }
@@ -1012,7 +1063,7 @@
     .sidebar.minimized .nav-item-btn {
       position: relative;
       justify-content: center;
-      padding: 0.8rem 0;
+      padding: 0.75rem 0;
     }
 
     .sidebar.minimized .nav-btn-left {
@@ -1025,8 +1076,8 @@
     }
 
     .sidebar.minimized .sidebar-user-card {
-      margin: 1rem 0.35rem;
-      padding: 0.6rem 0.25rem;
+      margin: 0.55rem 0.45rem;
+      padding: 0.55rem 0.3rem;
       align-items: center;
     }
 
@@ -1035,13 +1086,27 @@
     }
 
     .sidebar.minimized .btn-profile-sidebar span,
-    .sidebar.minimized .btn-logout-sidebar span {
+    .sidebar.minimized .btn-logout-sidebar span,
+    .sidebar.minimized .sidebar-sync-pills,
+    .sidebar.minimized .sidebar-drive-text {
       display: none;
+    }
+
+    .sidebar.minimized .sidebar-footer-sync {
+      padding: 0.55rem 0.45rem;
+      align-items: center;
+    }
+
+    .sidebar.minimized .sidebar-drive-card {
+      justify-content: center;
+      padding: 0.5rem;
+      width: 100%;
     }
 
     .sidebar.minimized .btn-profile-sidebar,
     .sidebar.minimized .btn-logout-sidebar {
       padding: 0.45rem;
+      justify-content: center;
     }
 
     /* Tooltip Floating untuk Icon Menu */
@@ -1298,6 +1363,358 @@
     .btn-logout-sidebar:hover {
       background: #ef4444;
       color: #ffffff;
+    }
+
+    .user-avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .user-avatar-online-dot {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #22c55e;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 6px rgba(34, 197, 94, 0.85);
+    }
+
+    .sidebar-footer-sync {
+      padding: 0.65rem 0.9rem 0.9rem;
+      border-top: 1px solid var(--border-sidebar);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    .sidebar-sync-pills {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .sidebar-sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.15s ease;
+    }
+
+    .sidebar-sync-pill:hover {
+      opacity: 0.9;
+    }
+
+    .sync-drive-pill {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .gas-script-pill {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .sidebar-drive-card {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.48rem 0.65rem;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      transition: var(--transition);
+      min-width: 0;
+    }
+
+    .drive-folder-card {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    .drive-folder-card:hover {
+      background: rgba(16, 185, 129, 0.22);
+    }
+
+    .google-sheets-card {
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+    }
+
+    .google-sheets-card:hover {
+      background: rgba(59, 130, 246, 0.22);
+    }
+
+    .sidebar-drive-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .sidebar-drive-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sidebar-drive-sub {
+      font-size: 0.64rem;
+      font-weight: 600;
+      color: #4ade80;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Queue Cell Stack + Tombol Lihat Data */
+    .queue-cell-stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .btn-lihat-data {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      padding: 0.24rem 0.55rem;
+      border-radius: 6px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn-lihat-data:hover {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+
+    /* Modal Detail Lihat Data (Vertikal di Mobile & Desktop) */
+    .detail-data-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .detail-data-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      padding: 0.65rem 0.8rem;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+
+    .detail-data-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .detail-data-value {
+      font-size: 0.85rem;
+      color: #0f172a;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .detail-data-value .notes-chat-stack {
+      max-height: 190px;
+    }
+
+    /* Compact Blue Gradient Filter Bar (Sesuai Referensi Mobile & Desktop) */
+    .compact-filter-bar {
+      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 55%, #1e3a8a 100%) !important;
+      border: none !important;
+      border-radius: 14px !important;
+      padding: 0.75rem 0.9rem !important;
+      box-shadow: 0 6px 18px rgba(30, 58, 138, 0.22) !important;
+      margin-bottom: 1rem !important;
+    }
+
+    .compact-filter-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      width: 100%;
+    }
+
+    .compact-filter-row-top {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 0.5rem;
+      width: 100%;
+    }
+
+    .compact-filter-row-top .select-filter {
+      width: 100%;
+      background: #ffffff;
+      color: #0f172a;
+      border: none;
+      border-radius: 9px;
+      padding: 0.48rem 0.7rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      height: 36px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .compact-filter-row-bottom {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      color: #ffffff;
+    }
+
+    .compact-period-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .compact-date-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .compact-date-sub {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #e0e7ff;
+      white-space: nowrap;
+    }
+
+    .compact-filter-row-bottom .filter-date-input {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border: none !important;
+      border-radius: 8px !important;
+      padding: 0.32rem 0.5rem !important;
+      font-size: 0.75rem !important;
+      font-weight: 600 !important;
+      height: 32px !important;
+      min-width: 112px;
+      flex: 1;
+    }
+
+    .compact-filter-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-left: auto;
+    }
+
+    .compact-filter-bar .btn-reset-filter {
+      background: #ffffff !important;
+      color: #1e3a8a !important;
+      border: none !important;
+      border-radius: 8px !important;
+      padding: 0.35rem 0.75rem !important;
+      font-size: 0.75rem !important;
+      font-weight: 800 !important;
+      height: 32px !important;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.14);
+    }
+
+    .compact-filter-bar .btn-reset-filter:hover {
+      background: #eff6ff !important;
+    }
+
+    .compact-filter-bar .btn-sync-sheet-compact {
+      background: #10b981 !important;
+      color: #ffffff !important;
+      border: none !important;
+      border-radius: 8px !important;
+      padding: 0.35rem 0.7rem !important;
+      font-size: 0.74rem !important;
+      font-weight: 700 !important;
+      height: 32px !important;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .compact-filter-bar {
+        padding: 0.55rem 0.62rem !important;
+        border-radius: 12px !important;
+        margin-bottom: 0.75rem !important;
+      }
+
+      .compact-filter-row-top {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.38rem;
+      }
+
+      .compact-filter-row-top .select-filter {
+        height: 32px;
+        padding: 0.3rem 0.45rem;
+        font-size: 0.72rem;
+        border-radius: 7px;
+      }
+
+      .compact-filter-row-bottom {
+        gap: 0.3rem;
+      }
+
+      .compact-period-label {
+        font-size: 0.68rem;
+      }
+
+      .compact-date-sub {
+        font-size: 0.66rem;
+      }
+
+      .compact-filter-row-bottom .filter-date-input {
+        height: 28px !important;
+        font-size: 0.68rem !important;
+        padding: 0.2rem 0.3rem !important;
+        min-width: 88px;
+      }
+
+      .compact-filter-bar .btn-reset-filter,
+      .compact-filter-bar .btn-sync-sheet-compact {
+        height: 28px !important;
+        padding: 0.2rem 0.5rem !important;
+        font-size: 0.68rem !important;
+      }
     }
 
     /* Halaman Pengaturan (Edit Profil & Reset Data) */
@@ -4517,13 +4934,13 @@
         overflow-x: clip;
       }
 
-      /* Tampilan Mobile: Sidebar sticky di kiri, hanya terlihat icon, muat penuh 100dvh tanpa terpotong */
+      /* Tampilan Mobile: Sidebar drawer tampilkan ICON + Keterangan Menu, dan bisa di-minimize ke icon saja */
       .sidebar {
         position: fixed;
         left: 0;
         top: 0;
         bottom: 0;
-        width: 68px;
+        width: min(82vw, 272px);
         height: 100dvh;
         max-height: 100dvh;
         display: flex;
@@ -4531,10 +4948,11 @@
         justify-content: space-between;
         padding-bottom: env(safe-area-inset-bottom, 0px);
         z-index: 100;
-        overflow: visible !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
         transform: translateX(-100%);
-        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-        box-shadow: 4px 0 16px rgba(0, 0, 0, 0.25);
+        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), width 0.22s ease;
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.38);
       }
 
       /* Ketika tombol garis tiga atas sticky diklik, sidebar terbuka */
@@ -4543,69 +4961,141 @@
       }
 
       .sidebar .sidebar-brand {
-        padding: 0.55rem 0;
+        padding: 0.75rem 0.85rem;
         min-height: auto;
-        justify-content: center;
+        justify-content: space-between;
         flex-shrink: 0;
       }
       .sidebar .brand-icon {
-        width: 34px;
-        height: 34px;
+        width: 36px;
+        height: 36px;
       }
       .sidebar .brand-text {
-        display: none;
+        display: block;
+      }
+      .sidebar .btn-sidebar-mobile-close {
+        display: inline-flex;
       }
       .sidebar .sidebar-minimize-bar {
-        display: none;
+        display: flex;
+        padding: 0.45rem 0.85rem;
+        flex-shrink: 0;
+      }
+      .sidebar .sidebar-user-card {
+        margin: 0.55rem 0.8rem 0.25rem;
+        padding: 0.65rem 0.75rem;
+        gap: 0.5rem;
+        flex-shrink: 0;
+      }
+      .sidebar .user-avatar {
+        width: 34px;
+        height: 34px;
+        font-size: 0.78rem;
+      }
+      .sidebar .user-info {
+        display: block;
       }
       .sidebar .sidebar-nav-container {
-        padding: 0.45rem 0.35rem;
+        padding: 0.45rem 0.75rem;
         gap: 0.2rem;
         flex: 1 1 auto;
         min-height: 0;
       }
       .sidebar .nav-section-title {
-        display: none;
+        display: block;
+        padding: 0.35rem 0.55rem 0.25rem;
+        margin-top: 0.1rem;
       }
       .sidebar .nav-item-btn {
         position: relative;
-        justify-content: center;
-        padding: 0.58rem 0;
+        justify-content: flex-start;
+        padding: 0.62rem 0.75rem;
         min-height: 38px;
-        overflow: visible;
+        font-size: 0.82rem;
       }
       .sidebar .nav-btn-left {
-        justify-content: center;
-        gap: 0;
+        justify-content: flex-start;
+        gap: 0.75rem;
       }
       .sidebar .nav-btn-left span {
-        display: none;
-      }
-      .sidebar .sidebar-user-card {
-        margin: 0.35rem 0.35rem 0.65rem 0.35rem;
-        padding: 0.45rem 0.25rem;
-        gap: 0.38rem;
-        align-items: center;
-        flex-shrink: 0;
-      }
-      .sidebar .user-avatar {
-        width: 32px;
-        height: 32px;
-        font-size: 0.76rem;
-      }
-      .sidebar .user-info {
-        display: none;
+        display: inline;
       }
       .sidebar .btn-profile-sidebar span,
       .sidebar .btn-logout-sidebar span {
-        display: none;
+        display: inline;
       }
       .sidebar .btn-profile-sidebar,
       .sidebar .btn-logout-sidebar {
-        padding: 0.42rem;
+        padding: 0.42rem 0.65rem;
         min-height: 34px;
         justify-content: center;
         flex-shrink: 0;
+      }
+      .sidebar .sidebar-footer-sync {
+        padding: 0.55rem 0.8rem 0.75rem;
+        gap: 0.38rem;
+        flex-shrink: 0;
+      }
+
+      /* Mobile Minimized State: hanya tampilkan icon menu + icon profil + icon drive */
+      .sidebar.minimized {
+        width: 68px !important;
+        overflow: visible !important;
+      }
+      .sidebar.minimized .sidebar-brand {
+        padding: 0.65rem 0;
+        justify-content: center;
+      }
+      .sidebar.minimized .brand-text,
+      .sidebar.minimized .btn-sidebar-mobile-close,
+      .sidebar.minimized .toggle-text,
+      .sidebar.minimized .nav-section-title,
+      .sidebar.minimized .nav-btn-left span,
+      .sidebar.minimized .user-info,
+      .sidebar.minimized .btn-profile-sidebar span,
+      .sidebar.minimized .btn-logout-sidebar span,
+      .sidebar.minimized .sidebar-sync-pills,
+      .sidebar.minimized .sidebar-drive-text {
+        display: none !important;
+      }
+      .sidebar.minimized .sidebar-minimize-bar {
+        padding: 0.45rem 0;
+        justify-content: center;
+      }
+      .sidebar.minimized .btn-sidebar-toggle {
+        width: 40px;
+        height: 34px;
+        padding: 0;
+        justify-content: center;
+      }
+      .sidebar.minimized .sidebar-user-card {
+        margin: 0.4rem 0.35rem;
+        padding: 0.45rem 0.25rem;
+        align-items: center;
+      }
+      .sidebar.minimized .sidebar-nav-container {
+        padding: 0.35rem 0.35rem;
+      }
+      .sidebar.minimized .nav-item-btn {
+        justify-content: center;
+        padding: 0.58rem 0;
+      }
+      .sidebar.minimized .nav-btn-left {
+        justify-content: center;
+        gap: 0;
+      }
+      .sidebar.minimized .sidebar-footer-sync {
+        padding: 0.45rem 0.35rem 0.65rem;
+        align-items: center;
+      }
+      .sidebar.minimized .sidebar-drive-card {
+        justify-content: center;
+        padding: 0.42rem;
+      }
+      .sidebar.minimized .btn-profile-sidebar,
+      .sidebar.minimized .btn-logout-sidebar {
+        padding: 0.42rem;
+        justify-content: center;
       }
 
       /* Hover atau sentuhan jari pada mobile memunculkan keterangan nama judul menu */
@@ -6471,12 +6961,16 @@
          ====================================================================== -->
     <aside class="sidebar" id="sidebarMenu">
       <div class="sidebar-brand">
-        <div class="brand-icon">
-          <img src="logo.png" alt="Logo" class="brand-logo-img">
+        <div class="brand-left-wrap">
+          <div class="brand-icon">
+            <img src="logo.png" alt="Logo A" class="brand-logo-img">
+          </div>
+          <div class="brand-text">
+            <h2>ANTRIAN GAMBAR</h2>
+            <span class="brand-subtitle">ESTIMATOR</span>
+          </div>
         </div>
-        <div class="brand-text">
-          <h2>ANTRIAN GAMBAR ESTIMATOR</h2>
-        </div>
+        <button type="button" class="btn-sidebar-mobile-close" id="btnSidebarMobileClose" onclick="closeMobileSidebar()" title="Tutup Menu" aria-label="Tutup Menu">&times;</button>
       </div>
 
       <!-- Garis Tiga Sejajar untuk Meminimize Menu -->
@@ -6488,6 +6982,28 @@
             <line x1="3" y1="18" x2="21" y2="18"></line>
           </svg>
           <span class="toggle-text">Kecilkan Menu</span>
+        </button>
+      </div>
+
+      <!-- User Profile Box (Di bawah Kecilkan Menu & di atas Menu Utama) -->
+      <div class="sidebar-user-card">
+        <div class="user-profile-row">
+          <div class="user-avatar-wrap">
+            <div class="user-avatar" id="sidebarUserAvatar">BY</div>
+            <span class="user-avatar-online-dot" title="Online"></span>
+          </div>
+          <div class="user-info">
+            <div class="user-name" id="sidebarUserName">Bayu</div>
+            <div class="user-role" id="sidebarUserRole">Estimator Lead (Full Access)</div>
+            <div class="user-online-device-status" id="sidebarOnlineAllDevices">
+              <span class="online-glow-green-dot" id="sidebarOnlineGreenDot"></span>
+              <span id="sidebarOnlineDeviceText">Online Ke Semua Perangkat</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn-profile-sidebar" id="btnLihatProfilSidebar" onclick="openEmployeeProfileModal()" title="Lihat Profil Karyawan" data-mobile-tooltip="Lihat Profil Karyawan">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <span>Lihat Profil Karyawan</span>
         </button>
       </div>
 
@@ -6508,7 +7024,7 @@
           <div class="nav-tooltip">Dashboard Data</div>
         </button>
 
-        <!-- Menu 2: Gambar Sales (Ganti dari Data Gambar Dari Sales Proyek) -->
+        <!-- Menu 2: Gambar Sales -->
         <button class="nav-item-btn" data-target="pane-gambar-sales" id="menuBtnSales" title="Gambar Sales">
           <div class="nav-btn-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -6521,7 +7037,7 @@
           <div class="nav-tooltip">Gambar Sales</div>
         </button>
 
-        <!-- Menu 3: Bagan Estimator (Ganti dari Bagan Edit Gambar Estimator) -->
+        <!-- Menu 3: Bagan Estimator -->
         <button class="nav-item-btn" data-target="pane-bagan-estimator" id="menuBtnEstimator" title="Bagan Estimator">
           <div class="nav-btn-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -6565,26 +7081,38 @@
         </button>
       </div>
 
-      <!-- User Profile Box & Logout Button -->
-      <div class="sidebar-user-card">
-        <div class="user-profile-row">
-          <div class="user-avatar" id="sidebarUserAvatar">BY</div>
-          <div class="user-info">
-            <div class="user-name" id="sidebarUserName">Bayu</div>
-            <div class="user-role" id="sidebarUserRole">Estimator Lead (Full Access)</div>
-            <div class="user-online-device-status" id="sidebarOnlineAllDevices">
-              <span class="online-glow-green-dot" id="sidebarOnlineGreenDot"></span>
-              <span id="sidebarOnlineDeviceText">Online Ke Semua Perangkat</span>
-            </div>
-          </div>
+      <!-- Footer Sync Drive, Folder Google Drive, Google Sheets & Keluar -->
+      <div class="sidebar-footer-sync">
+        <div class="sidebar-sync-pills">
+          <button type="button" class="sidebar-sync-pill sync-drive-pill" onclick="syncFromGoogleSpreadsheet(false)" title="Sync Drive">
+            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            <span>Sync Drive</span>
+          </button>
+          <button type="button" class="sidebar-sync-pill gas-script-pill" onclick="openGasSettingsModal()" title="Google Script">
+            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>
+            <span>Google Script &#10003;</span>
+          </button>
         </div>
-        <button type="button" class="btn-profile-sidebar" id="btnLihatProfilSidebar" onclick="openEmployeeProfileModal()" title="Lihat Profil Karyawan" data-mobile-tooltip="Lihat Profil Karyawan">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-          <span>Lihat Profil Karyawan</span>
-        </button>
-        <button type="button" class="btn-logout-sidebar" onclick="confirmLogoutPopup()" title="Logout (Keluar)" data-mobile-tooltip="Logout (Keluar)">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-          <span>Logout (Keluar)</span>
+
+        <a href="https://drive.google.com/drive/folders/16rXE7hRknmnln5-OY-LTWH2I3xtXqjkE" target="_blank" rel="noopener" class="sidebar-drive-card drive-folder-card" title="Folder Google Drive">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 19 22 19 12 2"></polygon><line x1="7" y1="15" x2="17" y2="15"></line></svg>
+          <div class="sidebar-drive-text">
+            <div class="sidebar-drive-title">Folder Google Drive</div>
+            <div class="sidebar-drive-sub" id="sidebarDriveSyncStatus">Drive &amp; Sheet: Aktif</div>
+          </div>
+        </a>
+
+        <a href="https://docs.google.com/spreadsheets/d/1atk-MHwHs3w6WEbmX3jHTYny4wr5Pkx-AvCL3K_X64I" target="_blank" rel="noopener" class="sidebar-drive-card google-sheets-card" title="Google Sheets">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+          <div class="sidebar-drive-text">
+            <div class="sidebar-drive-title">Google Sheets</div>
+            <div class="sidebar-drive-sub">Sheet: Antrian Gambar</div>
+          </div>
+        </a>
+
+        <button type="button" class="btn-logout-sidebar" onclick="confirmLogoutPopup()" title="Keluar" data-mobile-tooltip="Keluar">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          <span>Keluar</span>
         </button>
       </div>
     </aside>
@@ -6610,9 +7138,12 @@
               </svg>
             </button>
 
-            <div class="header-title-block">
-              <h1 id="pageHeaderTitle">Dashboard Gambar Estimator</h1>
-              <p id="pageHeaderSubtitle">Monitoring terintegrasi antara Tim Sales, Estimator & Admin Kontrak</p>
+            <div style="display: flex; align-items: center; gap: 0.6rem; min-width: 0; flex: 1;">
+              <img src="logo.png" alt="Logo A" style="width: 34px; height: 34px; object-fit: contain; border-radius: 8px; background: #ffffff; padding: 2px; border: 1px solid #e2e8f0; flex-shrink: 0;">
+              <div class="header-title-block">
+                <h1 id="pageHeaderTitle">Dashboard Gambar Estimator</h1>
+                <p id="pageHeaderSubtitle">Monitoring terintegrasi antara Tim Sales, Estimator & Admin Kontrak</p>
+              </div>
             </div>
           </div>
 
@@ -6666,66 +7197,6 @@
              PANE 1: DASHBOARD DATA (DASHBOARD GAMBAR ESTIMATOR)
              ================================================================== -->
         <section class="page-tab-pane active" id="pane-dashboard">
-          
-          <!-- Filter Data Sales: Rini Eldiarty, Priyo Utomo, Samuel (Hanya aktif untuk Admin/Estimator) -->
-          <div class="dashboard-sales-filter-card" id="dashboardSalesFilterCard">
-            <div style="display: flex; align-items: center; gap: 0.6rem;">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#2563eb" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-              <div>
-                <strong style="font-size: 0.88rem; color: var(--text-main);">Filter Data Sales:</strong>
-                <div id="dashboardFilterSalesSubtitle" style="font-size: 0.74rem; color: var(--text-muted);">Pilih sales untuk menampilkan metrik dan antrian proyek terkait</div>
-                <div id="dashboardLiveClock" style="margin-top: 0.32rem; display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.76rem; font-weight: 700; color: #20409a; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 0.2rem 0.55rem; font-variant-numeric: tabular-nums;">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#20409a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                  <span id="dashboardLiveClockText">--/--/---- -- : -- : --</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="filter-sales-tabs" id="salesFilterTabsGroup">
-              <button class="btn-sales-tab active" data-sales="" onclick="setDashboardSalesFilter('')">
-                Semua Sales
-              </button>
-              <button class="btn-sales-tab" data-sales="Rini Eldiarty" onclick="setDashboardSalesFilter('Rini Eldiarty')">
-                Rini Eldiarty
-              </button>
-              <button class="btn-sales-tab" data-sales="Priyo Utomo" onclick="setDashboardSalesFilter('Priyo Utomo')">
-                Priyo Utomo
-              </button>
-              <button class="btn-sales-tab" data-sales="Samuel" onclick="setDashboardSalesFilter('Samuel')">
-                Samuel
-              </button>
-            </div>
-          </div>
-
-          <!-- Filter Periode Tanggal Dashboard (Background #b4c7ff Sesuai Instruksi User) -->
-          <div class="dash-period-card unified-filter-bar" style="margin-bottom: 1.25rem;">
-            <div class="dash-period-header">
-              <div class="dash-period-title">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1e3a8a" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                <span>Periode Tanggal:</span>
-              </div>
-              <button type="button" class="btn-reset-filter dash-period-reset" onclick="resetDashboardDateFilter()" title="Reset Tanggal (Lihat Semua Data)">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M3 21v-5h5"></path></svg>
-                Lihat Semua Data
-              </button>
-            </div>
-
-            <div class="dash-period-inputs">
-              <div class="dash-date-col">
-                <span class="dash-date-lbl">Dari:</span>
-                <input type="date" id="dashFilterStartDate" class="filter-date-input" onchange="applyDashboardDateFilter()" title="Dari Tanggal">
-              </div>
-
-              <div class="dash-date-col">
-                <span class="dash-date-lbl">Sampai:</span>
-                <input type="date" id="dashFilterEndDate" class="filter-date-input" onchange="applyDashboardDateFilter()" title="Sampai Tanggal">
-              </div>
-            </div>
-
-            <div class="dash-period-subtitle">
-              Filter periode tanggal untuk melihat data keseluruhan &amp; rincian per tanggal
-            </div>
-          </div>
 
           <!-- 7 Metrik Utama Sesuai Instruksi User -->
           <div class="dashboard-stats-grid-7">
@@ -6831,35 +7302,44 @@
               <button class="btn btn-secondary btn-sm" onclick="switchNavPane('pane-gambar-sales')">Buka Halaman Gambar Sales &rarr;</button>
             </div>
 
-            <!-- FILTER DI BAWAH JUDUL: TANGGAL, NAMA SALES, STATUS PENGERJAAN (#b4c7ff) -->
-            <div class="unified-filter-bar">
-              <div class="filter-group" style="display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap;">
-                <!-- Filter Tanggal -->
-                <input type="date" id="recentFilterDate" class="filter-date-input" onchange="applyRecentTableFilters()" title="Tanggal">
+            <!-- FILTER DI BAWAH JUDUL: NAMA SALES, STATUS PENGERJAAN, PERIODE TANGGAL (Compact Blue Gradient) -->
+            <div class="unified-filter-bar compact-filter-bar">
+              <div class="compact-filter-grid">
+                <div class="compact-filter-row-top">
+                  <select id="recentFilterSales" class="select-filter" onchange="applyDashboardUnifiedFilter()" title="Nama Sales">
+                    <option value="">Semua Sales</option>
+                    <option value="Rini Eldiarty">Rini Eldiarty</option>
+                    <option value="Priyo Utomo">Priyo Utomo</option>
+                    <option value="Samuel">Samuel</option>
+                  </select>
 
-                <!-- Filter Nama Sales -->
-                <select id="recentFilterSales" class="select-filter" onchange="applyRecentTableFilters()" title="Nama Sales">
-                  <option value="">Semua Sales</option>
-                  <option value="Rini Eldiarty">Rini Eldiarty</option>
-                  <option value="Priyo Utomo">Priyo Utomo</option>
-                  <option value="Samuel">Samuel</option>
-                </select>
+                  <select id="recentFilterStatus" class="select-filter" onchange="applyDashboardUnifiedFilter()" title="Status Pengerjaan Gambar">
+                    <option value="">Semua Status</option>
+                    <option value="Masih Antrian Gambar">Antrian Gambar</option>
+                    <option value="Cek Kelengkapan Desain">Cek Kelengkapan Gambar</option>
+                    <option value="Sedang Desain">Sedang Desain</option>
+                    <option value="Revisi Desain">Revisi Desain</option>
+                    <option value="Desain Selesai">Desain Selesai</option>
+                  </select>
+                </div>
 
-                <!-- Filter Status Pengerjaan -->
-                <select id="recentFilterStatus" class="select-filter" onchange="applyRecentTableFilters()" title="Status Pengerjaan">
-                  <option value="">Semua Status Pengerjaan</option>
-                  <option value="Masih Antrian Gambar">Antrian Gambar</option>
-                  <option value="Cek Kelengkapan Desain">Cek Kelengkapan Gambar</option>
-                  <option value="Sedang Desain">Sedang Desain</option>
-                  <option value="Revisi Desain">Revisi Desain</option>
-                  <option value="Desain Selesai">Desain Selesai</option>
-                </select>
-
-                <!-- Reset Filter -->
-                <button type="button" class="btn-reset-filter" onclick="resetRecentTableFilters()" title="Reset Filter">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M3 21v-5h5"></path></svg>
-                  Reset Filter
-                </button>
+                <div class="compact-filter-row-bottom">
+                  <span class="compact-period-label">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    Periode Tanggal:
+                  </span>
+                  <div class="compact-date-pair">
+                    <span class="compact-date-sub">Dari</span>
+                    <input type="date" id="dashFilterStartDate" class="filter-date-input" onchange="applyDashboardUnifiedFilter()" title="Dari Tanggal">
+                    <span class="compact-date-sub">Sampai</span>
+                    <input type="date" id="dashFilterEndDate" class="filter-date-input" onchange="applyDashboardUnifiedFilter()" title="Sampai Tanggal">
+                  </div>
+                  <div class="compact-filter-actions">
+                    <button type="button" class="btn-reset-filter" onclick="resetRecentTableFilters()" title="Reset Filter">
+                      Reset Filter
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
             
@@ -6909,8 +7389,8 @@
             </div>
           </div>
 
-          <!-- Panel History Aktivitas Lintas Perangkat (Terbaca Otomatis di HP / Komputer Mana Pun) -->
-          <div class="card-panel" id="dashboardOnlineHistoryCard" style="margin-top: 1.25rem;">
+          <!-- Panel History Aktivitas Lintas Perangkat (Disembunyikan sesuai permintaan, fungsi sync tetap aktif) -->
+          <div class="card-panel" id="dashboardOnlineHistoryCard" style="display: none !important; margin-top: 1.25rem;">
             <div class="card-panel-title-bar" style="flex-wrap: wrap; gap: 0.75rem;">
               <div>
                 <h3 style="margin: 0; color: #20409a;">
@@ -6943,41 +7423,48 @@
              ================================================================== -->
         <section class="page-tab-pane" id="pane-gambar-sales">
           
-          <!-- FILTER GAMBAR SALES: TANGGAL, NAMA SALES, STATUS PENGERJAAN (#b4c7ff) -->
-          <div class="unified-filter-bar">
-            <div class="filter-group" style="display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap;">
-              <!-- Filter Tanggal -->
-              <input type="date" id="filterSalesDate" class="filter-date-input" onchange="renderAllTables()" title="Tanggal">
+          <!-- FILTER GAMBAR SALES: NAMA SALES, STATUS PENGERJAAN, PERIODE TANGGAL (Compact Blue Gradient) -->
+          <div class="unified-filter-bar compact-filter-bar">
+            <div class="compact-filter-grid">
+              <div class="compact-filter-row-top">
+                <select class="select-filter" id="filterSalesName" onchange="renderAllTables()" title="Nama Sales">
+                  <option value="">Semua Sales</option>
+                  <option value="Rini Eldiarty">Rini Eldiarty</option>
+                  <option value="Priyo Utomo">Priyo Utomo</option>
+                  <option value="Samuel">Samuel</option>
+                </select>
 
-              <!-- Filter Nama Sales -->
-              <select class="select-filter" id="filterSalesName" onchange="renderAllTables()" title="Nama Sales">
-                <option value="">Semua Sales</option>
-                <option value="Rini Eldiarty">Rini Eldiarty</option>
-                <option value="Priyo Utomo">Priyo Utomo</option>
-                <option value="Samuel">Samuel</option>
-              </select>
+                <select class="select-filter" id="filterStatusSales" onchange="renderAllTables()" title="Status Pengerjaan Gambar">
+                  <option value="">Semua Status</option>
+                  <option value="Masih Antrian Gambar">Antrian Gambar</option>
+                  <option value="Cek Kelengkapan Desain">Cek Kelengkapan Gambar</option>
+                  <option value="Sedang Desain">Sedang Desain</option>
+                  <option value="Revisi Desain">Revisi Desain</option>
+                  <option value="Desain Selesai">Desain Selesai</option>
+                </select>
+              </div>
 
-              <!-- Filter Status Pengerjaan Gambar -->
-              <select class="select-filter" id="filterStatusSales" onchange="renderAllTables()" title="Status Pengerjaan Gambar">
-                <option value="">Semua Status Pengerjaan Gambar</option>
-                <option value="Masih Antrian Gambar">Antrian Gambar</option>
-                <option value="Cek Kelengkapan Desain">Cek Kelengkapan Gambar</option>
-                <option value="Sedang Desain">Sedang Desain</option>
-                <option value="Revisi Desain">Revisi Desain</option>
-                <option value="Desain Selesai">Desain Selesai</option>
-              </select>
-
-              <!-- Sync Spreedsheet Button -->
-              <button type="button" class="btn btn-primary btn-sm" onclick="syncAllRecordsToSpreadsheet()" title="Kirim Seluruh Data ke Google Spreadsheet" style="display: inline-flex; align-items: center; gap: 5px;">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3L21.5 8M22 12.5a10 10 0 0 1-18.8 4.2L2.5 16"/></svg>
-                <span>Sync ke Spreedsheet</span>
-              </button>
-
-              <!-- Reset Filter -->
-              <button type="button" class="btn-reset-filter" onclick="resetSalesFilters()" title="Reset Filter">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M3 21v-5h5"></path></svg>
-                Reset Filter
-              </button>
+              <div class="compact-filter-row-bottom">
+                <span class="compact-period-label">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                  Periode Tanggal:
+                </span>
+                <div class="compact-date-pair">
+                  <span class="compact-date-sub">Dari</span>
+                  <input type="date" id="filterSalesStartDate" class="filter-date-input" onchange="renderAllTables()" title="Dari Tanggal">
+                  <span class="compact-date-sub">Sampai</span>
+                  <input type="date" id="filterSalesEndDate" class="filter-date-input" onchange="renderAllTables()" title="Sampai Tanggal">
+                </div>
+                <div class="compact-filter-actions">
+                  <button type="button" class="btn-sync-sheet-compact" onclick="syncAllRecordsToSpreadsheet()" title="Kirim Seluruh Data ke Google Spreadsheet">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3L21.5 8M22 12.5a10 10 0 0 1-18.8 4.2L2.5 16"/></svg>
+                    <span>Sync</span>
+                  </button>
+                  <button type="button" class="btn-reset-filter" onclick="resetSalesFilters()" title="Reset Filter">
+                    Reset Filter
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -7129,43 +7616,51 @@
 
           </div>
 
-          <!-- FILTER BAGAN ESTIMATOR: ESTIMATOR, SALES, TANGGAL, STATUS PENGERJAAN DESAIN (#b4c7ff) -->
-          <div class="unified-filter-bar">
-            <div class="filter-group" style="display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap;">
-              <!-- Filter Estimator -->
-              <select class="select-filter" id="filterEstimatorName" onchange="renderAllTables()" title="Pilih Estimator">
-                <option value="">Semua Estimator</option>
-                <option value="Pak Setiawan">Pak Setiawan</option>
-                <option value="Bayu">Bayu</option>
-                <option value="Pajal">Pajal</option>
-              </select>
+          <!-- FILTER BAGAN ESTIMATOR: ESTIMATOR, SALES, STATUS, PERIODE TANGGAL (Compact Blue Gradient) -->
+          <div class="unified-filter-bar compact-filter-bar">
+            <div class="compact-filter-grid">
+              <div class="compact-filter-row-top" style="grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));">
+                <select class="select-filter" id="filterEstimatorName" onchange="renderAllTables()" title="Pilih Estimator">
+                  <option value="">Semua Estimator</option>
+                  <option value="Pak Setiawan">Pak Setiawan</option>
+                  <option value="Bayu">Bayu</option>
+                  <option value="Pajal">Pajal</option>
+                </select>
 
-              <!-- Filter Nama Sales -->
-              <select class="select-filter" id="filterEstimatorSales" onchange="renderAllTables()" title="Nama Sales">
-                <option value="">Semua Sales</option>
-                <option value="Rini Eldiarty">Rini Eldiarty</option>
-                <option value="Priyo Utomo">Priyo Utomo</option>
-                <option value="Samuel">Samuel</option>
-              </select>
+                <select class="select-filter" id="filterEstimatorSales" onchange="renderAllTables()" title="Nama Sales">
+                  <option value="">Semua Sales</option>
+                  <option value="Rini Eldiarty">Rini Eldiarty</option>
+                  <option value="Priyo Utomo">Priyo Utomo</option>
+                  <option value="Samuel">Samuel</option>
+                </select>
 
-              <!-- Filter Tanggal -->
-              <input type="date" id="filterEstimatorDate" class="filter-date-input" onchange="renderAllTables()" title="Tanggal">
+                <select class="select-filter" id="filterEstimatorStatus" onchange="renderAllTables()" title="Status Pengerjaan Gambar">
+                  <option value="">Semua Status</option>
+                  <option value="Masih Antrian Gambar">Masih Antrian Gambar</option>
+                  <option value="Cek Kelengkapan Desain">Cek Kelengkapan Desain</option>
+                  <option value="Sedang Desain">Sedang Desain</option>
+                  <option value="Revisi Desain">Revisi Desain</option>
+                  <option value="Desain Selesai">Desain Selesai</option>
+                </select>
+              </div>
 
-              <!-- Filter Status Pengerjaan Desain -->
-              <select class="select-filter" id="filterEstimatorStatus" onchange="renderAllTables()" title="Status Pengerjaan Desain">
-                <option value="">Semua Status Pengerjaan Desain</option>
-                <option value="Masih Antrian Gambar">Masih Antrian Gambar</option>
-                <option value="Cek Kelengkapan Desain">Cek Kelengkapan Desain</option>
-                <option value="Sedang Desain">Sedang Desain</option>
-                <option value="Revisi Desain">Revisi Desain</option>
-                <option value="Desain Selesai">Desain Selesai</option>
-              </select>
-
-              <!-- Reset Filter -->
-              <button type="button" class="btn-reset-filter" onclick="resetEstimatorFilters()" title="Reset Filter">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M3 21v-5h5"></path></svg>
-                Reset Filter
-              </button>
+              <div class="compact-filter-row-bottom">
+                <span class="compact-period-label">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                  Periode Tanggal:
+                </span>
+                <div class="compact-date-pair">
+                  <span class="compact-date-sub">Dari</span>
+                  <input type="date" id="filterEstimatorStartDate" class="filter-date-input" onchange="renderAllTables()" title="Dari Tanggal">
+                  <span class="compact-date-sub">Sampai</span>
+                  <input type="date" id="filterEstimatorEndDate" class="filter-date-input" onchange="renderAllTables()" title="Sampai Tanggal">
+                </div>
+                <div class="compact-filter-actions">
+                  <button type="button" class="btn-reset-filter" onclick="resetEstimatorFilters()" title="Reset Filter">
+                    Reset Filter
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -7209,34 +7704,43 @@
              ================================================================== -->
         <section class="page-tab-pane" id="pane-bagan-rosa">
           
-          <!-- FILTER BAGAN ADMIN KONTRAK (#b4c7ff) -->
-          <div class="unified-filter-bar">
-            <div class="filter-group" style="display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap;">
-              <!-- Filter Status Penawaran -->
-              <select class="select-filter" id="filterStatusRosa" onchange="renderAllTables()" title="Status Penawaran">
-                <option value="">Semua Status Penawaran</option>
-                <option value="Draft">Draft SPH</option>
-                <option value="Terkirim">Terkirim ke Customer</option>
-                <option value="Revisi Penawaran">Revisi Penawaran</option>
-                <option value="Deal / Kontrak">Deal / Kontrak</option>
-              </select>
+          <!-- FILTER BAGAN ADMIN KONTRAK: SALES, STATUS PENAWARAN, PERIODE TANGGAL (Compact Blue Gradient) -->
+          <div class="unified-filter-bar compact-filter-bar">
+            <div class="compact-filter-grid">
+              <div class="compact-filter-row-top">
+                <select class="select-filter" id="filterRosaSales" onchange="renderAllTables()" title="Nama Sales">
+                  <option value="">Semua Sales</option>
+                  <option value="Rini Eldiarty">Rini Eldiarty</option>
+                  <option value="Priyo Utomo">Priyo Utomo</option>
+                  <option value="Samuel">Samuel</option>
+                </select>
 
-              <!-- Filter Nama Sales -->
-              <select class="select-filter" id="filterRosaSales" onchange="renderAllTables()" title="Nama Sales">
-                <option value="">Semua Sales</option>
-                <option value="Rini Eldiarty">Rini Eldiarty</option>
-                <option value="Priyo Utomo">Priyo Utomo</option>
-                <option value="Samuel">Samuel</option>
-              </select>
+                <select class="select-filter" id="filterStatusRosa" onchange="renderAllTables()" title="Status Penawaran">
+                  <option value="">Semua Status Penawaran</option>
+                  <option value="Draft">Draft SPH</option>
+                  <option value="Terkirim">Terkirim ke Customer</option>
+                  <option value="Revisi Penawaran">Revisi Penawaran</option>
+                  <option value="Deal / Kontrak">Deal / Kontrak</option>
+                </select>
+              </div>
 
-              <!-- Filter Tanggal -->
-              <input type="date" id="filterRosaDate" class="filter-date-input" onchange="renderAllTables()" title="Tanggal Upload">
-
-              <!-- Reset Filter -->
-              <button type="button" class="btn-reset-filter" onclick="resetRosaFilters()" title="Reset Filter">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M3 21v-5h5"></path></svg>
-                Reset Filter
-              </button>
+              <div class="compact-filter-row-bottom">
+                <span class="compact-period-label">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                  Periode Tanggal:
+                </span>
+                <div class="compact-date-pair">
+                  <span class="compact-date-sub">Dari</span>
+                  <input type="date" id="filterRosaStartDate" class="filter-date-input" onchange="renderAllTables()" title="Dari Tanggal">
+                  <span class="compact-date-sub">Sampai</span>
+                  <input type="date" id="filterRosaEndDate" class="filter-date-input" onchange="renderAllTables()" title="Sampai Tanggal">
+                </div>
+                <div class="compact-filter-actions">
+                  <button type="button" class="btn-reset-filter" onclick="resetRosaFilters()" title="Reset Filter">
+                    Reset Filter
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -8485,6 +8989,26 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" onclick="closeModal('modalResetPasswordGate')">Batal</button>
         <button type="button" class="btn btn-primary" onclick="verifyResetGatePassword()">Buka Akses</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Lihat Data Detail Antrian (Vertikal untuk Mobile & Desktop) -->
+  <div class="modal-backdrop" id="modalProjectDetail">
+    <div class="modal-dialog" style="max-width: 680px;">
+      <div class="modal-header">
+        <h3 id="modalProjectDetailTitle">Detail Antrian</h3>
+        <button type="button" class="modal-close-btn" onclick="closeModal('modalProjectDetail')" title="Tutup">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalProjectDetailBody" style="max-height: 75vh; overflow-y: auto;">
+        <!-- Injected via JS -->
+      </div>
+      <div class="modal-footer" style="justify-content: center;">
+        <button type="button" class="btn btn-primary" onclick="closeModal('modalProjectDetail')" style="width: 100%; max-width: 280px; font-weight: 800; letter-spacing: 0.04em;">
+          TUTUP DATA
+        </button>
       </div>
     </div>
   </div>
@@ -11462,26 +11986,42 @@
       return toInputDateYMD(item.uploadDateTime);
     }
 
+    function applyDashboardUnifiedFilter() {
+      const isSalesUser = currentUser && currentUser.role === 'sales';
+      if (isSalesUser && currentUser.salesName) {
+        currentDashboardSales = currentUser.salesName;
+      } else {
+        const recentSalesEl = document.getElementById('recentFilterSales');
+        if (recentSalesEl) {
+          currentDashboardSales = recentSalesEl.value || '';
+        }
+      }
+      updateDashboardView();
+      updateEstimatorCards();
+    }
+
     function updateDashboardView() {
       const baseData = getAccessibleDatabase();
       const isSalesUser = currentUser && currentUser.role === 'sales';
+      const lockedSales = (isSalesUser && currentUser.salesName) ? currentUser.salesName : '';
+      const fSales = lockedSales || (document.getElementById('recentFilterSales')?.value || currentDashboardSales || '');
+      const fStatus = document.getElementById('recentFilterStatus')?.value || '';
 
       let filteredData = baseData;
-      if (currentDashboardSales && currentDashboardSales.trim() !== '') {
-        filteredData = baseData.filter(d => isSalesNameMatch(d.salesName, currentDashboardSales));
+      if (fSales && fSales.trim() !== '') {
+        filteredData = filteredData.filter(d => isSalesNameMatch(d.salesName, fSales));
       }
 
-      // Filter Periode Tanggal Dashboard (Dari Tanggal s/d Sampai Tanggal) Sesuai Instruksi User
+      // Filter Periode Tanggal Dashboard (Dari Tanggal s/d Sampai Tanggal)
       const dStart = document.getElementById('dashFilterStartDate')?.value || '';
       const dEnd = document.getElementById('dashFilterEndDate')?.value || '';
       if (dStart || dEnd) {
-        filteredData = filteredData.filter(item => {
-          const uDate = getItemDateYMD(item);
-          if (!uDate) return false;
-          if (dStart && uDate < dStart) return false;
-          if (dEnd && uDate > dEnd) return false;
-          return true;
-        });
+        filteredData = filteredData.filter(item => matchesDateRange(item, dStart, dEnd));
+      }
+
+      // Filter Status Pengerjaan (Mengikuti filter di bawah Aktivitas Proyek agar data keseluruhan ikut terfilter)
+      if (fStatus && fStatus.trim() !== '') {
+        filteredData = filteredData.filter(item => getStatusBucket(item.status) === getStatusBucket(fStatus));
       }
 
       // Hitung 7 Metrik Utama Dashboard (Termasuk Cek Kelengkapan Gambar)
@@ -11491,7 +12031,6 @@
       const totalSedangEdit = filteredData.filter(d => getStatusBucket(d.status) === 'sedang_desain').length;
       const totalRevisi = filteredData.filter(d => getStatusBucket(d.status) === 'revisi_desain').length;
       const totalFinish = filteredData.filter(d => getStatusBucket(d.status) === 'desain_selesai').length;
-      // Data Admin Kontrak diambil dari Desain Selesai (terapkan pada estimator dan sales)
       const totalContract = totalFinish;
 
       document.getElementById('countUploadSales').textContent = totalUpload;
@@ -11504,7 +12043,8 @@
       document.getElementById('countFinishSelesai').textContent = totalFinish;
       document.getElementById('countPenawaranTerbit').textContent = totalContract;
 
-      const salesSuffix = currentDashboardSales ? ` (${currentDashboardSales})` : (currentUser && currentUser.role === 'sales' ? ` (${currentUser.salesName})` : ' (Semua Sales)');
+      const activeSalesLabel = fSales || 'Semua Sales';
+      const salesSuffix = ` (${activeSalesLabel})`;
       document.getElementById('descUploadSales').textContent = `Total registrasi proyek sales${salesSuffix}`;
       document.getElementById('descBelumEdit').textContent = `Masih antrian gambar menunggu estimator${salesSuffix}`;
       const descCek = document.getElementById('descCekKelengkapan');
@@ -11515,24 +12055,27 @@
       document.getElementById('descFinishSelesai').textContent = `Proyek berstatus Desain Selesai${salesSuffix}`;
       document.getElementById('descPenawaranTerbit').textContent = `Data Admin Kontrak diambil dari Desain Selesai${salesSuffix}`;
 
-      // Update Subtitle Aktivitas Terkini dengan Keterangan Periode Tanggal
-      let datePeriodNote = '';
+      // Update Subtitle Aktivitas Terkini dengan Keterangan Periode Tanggal & Status
+      let filterNote = '';
       if (dStart && dEnd) {
-        datePeriodNote = ` (Periode: ${dStart} s/d ${dEnd})`;
+        filterNote += ` (Periode: ${dStart} s/d ${dEnd})`;
       } else if (dStart) {
-        datePeriodNote = ` (Mulai: ${dStart})`;
+        filterNote += ` (Mulai: ${dStart})`;
       } else if (dEnd) {
-        datePeriodNote = ` (Sampai: ${dEnd})`;
+        filterNote += ` (Sampai: ${dEnd})`;
+      }
+      if (fStatus) {
+        filterNote += ` • Status: ${fStatus}`;
       }
 
       document.getElementById('recentProjectsTitle').innerHTML = `
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
         Aktivitas Proyek & Antrian Gambar Terkini ${salesSuffix}
       `;
-      document.getElementById('recentProjectsSubtitle').textContent = `Data diambil langsung dari halaman gambar sales untuk: ${currentDashboardSales || (currentUser && currentUser.role === 'sales' ? currentUser.salesName : 'Semua Sales')}${datePeriodNote}`;
+      document.getElementById('recentProjectsSubtitle').textContent = `Data diambil langsung dari halaman gambar sales untuk: ${activeSalesLabel}${filterNote}`;
 
-      // Render Tabel Aktivitas Terkini (Mengikuti Filter Periode Tanggal Dashboard, Sales & Status)
-      applyRecentTableFilters();
+      // Render Tabel Aktivitas Terkini
+      renderDashboardRecentTable(filteredData);
 
       // Update Badge di Sidebar (jika elemen tersedia)
       const bTotal = document.getElementById('navBadgeTotal');
@@ -11547,8 +12090,7 @@
 
     // Handler Filter Periode Tanggal Dashboard
     function applyDashboardDateFilter() {
-      updateDashboardView();
-      updateEstimatorCards();
+      applyDashboardUnifiedFilter();
     }
 
     function resetDashboardDateFilter() {
@@ -11557,8 +12099,7 @@
       if (s) s.value = '';
       if (e) e.value = '';
       syncFilterDatePlaceholderStates();
-      updateDashboardView();
-      updateEstimatorCards();
+      applyDashboardUnifiedFilter();
     }
 
     function syncFilterDatePlaceholderStates() {
@@ -11568,7 +12109,7 @@
       });
     }
 
-    // Helper Pencocokan Tanggal untuk Filter (Support Format YYYY-MM-DD, DD/MM/YYYY, dan Date String)
+    // Helper Pencocokan Tanggal Tunggal & Rentang Periode Tanggal
     function matchesDate(item, fDate) {
       if (!fDate) return true;
       const u = toInputDateYMD(item.uploadDateTime);
@@ -11578,67 +12119,42 @@
       return u === fDate || dl === fDate || st === fDate || en === fDate;
     }
 
-    // Filter Khusus Tabel Aktivitas Proyek & Antrian Gambar Terkini
-    // Mengikuti Filter Periode Tanggal Dashboard (Dari Tanggal s/d Sampai Tanggal), Sales & Status
+    function matchesDateRange(item, startDate, endDate) {
+      if (!startDate && !endDate) return true;
+      const uDate = getItemDateYMD(item);
+      if (!uDate) return false;
+      if (startDate && uDate < startDate) return false;
+      if (endDate && uDate > endDate) return false;
+      return true;
+    }
+
     function applyRecentTableFilters() {
-      const baseData = getAccessibleDatabase();
-      const isSalesUser = currentUser && currentUser.role === 'sales';
-      let list = baseData;
-
-      if (currentDashboardSales && currentDashboardSales.trim() !== '') {
-        list = list.filter(d => isSalesNameMatch(d.salesName, currentDashboardSales));
-      }
-
-      // Filter Periode Tanggal Dashboard (Dari Tanggal s/d Sampai Tanggal) Sesuai Instruksi User #1
-      const dStart = document.getElementById('dashFilterStartDate')?.value || '';
-      const dEnd = document.getElementById('dashFilterEndDate')?.value || '';
-      if (dStart || dEnd) {
-        list = list.filter(item => {
-          const uDate = getItemDateYMD(item);
-          if (!uDate) return false;
-          if (dStart && uDate < dStart) return false;
-          if (dEnd && uDate > dEnd) return false;
-          return true;
-        });
-      }
-
-      const fDate = document.getElementById('recentFilterDate') ? document.getElementById('recentFilterDate').value : '';
-      const fSales = document.getElementById('recentFilterSales') ? document.getElementById('recentFilterSales').value : '';
-      const fStatus = document.getElementById('recentFilterStatus') ? document.getElementById('recentFilterStatus').value : '';
-
-      if (fDate) {
-        list = list.filter(item => matchesDate(item, fDate));
-      }
-
-      if (fSales && fSales.trim() !== '') {
-        list = list.filter(item => isSalesNameMatch(item.salesName, fSales));
-      }
-
-      if (fStatus && fStatus.trim() !== '') {
-        list = list.filter(item => getStatusBucket(item.status) === getStatusBucket(fStatus));
-      }
-
-      renderDashboardRecentTable(list);
+      applyDashboardUnifiedFilter();
     }
 
     function resetRecentTableFilters() {
-      const dateEl = document.getElementById('recentFilterDate');
+      const s = document.getElementById('dashFilterStartDate');
+      const e = document.getElementById('dashFilterEndDate');
       const salesEl = document.getElementById('recentFilterSales');
       const statEl = document.getElementById('recentFilterStatus');
-      if (dateEl) dateEl.value = '';
+      if (s) s.value = '';
+      if (e) e.value = '';
       if (salesEl) {
         salesEl.value = (currentUser && currentUser.role === 'sales') ? (currentUser.salesName || '') : '';
       }
       if (statEl) statEl.value = '';
+      currentDashboardSales = (currentUser && currentUser.role === 'sales') ? (currentUser.salesName || '') : '';
       syncFilterDatePlaceholderStates();
-      applyRecentTableFilters();
+      applyDashboardUnifiedFilter();
     }
 
     function resetSalesFilters() {
-      const dateEl = document.getElementById('filterSalesDate');
+      const sEl = document.getElementById('filterSalesStartDate');
+      const eEl = document.getElementById('filterSalesEndDate');
       const salesEl = document.getElementById('filterSalesName');
       const statEl = document.getElementById('filterStatusSales');
-      if (dateEl) dateEl.value = '';
+      if (sEl) sEl.value = '';
+      if (eEl) eEl.value = '';
       if (salesEl) {
         salesEl.value = (currentUser && currentUser.role === 'sales') ? (currentUser.salesName || '') : '';
       }
@@ -11650,13 +12166,15 @@
     function resetEstimatorFilters() {
       const estEl = document.getElementById('filterEstimatorName');
       const salesEl = document.getElementById('filterEstimatorSales');
-      const dateEl = document.getElementById('filterEstimatorDate');
+      const sEl = document.getElementById('filterEstimatorStartDate');
+      const eEl = document.getElementById('filterEstimatorEndDate');
       const statEl = document.getElementById('filterEstimatorStatus');
       if (estEl) estEl.value = '';
       if (salesEl) {
         salesEl.value = (currentUser && currentUser.role === 'sales') ? (currentUser.salesName || '') : '';
       }
-      if (dateEl) dateEl.value = '';
+      if (sEl) sEl.value = '';
+      if (eEl) eEl.value = '';
       if (statEl) statEl.value = '';
       syncFilterDatePlaceholderStates();
       renderAllTables();
@@ -11665,7 +12183,8 @@
     function resetRosaFilters() {
       const statEl = document.getElementById('filterStatusRosa');
       const salesEl = document.getElementById('filterRosaSales');
-      const dateEl = document.getElementById('filterRosaDate');
+      const sEl = document.getElementById('filterRosaStartDate');
+      const eEl = document.getElementById('filterRosaEndDate');
       if (statEl) statEl.value = '';
       if (salesEl) {
         if (currentUser && currentUser.role === 'sales') {
@@ -11674,7 +12193,8 @@
           salesEl.value = '';
         }
       }
-      if (dateEl) dateEl.value = '';
+      if (sEl) sEl.value = '';
+      if (eEl) eEl.value = '';
       syncFilterDatePlaceholderStates();
       renderAllTables();
     }
@@ -14188,6 +14708,128 @@
       sendProjectChatToCloud(item, cloudChatMsg, clientEventId);
     }
 
+    function renderQueueCellWithViewBtn(row, sourceMenu) {
+      return `
+        <div class="queue-cell-stack">
+          <span class="badge-queue">${row.queueCode}</span>
+          <button type="button" class="btn-lihat-data" onclick="openProjectDetailModal('${row.id}', '${sourceMenu}')" title="Lihat Data Lengkap">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            <span>Lihat Data</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function unwrapTdHtml(tdHtml) {
+      return String(tdHtml || '').replace(/^\s*<td[^>]*>/i, '').replace(/<\/td>\s*$/i, '');
+    }
+
+    function openProjectDetailModal(projectId, sourceMenu) {
+      const db = getAccessibleDatabase();
+      const row = db.find(item => String(item.id) === String(projectId));
+      if (!row) return;
+
+      const titleEl = document.getElementById('modalProjectDetailTitle');
+      const bodyEl = document.getElementById('modalProjectDetailBody');
+      if (!titleEl || !bodyEl) return;
+
+      titleEl.textContent = `Nomor Antrian: ${row.queueCode || '-'}`;
+
+      const canEditSales = Boolean(currentUser && currentUser.role === 'sales');
+      const canManageEstimator = Boolean(currentUser && currentUser.role === 'admin');
+      const canManageContract = Boolean(currentUser && currentUser.role === 'contract');
+
+      const detailRow = (label, valHtml) => `
+        <div class="detail-data-row">
+          <div class="detail-data-label">${label}</div>
+          <div class="detail-data-value">${valHtml}</div>
+        </div>
+      `;
+
+      let html = '<div class="detail-data-list">';
+
+      if (sourceMenu === 'estimator') {
+        html += detailRow('Tanggal & Waktu Upload', formatDateTimeDMY(row.uploadDateTime, '-'));
+        html += detailRow('Nama Sales', `<strong>${row.salesName || '-'}</strong>`);
+        html += detailRow('Nama Customer', row.customerName || '-');
+        html += detailRow('Nama Proyek', `<strong>${row.projectName || '-'}</strong>`);
+        html += detailRow('Skop Pengerjaan Material', unwrapTdHtml(renderScopeMaterialCell(row.scopeOfWork, row.id)));
+        html += detailRow('Project Material', unwrapTdHtml(renderProjectMaterialCell(row.projectMaterial)));
+        html += detailRow('Pilih Estimator', row.estimatorName ? `<strong>${row.estimatorName}</strong>` : '-');
+        html += detailRow('Tanggal Estimasi Pengerjaan', formatDateDMY(row.estimateStartDate, '-'));
+        html += detailRow('Tanggal Pengerjaan Selesai', row.estimateEndDate ? formatDateDMY(row.estimateEndDate) : '<em style="color:#94a3b8">Proses...</em>');
+        for (let i = 1; i <= 8; i++) {
+          html += detailRow(`Revisi Desain (${i})`, renderRevisionBadge(row['revGambar' + i], i, row.id, 'revGambar'));
+        }
+        html += detailRow('Catatan Desain Estimator', unwrapTdHtml(renderNotesHistoryCell(row, 'estimator')));
+        html += detailRow('Status Pengerjaan Desain', getStatusBadgeHTML(row.status));
+        if (canManageEstimator) {
+          html += detailRow('Aksi Estimator', `
+            <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('modalProjectDetail'); openEstimatorModal('${row.id}')">Kelola Estimasi</button>
+          `);
+        }
+      } else if (sourceMenu === 'contract') {
+        html += detailRow('Tanggal & Waktu Upload', formatDateTimeDMY(row.uploadDateTime, '-'));
+        html += detailRow('Nama Sales', `<strong>${row.salesName || '-'}</strong>`);
+        html += detailRow('Nama Customer', row.customerName || '-');
+        html += detailRow('Nama Proyek', `<strong>${row.projectName || '-'}</strong>`);
+        html += detailRow('Nomor Penawaran (SPH)', `<strong style="color:var(--primary); font-family:var(--font-mono);">${row.quoteNumber || 'Belum Terbit'}</strong>`);
+        for (let i = 1; i <= 8; i++) {
+          html += detailRow(`Revisi Penawaran (${i})`, renderRevisionBadge(row['quoteRev' + i], i, row.id, 'quoteRev'));
+        }
+        html += detailRow('Penawaran Final/Selesai', renderFinalQuoteBadge(row.quoteFinalDoc, row.id));
+        html += detailRow('Catatan Penawaran', unwrapTdHtml(renderNotesHistoryCell(row, 'contract')));
+        html += detailRow('Status Penawaran', getRosaStatusBadgeHTML(row.quoteStatus));
+        if (canManageContract) {
+          html += detailRow('Aksi Kontrak', `
+            <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('modalProjectDetail'); openRosaModal('${row.id}')">Edit Penawaran</button>
+          `);
+        }
+      } else {
+        // Dashboard Data & Gambar Sales
+        html += detailRow('Nama Sales', `<strong>${row.salesName || '-'}</strong>`);
+        html += detailRow('Nama Customer', row.customerName || '-');
+        html += detailRow('Nama Proyek', `<strong>${row.projectName || '-'}</strong>`);
+        html += detailRow('Skop Pengerjaan Material', unwrapTdHtml(renderScopeMaterialCell(row.scopeOfWork, row.id)));
+        html += detailRow('Project Material', unwrapTdHtml(renderProjectMaterialCell(row.projectMaterial)));
+        html += detailRow('Waktu Pengerjaan Selesai', `<span style="color:#2563eb; font-weight:700;">${formatDateDMY(row.requestDeadline, '-')}</span>`);
+        if (sourceMenu === 'sales') {
+          html += detailRow('Folder Drive Customer', renderDriveCustomerPill(row));
+        } else {
+          html += detailRow('Lihat Gambar', `<button type="button" class="btn-view-image" onclick="openImageViewer('${row.id}')">Lihat Gambar</button>`);
+        }
+        html += detailRow('Keterangan Sumber Gambar', row.sourceDesc || '-');
+        for (let i = 1; i <= 8; i++) {
+          html += detailRow(`Gambar Tambahan (${i})`, renderExtraImgPill(row['extraImg' + i], i, row.id));
+        }
+        html += detailRow('Catatan dari sales', unwrapTdHtml(renderNotesHistoryCell(row, 'sales')));
+        html += detailRow('Status Pengerjaan', getStatusBadgeHTML(row.status));
+
+        if (sourceMenu === 'dashboard') {
+          html += detailRow('Pilih Estimator', row.estimatorName ? `<strong>${row.estimatorName}</strong>` : '-');
+          html += detailRow('Tanggal Mulai Estimasi', formatDateDMY(row.estimateStartDate, '-'));
+          html += detailRow('Tanggal Pengerjaan Selesai (Estimator)', row.estimateEndDate ? formatDateDMY(row.estimateEndDate) : '<em style="color:#94a3b8">Proses...</em>');
+          for (let i = 1; i <= 8; i++) {
+            html += detailRow(`Revisi Desain ${i}`, renderRevisionBadge(row['revGambar' + i], i, row.id, 'revGambar'));
+          }
+          html += detailRow('Catatan Desain Estimator', unwrapTdHtml(renderNotesHistoryCell(row, 'estimator')));
+        }
+
+        if (canEditSales) {
+          html += detailRow('Edit Perubahan', `
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('modalProjectDetail'); editSalesData('${row.id}')">Edit</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('modalProjectDetail'); promptDeleteProject('${row.id}')" style="color: var(--danger);">Hapus</button>
+            </div>
+          `);
+        }
+      }
+
+      html += '</div>';
+      bodyEl.innerHTML = html;
+      openModal('modalProjectDetail');
+    }
+
     // Render Tabel Aktivitas Proyek & Antrian Gambar Terkini (33 Kolom Lengkap)
     function renderDashboardRecentTable(dataList) {
       const tbody = document.getElementById('dashboardRecentTbody');
@@ -14203,7 +14845,7 @@
         tbody.innerHTML += `
           <tr>
             <td>${formatDateTimeDMY(row.uploadDateTime, '-')}</td>
-            <td><span class="badge-queue">${row.queueCode}</span></td>
+            <td>${renderQueueCellWithViewBtn(row, 'dashboard')}</td>
             <td><strong>${row.salesName}</strong></td>
             <td>${row.customerName}</td>
             <td><strong>${row.projectName}</strong></td>
@@ -14352,7 +14994,8 @@
       const lockedSalesName = (isSalesUser && currentUser.salesName) ? currentUser.salesName : '';
 
       // 1. Data untuk GAMBAR SALES
-      const fSalesDate = document.getElementById('filterSalesDate')?.value || '';
+      const fSalesStart = document.getElementById('filterSalesStartDate')?.value || '';
+      const fSalesEnd = document.getElementById('filterSalesEndDate')?.value || '';
       const fSalesName = lockedSalesName || (document.getElementById('filterSalesName')?.value || '');
       const fSalesStatus = document.getElementById('filterStatusSales')?.value || '';
 
@@ -14360,14 +15003,15 @@
         const mSearch = matchesSearch(item);
         const mSales = !fSalesName || isSalesNameMatch(item.salesName, fSalesName);
         const mStatus = !fSalesStatus || (getStatusBucket(item.status) === getStatusBucket(fSalesStatus));
-        const mDate = matchesDate(item, fSalesDate);
+        const mDate = matchesDateRange(item, fSalesStart, fSalesEnd);
         return mSearch && mSales && mStatus && mDate;
       });
 
       // 2. Data untuk BAGAN ESTIMATOR
       const fEstName = document.getElementById('filterEstimatorName')?.value || '';
       const fEstSales = lockedSalesName || (document.getElementById('filterEstimatorSales')?.value || '');
-      const fEstDate = document.getElementById('filterEstimatorDate')?.value || '';
+      const fEstStart = document.getElementById('filterEstimatorStartDate')?.value || '';
+      const fEstEnd = document.getElementById('filterEstimatorEndDate')?.value || '';
       const fEstStatus = document.getElementById('filterEstimatorStatus')?.value || '';
 
       const estimatorList = baseData.filter(item => {
@@ -14377,7 +15021,7 @@
           (fEstName.includes('Setiawan') && item.estimatorName.includes('Setiawan'))
         ));
         const mSales = !fEstSales || isSalesNameMatch(item.salesName, fEstSales);
-        const mDate = matchesDate(item, fEstDate);
+        const mDate = matchesDateRange(item, fEstStart, fEstEnd);
         const mStatus = !fEstStatus || (getStatusBucket(item.status) === getStatusBucket(fEstStatus));
         return mSearch && mEst && mSales && mDate && mStatus;
       });
@@ -14385,14 +15029,15 @@
       // 3. Data untuk BAGAN ADMIN KONTRAK (Hanya menampilkan data berstatus Desain Selesai)
       const fRosaStatus = document.getElementById('filterStatusRosa')?.value || '';
       const fRosaSales = lockedSalesName || (document.getElementById('filterRosaSales')?.value || '');
-      const fRosaDate = document.getElementById('filterRosaDate')?.value || '';
+      const fRosaStart = document.getElementById('filterRosaStartDate')?.value || '';
+      const fRosaEnd = document.getElementById('filterRosaEndDate')?.value || '';
 
       const rosaList = baseData.filter(item => {
         if (getStatusBucket(item.status) !== 'desain_selesai') return false;
         const mSearch = matchesSearch(item);
         const mStatus = !fRosaStatus || item.quoteStatus === fRosaStatus;
         const mSales = !fRosaSales || isSalesNameMatch(item.salesName, fRosaSales);
-        const mDate = matchesDate(item, fRosaDate);
+        const mDate = matchesDateRange(item, fRosaStart, fRosaEnd);
         return mSearch && mStatus && mSales && mDate;
       });
 
@@ -14419,7 +15064,7 @@
           salesTbody.innerHTML += `
           <tr>
             <td>${formatDateTimeDMY(row.uploadDateTime, '-')}</td>
-            <td><span class="badge-queue">${row.queueCode}</span></td>
+            <td>${renderQueueCellWithViewBtn(row, 'sales')}</td>
             <td><strong>${row.salesName}</strong></td>
             <td>${row.customerName}</td>
             <td><strong>${row.projectName}</strong></td>
@@ -14461,7 +15106,7 @@
           estTbody.innerHTML += `
           <tr>
             <td>${formatDateTimeDMY(row.uploadDateTime, '-')}</td>
-            <td><span class="badge-queue">${row.queueCode}</span></td>
+            <td>${renderQueueCellWithViewBtn(row, 'estimator')}</td>
             <td><strong>${row.salesName}</strong></td>
             <td>${row.customerName}</td>
             <td><strong>${row.projectName}</strong></td>
@@ -14503,7 +15148,7 @@
           rosaTbody.innerHTML += `
             <tr>
               <td>${formatDateTimeDMY(row.uploadDateTime, '-')}</td>
-              <td style="text-align:center;"><span class="badge-queue">${row.queueCode}</span></td>
+              <td style="text-align:center;">${renderQueueCellWithViewBtn(row, 'contract')}</td>
               <td><strong>${row.salesName}</strong></td>
               <td>${row.customerName}</td>
               <td><strong>${row.projectName}</strong></td>
