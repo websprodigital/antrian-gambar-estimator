@@ -4789,6 +4789,18 @@
       grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
       gap: 0.55rem;
     }
+    @media (min-width: 769px) {
+      #boxChildrenAgratruss .scope-children-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: repeat(5, auto);
+        grid-auto-flow: column;
+      }
+      #boxChildrenAgraroof .scope-children-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: repeat(2, auto);
+        grid-auto-flow: column;
+      }
+    }
     .scope-child-label {
       display: flex;
       align-items: center;
@@ -8256,8 +8268,8 @@
                     <label class="scope-child-label"><input type="checkbox" class="scope-child-agraroof" value="Atap Metal Agratrim" onchange="updateCompiledScope()"><span>Atap Metal Agratrim</span></label>
                     <label class="scope-child-label"><input type="checkbox" class="scope-child-agraroof" value="Atap Metal Agraspan" onchange="updateCompiledScope()"><span>Atap Metal Agraspan</span></label>
                     <label class="scope-child-label"><input type="checkbox" class="scope-child-agraroof" value="Atap Metal Agraklip" onchange="updateCompiledScope()"><span>Atap Metal Agraklip</span></label>
-                    <label class="scope-child-label"><input type="checkbox" class="scope-child-agraroof" value="Atap Metal Lysaght" onchange="updateCompiledScope()"><span>Atap Metal Lysaght</span></label>
                     <label class="scope-child-label"><input type="checkbox" class="scope-child-agraroof" value="Atap Metal Bitumen" onchange="updateCompiledScope()"><span>Atap Metal Bitumen</span></label>
+                    <label class="scope-child-label"><input type="checkbox" class="scope-child-agraroof" value="Atap Metal Lysaght" onchange="updateCompiledScope()"><span>Atap Metal Lysaght</span></label>
                   </div>
                   <input type="text" id="customAgraroof" class="scope-custom-input" placeholder="Tambahan tipe Atap Metal lainnya (ketik sendiri jika ada)..." oninput="updateCompiledScope()">
                 </div>
