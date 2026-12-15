@@ -8217,11 +8217,11 @@
             <label class="form-label">Skop Pengerjaan Material</label>
             
             <div class="sales-form-section-card" style="margin-bottom: 0;">
-              <!-- 1. BAJA RINGAN -->
+              <!-- 1. Baja Ringan -->
               <div class="scope-parent-item">
                 <label class="scope-parent-label">
                   <input type="checkbox" id="chkParentAgratruss" onchange="toggleScopeCategory('agratruss')">
-                  <span>BAJA RINGAN</span>
+                  <span>Baja Ringan</span>
                 </label>
                 <div id="boxChildrenAgratruss" class="scope-children-container" style="display: none;">
                   <div class="scope-children-grid">
@@ -8245,11 +8245,11 @@
                 </div>
               </div>
 
-              <!-- 2. ATAP METAL -->
+              <!-- 2. Atap Metal -->
               <div class="scope-parent-item">
                 <label class="scope-parent-label">
                   <input type="checkbox" id="chkParentAgraroof" onchange="toggleScopeCategory('agraroof')">
-                  <span>ATAP METAL</span>
+                  <span>Atap Metal</span>
                 </label>
                 <div id="boxChildrenAgraroof" class="scope-children-container" style="display: none;">
                   <div class="scope-children-grid">
@@ -14200,8 +14200,8 @@
     function getCompiledChatTautkanScope() {
       const parts = [];
       const cats = [
-        { chkId: 'chatScopeParentAgratruss', cls: '.chat-scope-child-agratruss', custId: 'chatCustomAgratruss', fallback: 'BAJA RINGAN' },
-        { chkId: 'chatScopeParentAgraroof', cls: '.chat-scope-child-agraroof', custId: 'chatCustomAgraroof', fallback: 'ATAP METAL' },
+        { chkId: 'chatScopeParentAgratruss', cls: '.chat-scope-child-agratruss', custId: 'chatCustomAgratruss', fallback: 'Baja Ringan' },
+        { chkId: 'chatScopeParentAgraroof', cls: '.chat-scope-child-agraroof', custId: 'chatCustomAgraroof', fallback: 'Atap Metal' },
         { chkId: 'chatScopeParentConwood', cls: '.chat-scope-child-conwood', custId: 'chatCustomConwood', fallback: 'Conwood' }
       ];
       cats.forEach(function(c) {
@@ -14372,14 +14372,14 @@
           <div class="chat-tautkan-scope-box">
             <div class="chat-tautkan-lbl" style="margin-bottom: 0.25rem;">Skop Pengerjaan Material</div>
             <div class="chat-scope-cat-row">
-              <label class="chat-scope-parent-lbl"><input type="checkbox" id="chatScopeParentAgratruss" onchange="toggleChatTautkanScopeCategory('agratruss')"> <span>BAJA RINGAN</span></label>
+              <label class="chat-scope-parent-lbl"><input type="checkbox" id="chatScopeParentAgratruss" onchange="toggleChatTautkanScopeCategory('agratruss')"> <span>Baja Ringan</span></label>
               <div id="chatScopeBoxAgratruss" class="chat-scope-children-box" style="display:none;">
                 <div class="chat-scope-children-list">${agrChildrenHtml}</div>
                 <input type="text" id="chatCustomAgratruss" class="chat-tautkan-input" style="margin-top:0.25rem;" placeholder="Tipe Baja Ringan lainnya..." oninput="updateChatTautkanScopeSummary()">
               </div>
             </div>
             <div class="chat-scope-cat-row">
-              <label class="chat-scope-parent-lbl"><input type="checkbox" id="chatScopeParentAgraroof" onchange="toggleChatTautkanScopeCategory('agraroof')"> <span>ATAP METAL</span></label>
+              <label class="chat-scope-parent-lbl"><input type="checkbox" id="chatScopeParentAgraroof" onchange="toggleChatTautkanScopeCategory('agraroof')"> <span>Atap Metal</span></label>
               <div id="chatScopeBoxAgraroof" class="chat-scope-children-box" style="display:none;">
                 <div class="chat-scope-children-list">${roofChildrenHtml}</div>
                 <input type="text" id="chatCustomAgraroof" class="chat-tautkan-input" style="margin-top:0.25rem;" placeholder="Tipe Atap Metal lainnya..." oninput="updateChatTautkanScopeSummary()">
@@ -16990,7 +16990,7 @@
         if (sub.length > 0) {
           parts.push(sub.join(', '));
         } else {
-          parts.push('BAJA RINGAN');
+          parts.push('Baja Ringan');
         }
       }
 
@@ -17004,7 +17004,7 @@
         if (sub.length > 0) {
           parts.push(sub.join(', '));
         } else {
-          parts.push('ATAP METAL');
+          parts.push('Atap Metal');
         }
       }
 
@@ -17071,7 +17071,7 @@
       const str = val.toLowerCase();
       let matchedAny = false;
 
-      // BAJA RINGAN
+      // Baja Ringan
       if (str.includes('agratruss') || str.includes('baja ringan') || str.includes('smarttruss') || str.includes('purlin')) {
         if (chkA) chkA.checked = true;
         if (boxA) boxA.style.display = 'block';
@@ -17083,7 +17083,7 @@
         });
       }
 
-      // ATAP METAL
+      // Atap Metal
       if (str.includes('agraroof') || str.includes('atap metal') || str.includes('agratrim') || str.includes('agraspan') || str.includes('agraklip') || str.includes('lysaght') || str.includes('bitumen')) {
         if (chkR) chkR.checked = true;
         if (boxR) boxR.style.display = 'block';
