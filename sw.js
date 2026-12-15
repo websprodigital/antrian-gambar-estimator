@@ -203,6 +203,7 @@ self.addEventListener('message', function(event) {
       const prevCfg = await swKvGet('cloudConfig', {}) || {};
       const nextCfg = {
         apiUrl: (data.apiUrl !== undefined) ? String(data.apiUrl || '') : (prevCfg.apiUrl || ''),
+        pushApiUrl: (data.pushApiUrl !== undefined) ? String(data.pushApiUrl || '') : (prevCfg.pushApiUrl || ''),
         baselineMs: Number(data.baselineMs || prevCfg.baselineMs || (Date.now() - 120000))
       };
       await swKvSet('cloudConfig', nextCfg);
@@ -221,6 +222,34 @@ self.addEventListener('message', function(event) {
   } else if (data.kind === 'SW_POLL_NOW') {
     event.waitUntil(pollNotificationsInSw());
   }
+});
+
+// Auto-resubscribe Web Push jika browser merotasi token saat aplikasi/tab tertutup
+self.addEventListener('pushsubscriptionchange', function(event) {
+  event.waitUntil((async function() {
+    try {
+      const cfg = await swKvGet('cloudConfig', null);
+      const pushUrl = (cfg && (cfg.pushApiUrl || cfg.apiUrl)) ? String(cfg.pushApiUrl || cfg.apiUrl).trim() : '';
+      if (!pushUrl || !pushUrl.startsWith('http') || !self.registration || !self.registration.pushManager) return;
+      const newSub = event.newSubscription || await self.registration.pushManager.subscribe(
+        (event.oldSubscription && event.oldSubscription.options)
+          ? event.oldSubscription.options
+          : { userVisibleOnly: true }
+      );
+      if (!newSub) return;
+      await fetch(pushUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'save_push_subscription',
+          subscription: typeof newSub.toJSON === 'function' ? newSub.toJSON() : newSub,
+          username: 'Auto-Resubscribe',
+          role: 'device',
+          deviceLabel: 'ServiceWorker Auto-Resubscribe'
+        })
+      });
+    } catch (e) {}
+  })());
 });
 
 // Web Push Event: WAKES UP Service Worker INSTANTLY EVEN WHEN ALL BROWSER TABS ARE CLOSED!

@@ -19573,15 +19573,50 @@
     }
 
     function dispatchBrowserOsNotification(notif) {
-      if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+      if (!notif) return;
       const title = notif.title || 'Notifikasi Antrian Gambar Estimator';
       const body = notif.message || 'Ada pembaruan data baru.';
       const muted = isNotificationSoundMuted();
+      const idStr = String(notif.id || ('NTF-' + Date.now()));
+      const eventTypeStr = String(notif.eventType || 'sales_form_new');
+      const queueCodeStr = String(notif.queueCode || '');
+      const isTestNotif = idStr.startsWith('TEST-');
+
+      // 1. Direct Native Windows Desktop (Electron) Bridge fallback
+      try {
+        if (window.EstimatorDesktop && typeof window.EstimatorDesktop.notify === 'function') {
+          if (isTestNotif || document.hidden || !document.hasFocus()) {
+            window.EstimatorDesktop.notify({
+              id: idStr,
+              title: title,
+              message: body,
+              eventType: eventTypeStr,
+              queueCode: queueCodeStr,
+              muted: Boolean(muted),
+              timestamp: String(notif.timestamp || '')
+            });
+          }
+          return;
+        }
+      } catch (e) {}
+
+      // 2. Direct Native Android APK Bridge fallback
+      try {
+        if (window.EstimatorAndroid && typeof window.EstimatorAndroid.showNotification === 'function') {
+          const inBg = isTestNotif || document.hidden || window.__nativeAppInForeground === false;
+          if (inBg) {
+            window.EstimatorAndroid.showNotification(idStr, title, body, eventTypeStr, Boolean(muted), queueCodeStr);
+          }
+          return;
+        }
+      } catch (e) {}
+
+      if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
       const opts = {
         body: body,
         icon: 'app-icon-192.png',
         badge: 'app-icon-192.png',
-        tag: notif.id || ('NTF-' + Date.now()),
+        tag: idStr,
         renotify: true,
         silent: Boolean(muted),
         vibrate: muted ? undefined : [250, 100, 250, 100, 250],
@@ -19824,17 +19859,46 @@
       } catch (e) {}
     }
 
+    function syncConfigToNativeHostsDirect(cfgPayload) {
+      try {
+        const nativePayload = {
+          apiUrl: String(cfgPayload.apiUrl || ''),
+          pushApiUrl: String(cfgPayload.pushApiUrl || ''),
+          baselineMs: Number(cfgPayload.baselineMs || (Date.now() - 120000)),
+          soundMuted: Boolean(cfgPayload.soundMuted),
+          seenIds: Array.isArray(cfgPayload.seenIds) ? cfgPayload.seenIds.slice(-300) : [],
+          username: currentUser ? String(currentUser.name || '') : '',
+          role: currentUser ? String(currentUser.role || '') : '',
+          pollIntervalSec: 12
+        };
+        if (window.EstimatorDesktop && typeof window.EstimatorDesktop.syncConfig === 'function') {
+          window.EstimatorDesktop.syncConfig(nativePayload);
+        }
+        if (window.EstimatorAndroid && typeof window.EstimatorAndroid.syncConfig === 'function') {
+          window.EstimatorAndroid.syncConfig(JSON.stringify(nativePayload));
+          if (typeof window.EstimatorAndroid.startBackgroundNotifService === 'function') {
+            window.EstimatorAndroid.startBackgroundNotifService();
+          }
+        }
+      } catch (e) {}
+    }
+
     function syncConfigToServiceWorker(pollNow) {
+      const cfgPayload = {
+        kind: 'SW_SYNC_CONFIG',
+        apiUrl: getEffectiveCloudNotifUrl(),
+        pushApiUrl: getEffectivePushApiUrl(),
+        baselineMs: notifBaselineMs || (Date.now() - 120000),
+        soundMuted: isNotificationSoundMuted(),
+        seenIds: Array.from(notifSeenIdSet).slice(-300),
+        pollNow: Boolean(pollNow)
+      };
+
+      // Selalu kirim konfigurasi terbaru ke host native Android APK & Windows EXE
+      syncConfigToNativeHostsDirect(cfgPayload);
+
       try {
         if (!('serviceWorker' in navigator)) return;
-        const cfgPayload = {
-          kind: 'SW_SYNC_CONFIG',
-          apiUrl: getEffectiveCloudNotifUrl(),
-          baselineMs: notifBaselineMs || (Date.now() - 120000),
-          soundMuted: isNotificationSoundMuted(),
-          seenIds: Array.from(notifSeenIdSet).slice(-300),
-          pollNow: Boolean(pollNow)
-        };
         if (navigator.serviceWorker.controller) {
           navigator.serviceWorker.controller.postMessage(cfgPayload);
         }
@@ -19842,6 +19906,9 @@
           navigator.serviceWorker.ready.then(function(reg) {
             const target = (reg && (reg.active || reg.waiting || reg.installing)) || null;
             if (target) target.postMessage(cfgPayload);
+            if (pollNow && reg && 'sync' in reg && reg.sync && typeof reg.sync.register === 'function') {
+              reg.sync.register('estimator-notif-sync').catch(function() {});
+            }
           }).catch(function() {});
         }
       } catch (e) {}
@@ -20057,9 +20124,10 @@
       });
 
       if (maxSeenMs > notifBaselineMs) {
+        notifBaselineMs = maxSeenMs;
         try { localStorage.setItem(NOTIF_BASELINE_STORAGE_KEY, String(maxSeenMs)); } catch (e) {}
-      }
-      if (newlyAlertedCount > 0) {
+        syncConfigToServiceWorker(false);
+      } else if (newlyAlertedCount > 0) {
         syncConfigToServiceWorker(false);
       }
       updateNotificationControlButtons();
@@ -20215,8 +20283,27 @@
       syncConfigToServiceWorker(false);
       startBackgroundWorkerPoller();
 
+      // Otomatis minta izin notifikasi & aktifkan layanan latar belakang di Android APK / Windows EXE
+      setTimeout(function() {
+        try {
+          if (window.EstimatorAndroid) {
+            if (typeof window.EstimatorAndroid.hasNotificationPermission === 'function' && !window.EstimatorAndroid.hasNotificationPermission()) {
+              if (typeof window.EstimatorAndroid.requestNotificationPermission === 'function') {
+                window.EstimatorAndroid.requestNotificationPermission();
+              }
+            }
+          }
+          syncConfigToServiceWorker(false);
+        } catch (e) {}
+      }, 1500);
+
       if (notifPollTimerId) clearInterval(notifPollTimerId);
       notifPollTimerId = setInterval(pollCloudNotifications, 4000);
+      if (!window.__bgConfigHeartbeatId) {
+        window.__bgConfigHeartbeatId = setInterval(function() {
+          syncConfigToServiceWorker(false);
+        }, 30000);
+      }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
