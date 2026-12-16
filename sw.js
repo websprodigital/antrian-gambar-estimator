@@ -2,9 +2,9 @@
 // Mendukung Instalasi PWA (Windows & Android), Web Push (VAPID), Periodic Background Sync, Background Sync, dan OS Sound/Vibration
 const SW_DB_NAME = 'EstimatorSwNotifStore_v1';
 const SW_STORE_NAME = 'kv';
-const SW_CACHE_NAME = 'estimator-pwa-shell-v4';
-const NOTIF_ICON_URL = 'app-icon-192.png?v=20261216';
-const NOTIF_BADGE_URL = 'notif-badge-a.png?v=20261216';
+const SW_CACHE_NAME = 'estimator-pwa-shell-v5';
+const NOTIF_ICON_URL = 'app-icon-192.png?v=20261216_5';
+const NOTIF_BADGE_URL = 'notif-badge-a.png?v=20261216_5';
 
 function openSwDb() {
   return new Promise(function(resolve, reject) {
@@ -195,10 +195,10 @@ self.addEventListener('install', function(event) {
     try {
       const cache = await caches.open(SW_CACHE_NAME);
       await cache.addAll([
-        './manifest.webmanifest?v=20261216',
-        './app-icon-192.png?v=20261216',
-        './app-icon-512.png?v=20261216',
-        './notif-badge-a.png?v=20261216',
+        './manifest.webmanifest?v=20261216_5',
+        './app-icon-192.png?v=20261216_5',
+        './app-icon-512.png?v=20261216_5',
+        './notif-badge-a.png?v=20261216_5',
         './logo.png'
       ]);
     } catch (e) {}
