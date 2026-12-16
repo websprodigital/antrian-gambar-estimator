@@ -37,6 +37,7 @@ function fetchJsonFollowRedirects(urlStr, maxRedirects = 5) {
 }
 
 function setupWindowsBackgroundNotifications({ app, Tray, Menu, Notification, ipcMain, iconPath, getMainWindow }) {
+  iconPath = iconPath || path.join(__dirname, 'icon.png');
   const cfgPath = path.join(app.getPath('userData'), 'estimator-bg-notif-config.json');
   let isQuitting = false;
 
