@@ -89,6 +89,49 @@ public class EstimatorAndroidBridge {
     }
 
     @JavascriptInterface
+    public void showLocalHeadsUpNotification(
+        String id,
+        String title,
+        String message,
+        String eventType,
+        boolean muted,
+        String queueCode
+    ) {
+        NotificationHelper.showNotification(
+            activity.getApplicationContext(),
+            id,
+            title,
+            message,
+            (eventType != null && !eventType.isEmpty()) ? eventType : "local_reminder",
+            muted,
+            queueCode
+        );
+    }
+
+    @JavascriptInterface
+    public void scheduleLocalNotification(
+        String id,
+        String title,
+        String message,
+        long triggerAtMs,
+        boolean repeatDaily
+    ) {
+        EstimatorLocalAlarmReceiver.scheduleLocalAlarm(
+            activity.getApplicationContext(),
+            id,
+            title,
+            message,
+            triggerAtMs,
+            repeatDaily
+        );
+    }
+
+    @JavascriptInterface
+    public void cancelLocalNotification(String id) {
+        EstimatorLocalAlarmReceiver.cancelLocalAlarm(activity.getApplicationContext(), id);
+    }
+
+    @JavascriptInterface
     public void syncConfig(String jsonStr) {
         if (jsonStr == null || jsonStr.trim().isEmpty()) return;
         try {

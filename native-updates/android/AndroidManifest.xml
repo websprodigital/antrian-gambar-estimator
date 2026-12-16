@@ -81,6 +81,12 @@
             </intent-filter>
         </receiver>
 
+        <!-- Local Notification Offline Scheduler (AlarmManager -> Heads-Up & Lockscreen) -->
+        <receiver
+            android:name=".EstimatorLocalAlarmReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

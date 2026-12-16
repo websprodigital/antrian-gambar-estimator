@@ -2880,52 +2880,58 @@
       word-break: break-word;
     }
 
-    /* Floating Real-Time Notification Pop-Up Container (Tampil di Login, Username Aktif & Tab Lain) */
+    /* Floating Heads-Up / Banner Notification Pop-Up Container (Android/iOS/Windows/Web) */
     #realtimeNotificationContainer {
       position: fixed;
-      top: 16px;
+      top: 14px;
       right: 16px;
-      z-index: 10095;
+      z-index: 25000;
       display: flex;
       flex-direction: column;
-      gap: 0.65rem;
-      max-width: 390px;
+      gap: 0.6rem;
+      max-width: 400px;
       width: calc(100vw - 32px);
       pointer-events: none;
     }
     @media (max-width: 640px) {
       #realtimeNotificationContainer {
-        left: 12px;
-        right: 12px;
-        top: 12px;
+        left: 10px;
+        right: 10px;
+        top: calc(env(safe-area-inset-top, 0px) + 10px);
         width: auto;
         max-width: none;
       }
     }
     .rt-notif-card {
       pointer-events: auto;
-      background: #ffffff;
-      border-radius: 12px;
-      box-shadow: 0 14px 35px rgba(15, 23, 42, 0.24), 0 0 0 1px rgba(148, 163, 184, 0.28);
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 16px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(148, 163, 184, 0.3);
       border-left: 5px solid #20409a;
-      padding: 0.85rem 0.95rem;
+      padding: 0.8rem 0.95rem;
       display: flex;
       align-items: flex-start;
       gap: 0.7rem;
-      animation: rtNotifSlideIn 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: rtNotifSlideDown 0.28s cubic-bezier(0.16, 1, 0.3, 1);
       color: #0f172a;
+      cursor: pointer;
     }
     .rt-notif-card.type-sales_form_new { border-left-color: #20409a; }
     .rt-notif-card.type-sales_form_edit { border-left-color: #0284c7; }
     .rt-notif-card.type-estimator_edit { border-left-color: #059669; }
-    @keyframes rtNotifSlideIn {
-      from { transform: translateX(30px) scale(0.96); opacity: 0; }
-      to { transform: translateX(0) scale(1); opacity: 1; }
+    .rt-notif-card.type-contract_edit { border-left-color: #d97706; }
+    .rt-notif-card.type-project_chat { border-left-color: #7c3aed; }
+    .rt-notif-card.type-local_reminder { border-left-color: #4f46e5; }
+    @keyframes rtNotifSlideDown {
+      from { transform: translateY(-24px) scale(0.96); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
     }
     .rt-notif-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2935,6 +2941,9 @@
     }
     .rt-notif-card.type-sales_form_edit .rt-notif-icon { background: #e0f2fe; color: #0284c7; }
     .rt-notif-card.type-estimator_edit .rt-notif-icon { background: #d1fae5; color: #059669; }
+    .rt-notif-card.type-contract_edit .rt-notif-icon { background: #fef3c7; color: #d97706; }
+    .rt-notif-card.type-project_chat .rt-notif-icon { background: #f3e8ff; color: #7c3aed; }
+    .rt-notif-card.type-local_reminder .rt-notif-icon { background: #e0e7ff; color: #4f46e5; }
     .rt-notif-body { flex: 1; min-width: 0; }
     .rt-notif-title {
       font-size: 0.82rem;
@@ -9469,21 +9478,45 @@
         </button>
       </div>
       <div class="modal-body" style="padding: 1.25rem; max-height: 68vh; overflow-y: auto;">
-        <div style="display: flex; flex-direction: column; gap: 0.55rem; margin-bottom: 1rem; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 0.75rem 0.9rem;">
+        <!-- Panel Push Notification (Remote) & Heads-up / Lockscreen -->
+        <div style="display: flex; flex-direction: column; gap: 0.55rem; margin-bottom: 0.85rem; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 0.75rem 0.9rem;">
           <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
-            <div style="font-size: 0.78rem; color: #1e3a8a; font-weight: 600;">
-              Suara MP3 &amp; pop-up aktif saat tab dibuka/pindah tab; Web Push &amp; Notifikasi OS tetap muncul meski tab ditutup di PC/HP.
+            <div style="font-size: 0.76rem; color: #1e3a8a; font-weight: 700;">
+              🔔 Push Notification (Remote), Heads-Up Banner &amp; Lockscreen — Aktif untuk Sales, Estimator, Admin Kontrak &amp; Chat
             </div>
-            <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
-              <button type="button" class="btn-notif-pill" id="btnModalRequestOsNotif" onclick="enableBrowserNotificationAndAudio()">🔔 Aktifkan Pop-Up Tab Lain</button>
-              <button type="button" class="btn-notif-pill" onclick="testNotificationAndSound()" title="Uji Suara & Pop-Up">🎵 Tes Suara &amp; Pop-Up</button>
-              <button type="button" class="btn-notif-pill" id="btnModalInstallPwa" onclick="triggerInstallPwaApp()" style="display: inline-flex;">📲 Pasang Aplikasi (HP/PC)</button>
+            <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+              <button type="button" class="btn-notif-pill" id="btnModalRequestOsNotif" onclick="enableBrowserNotificationAndAudio()">🔔 Aktifkan Push &amp; Heads-Up</button>
+              <button type="button" class="btn-notif-pill" onclick="testNotificationAndSound()" title="Uji Suara & Heads-Up Banner">🎵 Tes Push / Banner</button>
+              <button type="button" class="btn-notif-pill" id="btnModalInstallPwa" onclick="triggerInstallPwaApp()" style="display: inline-flex;">📲 Pasang Aplikasi</button>
             </div>
           </div>
           <div id="notifBgStatusPill" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.65rem; border-radius: 6px; border: 1px solid #fcd34d; background: #fef3c7; color: #92400e; font-size: 0.72rem; font-weight: 700;">
-            <span id="notifBgStatusText">🟡 Klik "Aktifkan Pop-Up Tab Lain" agar tetap muncul saat tab ditutup</span>
+            <span id="notifBgStatusText">🟡 Klik "Aktifkan Push &amp; Heads-Up" agar tetap muncul saat aplikasi ditutup / layar terkunci</span>
           </div>
         </div>
+
+        <!-- Panel Local Notification (Offline / Pengingat Harian & Deadline) -->
+        <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 10px; padding: 0.75rem 0.9rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem;">
+            <div style="font-size: 0.76rem; color: #4c1d95; font-weight: 800;">
+              ⏰ Local Notification (Offline &amp; Layar Terkunci)
+            </div>
+            <label style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.72rem; font-weight: 700; color: #5b21b6; cursor: pointer;">
+              <input type="checkbox" id="chkLocalDailyReminder" onchange="saveLocalNotificationSchedule()">
+              <span>Aktifkan Pengingat Harian</span>
+            </label>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
+            <span style="font-size: 0.72rem; color: #5b21b6; font-weight: 600;">Jam Pengingat:</span>
+            <input type="time" id="inputLocalReminderTime" value="08:30" style="padding: 0.22rem 0.45rem; border: 1px solid #c4b5fd; border-radius: 6px; font-size: 0.76rem; font-weight: 700; color: #1e1b4b; background: #ffffff;">
+            <button type="button" class="btn-notif-pill" onclick="saveLocalNotificationSchedule()" style="background: #4f46e5; color: #ffffff; border-color: #4f46e5;">Simpan Jadwal</button>
+            <button type="button" class="btn-notif-pill" onclick="triggerTestLocalNotification()" style="background: #ffffff; color: #4f46e5; border-color: #c4b5fd;">⚡ Tes Local Notif</button>
+          </div>
+          <div id="localNotifScheduleStatus" style="font-size: 0.69rem; color: #6d28d9; font-weight: 600;">
+            Pengingat lokal berjalan langsung di perangkat (tanpa butuh internet) &amp; muncul di layar terkunci.
+          </div>
+        </div>
+
         <div id="modalNotificationFeedList" style="display: flex; flex-direction: column; gap: 0.6rem;">
           <div style="font-size: 0.82rem; color: #64748b;">Belum ada notifikasi aktivitas.</div>
         </div>
@@ -19650,6 +19683,7 @@
       if (eventType === 'estimator_edit') return 'Kelola Estimasi';
       if (eventType === 'contract_edit') return 'Penawaran Admin Kontrak';
       if (eventType === 'project_chat') return 'Chat Terhubung';
+      if (eventType === 'local_reminder') return 'Local Notification (Offline)';
       return 'Aktivitas Proyek';
     }
 
@@ -20303,6 +20337,151 @@
         window.__bgConfigHeartbeatId = setInterval(function() {
           syncConfigToServiceWorker(false);
         }, 30000);
+      }
+      initLocalNotificationEngine();
+    }
+
+    // ========================================================================
+    // LOCAL NOTIFICATION ENGINE (OFFLINE, LOCKSCREEN & PENGINGAT HARIAN/DEADLINE)
+    // ========================================================================
+    const LOCAL_NOTIF_CFG_KEY = 'ESTIMATOR_LOCAL_NOTIF_CFG_V1';
+    const LOCAL_NOTIF_LAST_FIRED_KEY = 'ESTIMATOR_LOCAL_NOTIF_FIRED_DAY_V1';
+
+    function loadLocalNotifConfig() {
+      try {
+        const raw = localStorage.getItem(LOCAL_NOTIF_CFG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            enabled: Boolean(parsed.enabled),
+            time: String(parsed.time || '08:30')
+          };
+        }
+      } catch (e) {}
+      return { enabled: true, time: '08:30' };
+    }
+
+    function computeNextLocalTriggerMs(hhmm) {
+      const parts = String(hhmm || '08:30').split(':');
+      const hh = Math.max(0, Math.min(23, parseInt(parts[0], 10) || 8));
+      const mm = Math.max(0, Math.min(59, parseInt(parts[1], 10) || 30));
+      const now = new Date();
+      const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
+      if (target.getTime() <= now.getTime()) {
+        target.setDate(target.getDate() + 1);
+      }
+      return target.getTime();
+    }
+
+    function syncLocalScheduleToNative(cfg) {
+      try {
+        if (window.EstimatorAndroid) {
+          if (cfg.enabled && typeof window.EstimatorAndroid.scheduleLocalNotification === 'function') {
+            const triggerMs = computeNextLocalTriggerMs(cfg.time);
+            window.EstimatorAndroid.scheduleLocalNotification(
+              'DAILY_ESTIMATOR_REMINDER',
+              'Pengingat Antrian Gambar Estimator',
+              'Cek antrian gambar Sales, Estimator, Admin Kontrak & chat proyek hari ini.',
+              triggerMs,
+              true
+            );
+          } else if (!cfg.enabled && typeof window.EstimatorAndroid.cancelLocalNotification === 'function') {
+            window.EstimatorAndroid.cancelLocalNotification('DAILY_ESTIMATOR_REMINDER');
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveLocalNotificationSchedule() {
+      const chk = document.getElementById('chkLocalDailyReminder');
+      const timeInp = document.getElementById('inputLocalReminderTime');
+      const statusEl = document.getElementById('localNotifScheduleStatus');
+      const cfg = {
+        enabled: chk ? Boolean(chk.checked) : true,
+        time: (timeInp && timeInp.value) ? timeInp.value : '08:30'
+      };
+      try { localStorage.setItem(LOCAL_NOTIF_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+      syncLocalScheduleToNative(cfg);
+      if (statusEl) {
+        statusEl.textContent = cfg.enabled
+          ? `✅ Local Notification Harian aktif setiap jam ${cfg.time} (berjalan offline & tampil di layar terkunci).`
+          : '⏸️ Pengingat Harian Lokal dimatikan.';
+      }
+      if (typeof showSpreadsheetSyncToast === 'function') {
+        showSpreadsheetSyncToast(cfg.enabled ? `Local Notification dijadwalkan pukul ${cfg.time}` : 'Pengingat lokal dinonaktifkan.');
+      }
+    }
+
+    function fireLocalNotificationNow(title, message, queueCode) {
+      const id = 'LOCAL-' + Date.now();
+      const notif = {
+        id: id,
+        eventType: 'local_reminder',
+        title: title || 'Pengingat Antrian Gambar Estimator',
+        message: message || 'Ada jadwal pengingat lokal pada Antrian Gambar Estimator.',
+        actor: 'Local Notification',
+        queueCode: queueCode || 'LOCAL',
+        customerName: '-',
+        projectName: 'Pengingat Lokal',
+        status: 'Aktif'
+      };
+      // Tampilkan Heads-Up Banner + Suara + Native Lockscreen/Heads-Up Notification
+      emitRealtimeNotification(notif, { fromLocalAction: false, forceShow: true });
+      try {
+        if (window.EstimatorAndroid && typeof window.EstimatorAndroid.showLocalHeadsUpNotification === 'function') {
+          window.EstimatorAndroid.showLocalHeadsUpNotification(
+            id, notif.title, notif.message, 'local_reminder', isNotificationSoundMuted(), notif.queueCode
+          );
+        }
+      } catch (e) {}
+    }
+
+    function triggerTestLocalNotification() {
+      unlockNotificationAudio();
+      fireLocalNotificationNow(
+        'Local Notification Aktif (Offline & Lockscreen)',
+        'Notifikasi lokal berhasil dijalankan langsung dari perangkat — muncul sebagai Heads-Up Banner & di layar terkunci.',
+        'LOCAL-OK'
+      );
+    }
+
+    function checkLocalRemindersTick() {
+      const cfg = loadLocalNotifConfig();
+      if (!cfg.enabled) return;
+      const now = new Date();
+      const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const curHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      let lastFired = '';
+      try { lastFired = localStorage.getItem(LOCAL_NOTIF_LAST_FIRED_KEY) || ''; } catch (e) {}
+
+      if (curHHMM === cfg.time && lastFired !== todayKey) {
+        try { localStorage.setItem(LOCAL_NOTIF_LAST_FIRED_KEY, todayKey); } catch (e) {}
+        const pendingCount = Array.isArray(projectDatabase)
+          ? projectDatabase.filter(d => getStatusBucket(d.status) !== 'desain_selesai').length
+          : 0;
+        fireLocalNotificationNow(
+          'Pengingat Harian Antrian Gambar',
+          pendingCount > 0
+            ? `Terdapat ${pendingCount} proyek aktif yang masih dalam antrian / proses desain. Ketuk untuk cek.`
+            : 'Waktunya cek pembaruan Antrian Gambar Sales, Estimator, Admin Kontrak & Chat.',
+          'DAILY'
+        );
+      }
+    }
+
+    function initLocalNotificationEngine() {
+      const cfg = loadLocalNotifConfig();
+      const chk = document.getElementById('chkLocalDailyReminder');
+      const timeInp = document.getElementById('inputLocalReminderTime');
+      const statusEl = document.getElementById('localNotifScheduleStatus');
+      if (chk) chk.checked = cfg.enabled;
+      if (timeInp) timeInp.value = cfg.time;
+      if (statusEl && cfg.enabled) {
+        statusEl.textContent = `✅ Local Notification Harian aktif setiap jam ${cfg.time} (berjalan offline & tampil di layar terkunci).`;
+      }
+      syncLocalScheduleToNative(cfg);
+      if (!window.__localNotifTickId) {
+        window.__localNotifTickId = setInterval(checkLocalRemindersTick, 30000);
       }
     }
 
