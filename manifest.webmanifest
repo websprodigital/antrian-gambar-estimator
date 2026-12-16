@@ -1,28 +1,31 @@
 {
-  "name": "Antrian Gambar Estimator & Admin Kontrak",
+  "id": "./",
+  "name": "Antrian Gambar Estimator",
   "short_name": "Antrian Estimator",
   "description": "Portal operasional terintegrasi Sales, Estimator & Admin Kontrak dengan notifikasi real-time lintas perangkat dan tab latar belakang.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
   "background_color": "#ffffff",
   "theme_color": "#20409a",
+  "prefer_related_applications": false,
   "icons": [
     {
-      "src": "app-icon-192.png",
+      "src": "app-icon-192.png?v=20261216",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "app-icon-512.png",
+      "src": "app-icon-512.png?v=20261216",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "app-icon-maskable-512.png",
+      "src": "app-icon-maskable-512.png?v=20261216",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

@@ -1,8 +1,10 @@
-// Service Worker Notifikasi Latar Belakang & Tab Tertutup (Komputer & Handphone) — v3 Logo A Estimator
-// Mendukung Web Push (VAPID), Periodic Background Sync, Background Sync, dan OS Sound/Vibration
+// Service Worker PWA Installable & Notifikasi Latar Belakang / Tab Tertutup (Komputer & Handphone) — v4 Logo A
+// Mendukung Instalasi PWA (Windows & Android), Web Push (VAPID), Periodic Background Sync, Background Sync, dan OS Sound/Vibration
 const SW_DB_NAME = 'EstimatorSwNotifStore_v1';
 const SW_STORE_NAME = 'kv';
-const NOTIF_ICON_URL = 'app-icon-192.png';
+const SW_CACHE_NAME = 'estimator-pwa-shell-v4';
+const NOTIF_ICON_URL = 'app-icon-192.png?v=20261216';
+const NOTIF_BADGE_URL = 'notif-badge-a.png?v=20261216';
 
 function openSwDb() {
   return new Promise(function(resolve, reject) {
@@ -189,11 +191,61 @@ async function pollNotificationsInSw() {
 }
 
 self.addEventListener('install', function(event) {
-  event.waitUntil(self.skipWaiting());
+  event.waitUntil((async function() {
+    try {
+      const cache = await caches.open(SW_CACHE_NAME);
+      await cache.addAll([
+        './manifest.webmanifest?v=20261216',
+        './app-icon-192.png?v=20261216',
+        './app-icon-512.png?v=20261216',
+        './notif-badge-a.png?v=20261216',
+        './logo.png'
+      ]);
+    } catch (e) {}
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', function(event) {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil((async function() {
+    try {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(function(k) {
+        if (k !== SW_CACHE_NAME) return caches.delete(k);
+      }));
+    } catch (e) {}
+    await self.clients.claim();
+  })());
+});
+
+// Fetch handler wajib agar Chrome/Edge (Windows & Android) mengizinkan "Instal Aplikasi" (PWA)
+self.addEventListener('fetch', function(event) {
+  const req = event.request;
+  if (!req || req.method !== 'GET') return;
+  const url = req.url || '';
+  // Jangan pernah cache API sync / Google Script / upload
+  if (url.indexOf('api.php') !== -1 || url.indexOf('script.google.com') !== -1 || url.indexOf('action=') !== -1) {
+    return;
+  }
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req).then(function(networkRes) {
+        if (networkRes && networkRes.ok) {
+          const clone = networkRes.clone();
+          caches.open(SW_CACHE_NAME).then(function(c) { c.put(req, clone).catch(function() {}); }).catch(function() {});
+        }
+        return networkRes;
+      }).catch(function() {
+        return caches.match(req).then(function(cached) { return cached || caches.match('./'); });
+      })
+    );
+    return;
+  }
+  event.respondWith(
+    fetch(req).catch(function() {
+      return caches.match(req);
+    })
+  );
 });
 
 self.addEventListener('message', function(event) {
