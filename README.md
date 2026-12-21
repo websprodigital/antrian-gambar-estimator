@@ -9,6 +9,6 @@ Unggah file `index.html` dan `api.php` ke folder website/hosting PHP Anda (`publ
 - Pastikan folder hosting memiliki izin tulis (`chmod 755` atau `775`) agar `db_estimator_store.json.php` dan `uploads_estimator/` dapat dibuat otomatis.
 
 ## Opsi 2: GitHub Pages + Google Apps Script (Spreadsheet & Drive)
-1. Buka Google Spreadsheet target (`1lUbqBjIcvOCMa7RTKvuWdlI_O7HQwZb5GPZYbIv4MhU`) → **Extensions > Apps Script**.
+1. Buka Google Spreadsheet target `GAMBAR ANTRIAN ESTIMATOR` (`1FUGqHYVIjETScXaRa9KrhZxEwk0ovI1XQ9dOZOJXmjU`, Sheet `2027`) → **Extensions > Apps Script**.
 2. Tempel seluruh isi `GoogleAppsScript_Code.js`, **Save**, lalu **Deploy > New deployment > Web app** (*Execute as: Me*, *Who has access: Anyone*).
 3. Masukkan URL `/exec` ke `GOOGLE_SCRIPT_WEB_APP_URL` di `index.html` atau lewat tombol **Link Akses Multi-Perangkat → Salin Link Online** (`?gas=...`).

@@ -4,27 +4,29 @@
  * AKUN PROFIL PER USERNAME, HISTORY DATA ONLINE, SPREADSHEET & GOOGLE DRIVE
  * ==============================================================================
  * 
- * Target Google Spreadsheet:
- * https://docs.google.com/spreadsheets/d/1lUbqBjIcvOCMa7RTKvuWdlI_O7HQwZb5GPZYbIv4MhU/edit?gid=0#gid=0
+ * Target Google Spreadsheet (GAMBAR ANTRIAN ESTIMATOR):
+ * https://docs.google.com/spreadsheets/d/1FUGqHYVIjETScXaRa9KrhZxEwk0ovI1XQ9dOZOJXmjU/edit?usp=sharing
  * 
  * Sheet Tabs yang dikelola otomatis:
- * 1. Sheet1         : Data antrian & progres proyek aktif (Sales, Estimator, Admin Kontrak)
+ * 1. 2027           : Data antrian & progres proyek aktif (Sales, Estimator, Admin Kontrak)
  * 2. Users_Profiles : Profil karyawan per username, Foto Profil (Thumbnail & Drive URL),
  *                     PasswordHash (untuk login di HP & komputer mana saja), Login & Perangkat terakhir
  * 3. History_Data   : Riwayat aktivitas login, perubahan profil, pembuatan/perubahan/penghapusan data,
  *                     dan snapshot arsip history data lama agar tetap tersimpan online permanen
  * 
- * Target Folder Google Drive per Sales:
+ * Target Folder Google Drive Keseluruhan & per Sales:
+ * 0. Keseluruhan (Root):
+ *    https://drive.google.com/drive/folders/14biI4IRfAa3YvQxUo-OcjgEZeAX8dZkg?usp=sharing (ID: 14biI4IRfAa3YvQxUo-OcjgEZeAX8dZkg)
  * 1. Samuel:
- *    https://drive.google.com/drive/u/0/folders/1as43AZ9wp0Fi3RkjGHTUz7Tsn5M7Jmvf (ID: 1as43AZ9wp0Fi3RkjGHTUz7Tsn5M7Jmvf)
- * 2. Priyo Utomo / Priyo Utomo Samuel:
- *    https://drive.google.com/drive/u/0/folders/1lS5O70gI_duX74xhvf6GpWPdWrCCywEv (ID: 1lS5O70gI_duX74xhvf6GpWPdWrCCywEv)
- * 3. Rini Eldiarty / Rini Eldiarty Samuel:
- *    https://drive.google.com/drive/u/0/folders/1pW6wz3N1L4jZBGr1aYEM2MfUoduq-JT4 (ID: 1pW6wz3N1L4jZBGr1aYEM2MfUoduq-JT4)
+ *    https://drive.google.com/drive/folders/1VQEPE40CN1RyBqrSB6h9Ymg_36KvXAj2?usp=sharing (ID: 1VQEPE40CN1RyBqrSB6h9Ymg_36KvXAj2)
+ * 2. Priyo Utomo:
+ *    https://drive.google.com/drive/folders/1CcL3UGR0Zd2K3nTXZVSbzIAtlHBvGMyh?usp=sharing (ID: 1CcL3UGR0Zd2K3nTXZVSbzIAtlHBvGMyh)
+ * 3. Rini Eldiarty:
+ *    https://drive.google.com/drive/folders/1ZtZ2lz2Q07IZ75xAfCf8xdGVBTwru1S2?usp=sharing (ID: 1ZtZ2lz2Q07IZ75xAfCf8xdGVBTwru1S2)
  * 
  * CARA PEMASANGAN & DEPLOY GOOGLE APPS SCRIPT:
  * 1. Buka spreadsheet target di browser:
- *    https://docs.google.com/spreadsheets/d/1lUbqBjIcvOCMa7RTKvuWdlI_O7HQwZb5GPZYbIv4MhU/edit?gid=0#gid=0
+ *    https://docs.google.com/spreadsheets/d/1FUGqHYVIjETScXaRa9KrhZxEwk0ovI1XQ9dOZOJXmjU/edit?usp=sharing
  * 2. Klik menu "Ekstensi" (Extensions) > pilih "Apps Script".
  * 3. Hapus seluruh isi kode bawaan, lalu tempelkan (Paste) seluruh kode ini.
  * 4. Klik ikon "Simpan" (Ctrl + S).
@@ -41,22 +43,22 @@
 
 // Konfigurasi Utama Target Spreadsheet dan Folder Google Drive
 var CONFIG = {
-  SPREADSHEET_ID: "1lUbqBjIcvOCMa7RTKvuWdlI_O7HQwZb5GPZYbIv4MhU",
-  SHEET_NAME: "Sheet1",
+  SPREADSHEET_ID: "1FUGqHYVIjETScXaRa9KrhZxEwk0ovI1XQ9dOZOJXmjU",
+  SHEET_NAME: "2027",
   USERS_SHEET_NAME: "Users_Profiles",
   HISTORY_SHEET_NAME: "History_Data",
   NOTIFICATIONS_SHEET_NAME: "Notifications_Feed",
   PROFILE_PHOTO_FOLDER_NAME: "_Foto_Profil_Karyawan",
   TIMEZONE: "GMT+7",
-  ROOT_FOLDER_ID: "",
+  ROOT_FOLDER_ID: "14biI4IRfAa3YvQxUo-OcjgEZeAX8dZkg",
   SALES_FOLDERS: {
-    "samuel": "1as43AZ9wp0Fi3RkjGHTUz7Tsn5M7Jmvf",
-    "priyo": "1lS5O70gI_duX74xhvf6GpWPdWrCCywEv",
-    "rini": "1pW6wz3N1L4jZBGr1aYEM2MfUoduq-JT4"
+    "samuel": "1VQEPE40CN1RyBqrSB6h9Ymg_36KvXAj2",
+    "priyo": "1CcL3UGR0Zd2K3nTXZVSbzIAtlHBvGMyh",
+    "rini": "1ZtZ2lz2Q07IZ75xAfCf8xdGVBTwru1S2"
   }
 };
 
-// Header Baris 1 Kolom Spreadsheet Data Proyek (Sheet1)
+// Header Baris 1 Kolom Spreadsheet Data Proyek (2027)
 var HEADERS = [
   "Timestamp (Waktu & Tanggal)",
   "No Antrian",
