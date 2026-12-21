@@ -8261,7 +8261,7 @@
                     <label class="scope-child-label"><input type="checkbox" class="scope-child-agratruss" value="Baja Ringan Agratruss GA C75.60 Maxi" onchange="updateCompiledScope()"><span>Baja Ringan Agratruss GA C75.60 Maxi</span></label>
                     <label class="scope-child-label"><input type="checkbox" class="scope-child-agratruss" value="Baja Ringan Agratruss GA C75.70 Maxi" onchange="updateCompiledScope()"><span>Baja Ringan Agratruss GA C75.70 Maxi</span></label>
                     <label class="scope-child-label"><input type="checkbox" class="scope-child-agratruss" value="Baja Ringan Agratruss GA R31.40 Maxi" onchange="updateCompiledScope()"><span>Baja Ringan Agratruss GA R31.40 Maxi</span></label>
-                    <label class="scope-child-label"><input type="checkbox" class="scope-child-agratruss" value="Baja Ringan Smarttruss" onchange="updateCompiledScope()"><span>Baja Ringan Smarttruss</span></label>
+                    <label class="scope-child-label"><input type="checkbox" class="scope-child-agratruss" value="Baja Ringan Smartrus" onchange="updateCompiledScope()"><span>Baja Ringan Smartrus</span></label>
                     <label class="scope-child-label"><input type="checkbox" class="scope-child-agratruss" value="Purlin" onchange="updateCompiledScope()"><span>Purlin</span></label>
                   </div>
                   <input type="text" id="customAgratruss" class="scope-custom-input" placeholder="Tambahan tipe Baja Ringan lainnya (ketik sendiri jika ada)..." oninput="updateCompiledScope()">
@@ -8355,6 +8355,26 @@
                 </div>
               </div>
 
+              <!-- 4. Pipa Wavin -->
+              <div class="scope-category-block">
+                <label class="scope-parent-label">
+                  <input type="checkbox" id="chkParentWavin" onchange="toggleScopeCategory('wavin')">
+                  <span>Pipa Wavin</span>
+                </label>
+                <div id="boxChildrenWavin" class="scope-children-container" style="display: none;">
+                  <div class="scope-children-grid">
+                    <label class="scope-child-label"><input type="checkbox" class="scope-child-wavin" value="Pipa Wavin PVC+ D" onchange="updateCompiledScope()"><span>Pipa Wavin PVC+ D</span></label>
+                    <label class="scope-child-label"><input type="checkbox" class="scope-child-wavin" value="Pipa Wavin PVC+ AW" onchange="updateCompiledScope()"><span>Pipa Wavin PVC+ AW</span></label>
+                    <label class="scope-child-label"><input type="checkbox" class="scope-child-wavin" value="Pipa Wavin Ppr" onchange="updateCompiledScope()"><span>Pipa Wavin Ppr</span></label>
+                    <label class="scope-child-label"><input type="checkbox" class="scope-child-wavin" value="Pipa Wavin Fitting AW" onchange="updateCompiledScope()"><span>Pipa Wavin Fitting AW</span></label>
+                    <label class="scope-child-label"><input type="checkbox" class="scope-child-wavin" value="Pipa Wavin Fitting D" onchange="updateCompiledScope()"><span>Pipa Wavin Fitting D</span></label>
+                    <label class="scope-child-label"><input type="checkbox" class="scope-child-wavin" value="Pipa Wavin HDPE" onchange="updateCompiledScope()"><span>Pipa Wavin HDPE</span></label>
+                    <label class="scope-child-label"><input type="checkbox" class="scope-child-wavin" value="Pipa Wavin MDPE" onchange="updateCompiledScope()"><span>Pipa Wavin MDPE</span></label>
+                  </div>
+                  <input type="text" id="customWavin" class="scope-custom-input" placeholder="Tambahan tipe Pipa Wavin lainnya (ketik sendiri jika ada)..." oninput="updateCompiledScope()" style="margin-top: 0.6rem;">
+                </div>
+              </div>
+
               <input type="hidden" id="salesInputScope" value="">
               <div id="scopeSelectedSummary" style="font-size: 0.8rem; color: #cbd5e1; margin-top: 0.4rem; font-style: italic;">Pilih centang kategori material di atas</div>
             </div>
@@ -8400,7 +8420,7 @@
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                   Upload Dokumen
                 </button>
-                <input type="file" id="fileSlot1" style="display:none;" accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 1)">
+                <input type="file" id="fileSlot1" style="display:none;" multiple accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 1)">
                 <input type="hidden" id="extraImg1" value="">
                 <div class="upload-slot-fileinfo" id="slotFileInfo1"></div>
               </div>
@@ -8415,7 +8435,7 @@
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                   Upload Dokumen
                 </button>
-                <input type="file" id="fileSlot2" style="display:none;" accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 2)">
+                <input type="file" id="fileSlot2" style="display:none;" multiple accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 2)">
                 <input type="hidden" id="extraImg2" value="">
                 <div class="upload-slot-fileinfo" id="slotFileInfo2"></div>
               </div>
@@ -8430,7 +8450,7 @@
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                   Upload Dokumen
                 </button>
-                <input type="file" id="fileSlot3" style="display:none;" accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 3)">
+                <input type="file" id="fileSlot3" style="display:none;" multiple accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 3)">
                 <input type="hidden" id="extraImg3" value="">
                 <div class="upload-slot-fileinfo" id="slotFileInfo3"></div>
               </div>
@@ -8445,7 +8465,7 @@
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                   Upload Dokumen
                 </button>
-                <input type="file" id="fileSlot4" style="display:none;" accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 4)">
+                <input type="file" id="fileSlot4" style="display:none;" multiple accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 4)">
                 <input type="hidden" id="extraImg4" value="">
                 <div class="upload-slot-fileinfo" id="slotFileInfo4"></div>
               </div>
@@ -8460,7 +8480,7 @@
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                   Upload Dokumen
                 </button>
-                <input type="file" id="fileSlot5" style="display:none;" accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 5)">
+                <input type="file" id="fileSlot5" style="display:none;" multiple accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 5)">
                 <input type="hidden" id="extraImg5" value="">
                 <div class="upload-slot-fileinfo" id="slotFileInfo5"></div>
               </div>
@@ -8475,7 +8495,7 @@
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                   Upload Dokumen
                 </button>
-                <input type="file" id="fileSlot6" style="display:none;" accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 6)">
+                <input type="file" id="fileSlot6" style="display:none;" multiple accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 6)">
                 <input type="hidden" id="extraImg6" value="">
                 <div class="upload-slot-fileinfo" id="slotFileInfo6"></div>
               </div>
@@ -8490,7 +8510,7 @@
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                   Upload Dokumen
                 </button>
-                <input type="file" id="fileSlot7" style="display:none;" accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 7)">
+                <input type="file" id="fileSlot7" style="display:none;" multiple accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 7)">
                 <input type="hidden" id="extraImg7" value="">
                 <div class="upload-slot-fileinfo" id="slotFileInfo7"></div>
               </div>
@@ -8505,7 +8525,7 @@
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                   Upload Dokumen
                 </button>
-                <input type="file" id="fileSlot8" style="display:none;" accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 8)">
+                <input type="file" id="fileSlot8" style="display:none;" multiple accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 8)">
                 <input type="hidden" id="extraImg8" value="">
                 <div class="upload-slot-fileinfo" id="slotFileInfo8"></div>
               </div>
@@ -16866,8 +16886,120 @@
       }
     }
 
-    // --- UPLOAD DOKUMEN GAMBAR 1 S/D 8 SLOTS ---
+    // --- UPLOAD DOKUMEN GAMBAR 1 S/D 8 SLOTS (MENDUKUNG MULTI-FILE PDF/GAMBAR) ---
     let slotFilesData = {};
+    const pendingSlotReadPromises = new Set();
+
+    function waitForPendingSlotFileReads() {
+      if (pendingSlotReadPromises.size === 0) return Promise.resolve();
+      return Promise.all(Array.from(pendingSlotReadPromises)).catch(() => {});
+    }
+
+    function readSlotFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const mime = (file && file.type) ? file.type.toLowerCase() : '';
+        const isCompressibleImage = /^image\/(jpeg|jpg|png|webp)$/.test(mime) && file.size > 400 * 1024;
+        const reader = new FileReader();
+        reader.onerror = function() { reject(new Error('Gagal membaca berkas ' + (file ? file.name : ''))); };
+        reader.onload = function(e) {
+          const rawDataUrl = e.target.result;
+          if (!isCompressibleImage) {
+            resolve({ base64: rawDataUrl, mimeType: file.type || 'application/octet-stream', size: file.size });
+            return;
+          }
+          try {
+            const img = new Image();
+            img.onload = function() {
+              try {
+                const maxDim = 1600;
+                let w = img.naturalWidth || img.width;
+                let h = img.naturalHeight || img.height;
+                if (w > maxDim || h > maxDim) {
+                  if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                  else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                const compressedUrl = canvas.toDataURL('image/jpeg', 0.82);
+                const estBytes = Math.round((compressedUrl.length * 3) / 4);
+                resolve({ base64: compressedUrl, mimeType: 'image/jpeg', size: estBytes });
+              } catch (canvasErr) {
+                resolve({ base64: rawDataUrl, mimeType: file.type || 'application/octet-stream', size: file.size });
+              }
+            };
+            img.onerror = function() {
+              resolve({ base64: rawDataUrl, mimeType: file.type || 'application/octet-stream', size: file.size });
+            };
+            img.src = rawDataUrl;
+          } catch (imgErr) {
+            resolve({ base64: rawDataUrl, mimeType: file.type || 'application/octet-stream', size: file.size });
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function assignSingleFileToSlot(file, targetIdx) {
+      const statusEl = document.getElementById('slotStatus' + targetIdx);
+      const infoEl = document.getElementById('slotFileInfo' + targetIdx);
+      const hiddenEl = document.getElementById('extraImg' + targetIdx);
+
+      if (hiddenEl) hiddenEl.value = file.name;
+      if (statusEl) {
+        statusEl.textContent = 'Memproses berkas...';
+        statusEl.classList.add('has-file');
+      }
+      if (infoEl) {
+        infoEl.innerHTML = `
+          <span title="${file.name}">📄 ${file.name} (${(file.size / 1024).toFixed(1)} KB)</span>
+          <button type="button" class="upload-slot-remove-btn" onclick="removeSlotFile(${targetIdx})" title="Hapus berkas">&times;</button>
+        `;
+      }
+
+      const p = readSlotFileAsDataUrl(file).then(res => {
+        const finalName = (res.mimeType === 'image/jpeg' && !/\.(jpe?g)$/i.test(file.name))
+          ? file.name.replace(/\.[^.]+$/, '') + '.jpg'
+          : file.name;
+        if (hiddenEl) hiddenEl.value = finalName;
+        if (statusEl) {
+          statusEl.textContent = 'Dokumen Terpilih';
+          statusEl.classList.add('has-file');
+        }
+        if (infoEl) {
+          infoEl.innerHTML = `
+            <span title="${finalName}">📄 ${finalName} (${(res.size / 1024).toFixed(1)} KB)</span>
+            <button type="button" class="upload-slot-remove-btn" onclick="removeSlotFile(${targetIdx})" title="Hapus berkas">&times;</button>
+          `;
+        }
+        const fileDataObj = {
+          slotIndex: targetIdx,
+          name: finalName,
+          mimeType: res.mimeType || 'application/octet-stream',
+          size: res.size,
+          base64: res.base64
+        };
+        slotFilesData[targetIdx] = fileDataObj;
+        const activeEditId = document.getElementById('editSalesId')?.value || '';
+        const activeQCode = document.getElementById('salesInputQueue')?.value || '';
+        if (activeEditId) saveLocalPreviewFile(activeEditId, 'extraImg' + targetIdx, fileDataObj);
+        if (activeQCode) saveLocalPreviewFile(activeQCode, 'extraImg' + targetIdx, fileDataObj);
+        if (targetIdx === 1) {
+          currentUploadedBase64 = res.base64;
+        }
+        recordFormChange();
+      }).catch(err => {
+        console.warn('Gagal membaca berkas slot ' + targetIdx, err);
+        if (statusEl) statusEl.textContent = 'Gagal baca berkas';
+      }).finally(() => {
+        pendingSlotReadPromises.delete(p);
+      });
+      pendingSlotReadPromises.add(p);
+    }
 
     function triggerSlotUpload(idx) {
       const inp = document.getElementById('fileSlot' + idx);
@@ -16875,46 +17007,37 @@
     }
 
     function handleSlotFilePicked(input, idx) {
-      if (input.files && input.files[0]) {
-        const file = input.files[0];
-        const statusEl = document.getElementById('slotStatus' + idx);
-        const infoEl = document.getElementById('slotFileInfo' + idx);
-        const hiddenEl = document.getElementById('extraImg' + idx);
+      if (!input || !input.files || input.files.length === 0) return;
+      const pickedFiles = Array.from(input.files);
 
-        if (hiddenEl) hiddenEl.value = file.name;
-        if (statusEl) {
-          statusEl.textContent = 'Dokumen Terpilih';
-          statusEl.classList.add('has-file');
-        }
-        if (infoEl) {
-          infoEl.innerHTML = `
-            <span title="${file.name}">📄 ${file.name} (${(file.size / 1024).toFixed(1)} KB)</span>
-            <button type="button" class="upload-slot-remove-btn" onclick="removeSlotFile(${idx})" title="Hapus berkas">&times;</button>
-          `;
-        }
+      // File pertama masuk ke slot yang diklik (idx)
+      assignSingleFileToSlot(pickedFiles[0], idx);
 
-        // Baca file Base64 untuk diupload ke folder Google Drive Customer
-        const reader = new FileReader();
-        reader.onload = function(e) {
-          const fileDataObj = {
-            slotIndex: idx,
-            name: file.name,
-            mimeType: file.type || 'application/octet-stream',
-            size: file.size,
-            base64: e.target.result
-          };
-          slotFilesData[idx] = fileDataObj;
-          const activeEditId = document.getElementById('editSalesId')?.value || '';
-          const activeQCode = document.getElementById('salesInputQueue')?.value || '';
-          if (activeEditId) saveLocalPreviewFile(activeEditId, 'extraImg' + idx, fileDataObj);
-          if (activeQCode) saveLocalPreviewFile(activeQCode, 'extraImg' + idx, fileDataObj);
-          if (idx === 1) {
-            currentUploadedBase64 = e.target.result;
+      // Jika memilih lebih dari 1 file (misal beberapa PDF/gambar sekaligus), distribusikan ke slot kosong 1..8
+      if (pickedFiles.length > 1) {
+        const availableSlots = [];
+        for (let s = idx + 1; s <= 8; s++) {
+          const val = document.getElementById('extraImg' + s)?.value || '';
+          if (!val && !slotFilesData[s]) availableSlots.push(s);
+        }
+        for (let s = 1; s < idx; s++) {
+          const val = document.getElementById('extraImg' + s)?.value || '';
+          if (!val && !slotFilesData[s]) availableSlots.push(s);
+        }
+        let overflowCount = 0;
+        for (let f = 1; f < pickedFiles.length; f++) {
+          if (availableSlots.length > 0) {
+            const nextSlot = availableSlots.shift();
+            assignSingleFileToSlot(pickedFiles[f], nextSlot);
+          } else {
+            overflowCount++;
           }
-          recordFormChange();
-        };
-        reader.readAsDataURL(file);
+        }
+        if (overflowCount > 0) {
+          alert(`Maksimal 8 dokumen per antrian gambar. ${overflowCount} file tambahan tidak dapat dimasukkan karena seluruh slot (1 s/d 8) sudah terisi.`);
+        }
       }
+      input.value = '';
     }
 
     function removeSlotFile(idx) {
@@ -17021,6 +17144,15 @@
           const cust = document.getElementById('customConwood');
           if (cust) cust.value = '';
         }
+      } else if (cat === 'wavin') {
+        const chk = document.getElementById('chkParentWavin');
+        const box = document.getElementById('boxChildrenWavin');
+        if (box) box.style.display = chk.checked ? 'block' : 'none';
+        if (!chk.checked && box) {
+          box.querySelectorAll('input[type="checkbox"]').forEach(c => c.checked = false);
+          const cust = document.getElementById('customWavin');
+          if (cust) cust.value = '';
+        }
       }
       updateCompiledScope();
     }
@@ -17028,7 +17160,7 @@
     function updateCompiledScope() {
       const parts = [];
 
-      // Agratruss
+      // Agratruss / Baja Ringan
       const chkA = document.getElementById('chkParentAgratruss');
       if (chkA && chkA.checked) {
         const sub = [];
@@ -17042,7 +17174,7 @@
         }
       }
 
-      // Agraroof
+      // Agraroof / Atap Metal
       const chkR = document.getElementById('chkParentAgraroof');
       if (chkR && chkR.checked) {
         const sub = [];
@@ -17070,6 +17202,20 @@
         }
       }
 
+      // Pipa Wavin
+      const chkW = document.getElementById('chkParentWavin');
+      if (chkW && chkW.checked) {
+        const sub = [];
+        document.querySelectorAll('.scope-child-wavin:checked').forEach(c => sub.push(c.value));
+        const custW = document.getElementById('customWavin');
+        if (custW && custW.value.trim()) sub.push(custW.value.trim());
+        if (sub.length > 0) {
+          parts.push(sub.join(', '));
+        } else {
+          parts.push('Pipa Wavin');
+        }
+      }
+
       const finalScope = parts.join('; ');
       const hiddenScope = document.getElementById('salesInputScope');
       if (hiddenScope) hiddenScope.value = finalScope;
@@ -17091,23 +17237,29 @@
       const chkA = document.getElementById('chkParentAgratruss');
       const chkR = document.getElementById('chkParentAgraroof');
       const chkC = document.getElementById('chkParentConwood');
+      const chkW = document.getElementById('chkParentWavin');
       const boxA = document.getElementById('boxChildrenAgratruss');
       const boxR = document.getElementById('boxChildrenAgraroof');
       const boxC = document.getElementById('boxChildrenConwood');
+      const boxW = document.getElementById('boxChildrenWavin');
       const custA = document.getElementById('customAgratruss');
       const custR = document.getElementById('customAgraroof');
       const custC = document.getElementById('customConwood');
+      const custW = document.getElementById('customWavin');
 
       if (chkA) chkA.checked = false;
       if (chkR) chkR.checked = false;
       if (chkC) chkC.checked = false;
+      if (chkW) chkW.checked = false;
       if (boxA) boxA.style.display = 'none';
       if (boxR) boxR.style.display = 'none';
       if (boxC) boxC.style.display = 'none';
-      document.querySelectorAll('.scope-child-agratruss, .scope-child-agraroof, .scope-child-conwood').forEach(c => c.checked = false);
+      if (boxW) boxW.style.display = 'none';
+      document.querySelectorAll('.scope-child-agratruss, .scope-child-agraroof, .scope-child-conwood, .scope-child-wavin').forEach(c => c.checked = false);
       if (custA) custA.value = '';
       if (custR) custR.value = '';
       if (custC) custC.value = '';
+      if (custW) custW.value = '';
 
       if (!val || val.trim() === '') {
         const hiddenScope = document.getElementById('salesInputScope');
@@ -17120,12 +17272,13 @@
       let matchedAny = false;
 
       // Baja Ringan
-      if (str.includes('agratruss') || str.includes('baja ringan') || str.includes('smarttruss') || str.includes('purlin')) {
+      if (str.includes('agratruss') || str.includes('baja ringan') || str.includes('smarttruss') || str.includes('smartrus') || str.includes('purlin')) {
         if (chkA) chkA.checked = true;
         if (boxA) boxA.style.display = 'block';
         matchedAny = true;
         document.querySelectorAll('.scope-child-agratruss').forEach(c => {
-          if (str.includes(c.value.toLowerCase())) {
+          const cv = c.value.toLowerCase();
+          if (str.includes(cv) || (cv === 'baja ringan smartrus' && str.includes('smarttruss'))) {
             c.checked = true;
           }
         });
@@ -17149,6 +17302,18 @@
         if (boxC) boxC.style.display = 'block';
         matchedAny = true;
         document.querySelectorAll('.scope-child-conwood').forEach(c => {
+          if (str.includes(c.value.toLowerCase())) {
+            c.checked = true;
+          }
+        });
+      }
+
+      // Pipa Wavin
+      if (str.includes('pipa wavin') || str.includes('wavin')) {
+        if (chkW) chkW.checked = true;
+        if (boxW) boxW.style.display = 'block';
+        matchedAny = true;
+        document.querySelectorAll('.scope-child-wavin').forEach(c => {
           if (str.includes(c.value.toLowerCase())) {
             c.checked = true;
           }
@@ -17387,13 +17552,14 @@
     }
 
     let isSubmittingSalesForm = false;
-    function handleSalesFormSubmit(e) {
+    async function handleSalesFormSubmit(e) {
       if (e && e.preventDefault) e.preventDefault();
       if (isSubmittingSalesForm) return;
       isSubmittingSalesForm = true;
-      setTimeout(() => { isSubmittingSalesForm = false; }, 600);
+      setTimeout(() => { isSubmittingSalesForm = false; }, 1200);
 
       try {
+        await waitForPendingSlotFileReads();
         const editId = document.getElementById('editSalesId') ? document.getElementById('editSalesId').value : '';
         
         // Pastikan salesName terkunci sesuai username sales jika role sales, atau pilih dari dropdown (Rini Eldiarty / Priyo Utomo / Samuel)
@@ -18709,9 +18875,9 @@
           : (Array.isArray(record._pendingClearedExtraSlots)
             ? record._pendingClearedExtraSlots.slice()
             : (Array.isArray(record._clearedExtraSlots) ? record._clearedExtraSlots.slice() : [])),
-        files: (uploadedFilesList && Array.isArray(uploadedFilesList)) ? uploadedFilesList : [],
-        revFiles: (revFilesList && Array.isArray(revFilesList)) ? revFilesList : [],
-        quoteFiles: (quoteFilesList && Array.isArray(quoteFilesList)) ? quoteFilesList : [],
+        files: (uploadedFilesList && Array.isArray(uploadedFilesList) && uploadedFilesList.length <= 1) ? uploadedFilesList : [],
+        revFiles: (revFilesList && Array.isArray(revFilesList) && revFilesList.length <= 1) ? revFilesList : [],
+        quoteFiles: (quoteFilesList && Array.isArray(quoteFilesList) && quoteFilesList.length <= 1) ? quoteFilesList : [],
         // Format bahasa Indonesia alternatif
         noAntrian: record.queueCode || '-',
         tanggalUpload: fmtUploadDT,
@@ -18727,6 +18893,10 @@
       };
       if (record._clearedExtraSlots) delete record._clearedExtraSlots;
 
+      const deferredFiles = (uploadedFilesList && Array.isArray(uploadedFilesList) && uploadedFilesList.length > 1) ? uploadedFilesList.slice() : [];
+      const deferredRevFiles = (revFilesList && Array.isArray(revFilesList) && revFilesList.length > 1) ? revFilesList.slice() : [];
+      const deferredQuoteFiles = (quoteFilesList && Array.isArray(quoteFilesList) && quoteFilesList.length > 1) ? quoteFilesList.slice() : [];
+
       const qCodeTrim = (record.queueCode || '').trim();
       if (qCodeTrim) {
         pendingSyncQueues.set(qCodeTrim, Date.now());
@@ -18737,28 +18907,54 @@
         noticeText.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyinkronkan ke Google Spreadsheet &amp; Google Drive...';
       }
 
-      try {
-        fetch(gasUrl, {
+      const postSingleGasPayload = async function(bodyObj) {
+        const res = await fetch(gasUrl, {
           method: 'POST',
           redirect: 'follow',
           headers: {
             'Content-Type': 'text/plain;charset=utf-8'
           },
-          body: JSON.stringify(payload)
-        }).then(async (res) => {
-          let parsedRes = null;
-          try {
-            if (res && res.type !== 'opaque') {
-              const rawTxt = await res.text();
-              if (rawTxt && rawTxt.trim().startsWith('{')) {
-                parsedRes = JSON.parse(rawTxt);
-              }
+          body: JSON.stringify(bodyObj)
+        });
+        let parsedRes = null;
+        try {
+          if (res && res.type !== 'opaque') {
+            const rawTxt = await res.text();
+            if (rawTxt && rawTxt.trim().startsWith('{')) {
+              parsedRes = JSON.parse(rawTxt);
             }
-          } catch (parseErr) {}
-
-          if (parsedRes && parsedRes.status === 'error') {
-            throw new Error(parsedRes.message || 'Gagal menyimpan data di Google Apps Script.');
           }
+        } catch (parseErr) {}
+        if (parsedRes && parsedRes.status === 'error') {
+          throw new Error(parsedRes.message || 'Gagal menyimpan data di Google Apps Script.');
+        }
+        return parsedRes;
+      };
+
+      const applyParsedUploadUrls = function(targetRec, pRes) {
+        if (!targetRec || !pRes) return;
+        if (pRes.customerFolderUrl) {
+          targetRec.customerFolderUrl = pRes.customerFolderUrl;
+        }
+        if (Array.isArray(pRes.filesUploaded)) {
+          pRes.filesUploaded.forEach(function(uf) {
+            if (uf && uf.slot && uf.url) targetRec['extraImg' + uf.slot] = uf.url;
+          });
+        }
+        if (Array.isArray(pRes.revFilesUploaded)) {
+          pRes.revFilesUploaded.forEach(function(rf) {
+            if (rf && rf.slot && rf.url) targetRec['revGambar' + rf.slot] = rf.url;
+          });
+        }
+        if (Array.isArray(pRes.quoteFilesUploaded)) {
+          pRes.quoteFilesUploaded.forEach(function(qf) {
+            if (qf && qf.fieldKey && qf.url) targetRec[qf.fieldKey] = qf.url;
+          });
+        }
+      };
+
+      try {
+        postSingleGasPayload(payload).then(async (parsedRes) => {
           if (parsedRes && parsedRes.notification && typeof markRealtimeNotificationSeen === 'function') {
             markRealtimeNotificationSeen(parsedRes.notification);
           }
@@ -18777,24 +18973,7 @@
               localRec.queueCode = newAssignedCode;
               queueWasReassigned = true;
             }
-            if (parsedRes && parsedRes.customerFolderUrl) {
-              localRec.customerFolderUrl = parsedRes.customerFolderUrl;
-            }
-            if (parsedRes && Array.isArray(parsedRes.filesUploaded)) {
-              parsedRes.filesUploaded.forEach(function(uf) {
-                if (uf && uf.slot && uf.url) localRec['extraImg' + uf.slot] = uf.url;
-              });
-            }
-            if (parsedRes && Array.isArray(parsedRes.revFilesUploaded)) {
-              parsedRes.revFilesUploaded.forEach(function(rf) {
-                if (rf && rf.slot && rf.url) localRec['revGambar' + rf.slot] = rf.url;
-              });
-            }
-            if (parsedRes && Array.isArray(parsedRes.quoteFilesUploaded)) {
-              parsedRes.quoteFilesUploaded.forEach(function(qf) {
-                if (qf && qf.fieldKey && qf.url) localRec[qf.fieldKey] = qf.url;
-              });
-            }
+            applyParsedUploadUrls(localRec, parsedRes);
             if (Array.isArray(localRec._pendingClearedExtraSlots) && Array.isArray(payload.clearedExtraSlots) && payload.clearedExtraSlots.length > 0) {
               const clearedDone = new Set(payload.clearedExtraSlots.map(Number));
               localRec._pendingClearedExtraSlots = localRec._pendingClearedExtraSlots.filter(s => !clearedDone.has(Number(s)));
@@ -18806,14 +18985,81 @@
             saveDatabase();
           }
 
-          if (queueWasReassigned) {
+          const finalCode = (parsedRes && parsedRes.queueCode) ? parsedRes.queueCode : (record.queueCode || '');
+          const totalDeferred = deferredFiles.length + deferredRevFiles.length + deferredQuoteFiles.length;
+          if (totalDeferred > 0) {
+            let uploadedSeq = 0;
+            const uploadChunkQueue = [
+              ...deferredFiles.map(f => ({ kind: 'files', item: f })),
+              ...deferredRevFiles.map(f => ({ kind: 'revFiles', item: f })),
+              ...deferredQuoteFiles.map(f => ({ kind: 'quoteFiles', item: f }))
+            ];
+            for (const entry of uploadChunkQueue) {
+              uploadedSeq++;
+              if (noticeText) {
+                noticeText.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Mengupload dokumen ${uploadedSeq} dari ${totalDeferred} ke Google Drive...`;
+              }
+              const chunkPayload = {
+                action: 'save_row',
+                isNewInsert: false,
+                updatedBy: 'sales_file_append',
+                actorUsername: payload.actorUsername,
+                actorUserKey: payload.actorUserKey,
+                device: payload.device,
+                timestamp: payload.timestamp,
+                queueCode: finalCode || payload.queueCode,
+                noAntrian: finalCode || payload.noAntrian,
+                uploadDateTime: payload.uploadDateTime,
+                tanggalUpload: payload.tanggalUpload,
+                salesName: payload.salesName,
+                namaSales: payload.namaSales,
+                customerName: payload.customerName,
+                namaCustomer: payload.namaCustomer,
+                projectName: payload.projectName,
+                namaProyek: payload.namaProyek,
+                scopeOfWork: payload.scopeOfWork,
+                skopPengerjaan: payload.skopPengerjaan,
+                projectMaterial: payload.projectMaterial,
+                projectMaterialValue: payload.projectMaterialValue,
+                requestDeadline: payload.requestDeadline,
+                targetSelesai: payload.targetSelesai,
+                sourceDesc: payload.sourceDesc,
+                sumberGambar: payload.sumberGambar,
+                keteranganSumberGambar: payload.keteranganSumberGambar,
+                estimatorName: payload.estimatorName,
+                estimateStartDate: payload.estimateStartDate,
+                estimateEndDate: payload.estimateEndDate,
+                status: payload.status,
+                quoteNumber: payload.quoteNumber,
+                quoteStatus: payload.quoteStatus,
+                quoteNotes: payload.quoteNotes,
+                salesNotes: payload.salesNotes,
+                estimatorNotes: payload.estimatorNotes,
+                clearedExtraSlots: [],
+                files: entry.kind === 'files' ? [entry.item] : [],
+                revFiles: entry.kind === 'revFiles' ? [entry.item] : [],
+                quoteFiles: entry.kind === 'quoteFiles' ? [entry.item] : [],
+                notifyEventType: ''
+              };
+              try {
+                const chunkRes = await postSingleGasPayload(chunkPayload);
+                if (localRec && chunkRes) {
+                  applyParsedUploadUrls(localRec, chunkRes);
+                  saveDatabase();
+                }
+              } catch (chunkErr) {
+                console.warn(`Gagal upload dokumen ke-${uploadedSeq}:`, chunkErr);
+              }
+            }
+          }
+
+          if (queueWasReassigned || totalDeferred > 0) {
             populateFilters();
             renderAllTables();
             updateDashboardView();
             applyRecentTableFilters();
           }
 
-          const finalCode = (parsedRes && parsedRes.queueCode) ? parsedRes.queueCode : (record.queueCode || '');
           if (noticeText) {
             noticeText.innerHTML = '✓ Data berhasil tersimpan &amp; masuk ke Google Spreadsheet serta Folder Drive Customer!';
           }
