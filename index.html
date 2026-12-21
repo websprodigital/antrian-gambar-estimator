@@ -4811,6 +4811,24 @@
         grid-template-rows: repeat(2, auto);
         grid-auto-flow: column;
       }
+      #boxChildrenWavin .scope-children-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: repeat(3, auto);
+      }
+      #boxChildrenWavin .scope-children-grid .scope-child-label:nth-child(1) { grid-column: 1; grid-row: 1; }
+      #boxChildrenWavin .scope-children-grid .scope-child-label:nth-child(2) { grid-column: 1; grid-row: 2; }
+      #boxChildrenWavin .scope-children-grid .scope-child-label:nth-child(3) { grid-column: 1; grid-row: 3; }
+      #boxChildrenWavin .scope-children-grid .scope-child-label:nth-child(4) { grid-column: 2; grid-row: 1; }
+      #boxChildrenWavin .scope-children-grid .scope-child-label:nth-child(5) { grid-column: 2; grid-row: 2; }
+      #boxChildrenWavin .scope-children-grid .scope-child-label:nth-child(6) { grid-column: 3; grid-row: 1; }
+      #boxChildrenWavin .scope-children-grid .scope-child-label:nth-child(7) { grid-column: 3; grid-row: 2; }
+    }
+    @media (max-width: 768px) {
+      #boxChildrenWavin .scope-children-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(4, auto);
+        grid-auto-flow: column;
+      }
     }
     .scope-child-label {
       display: flex;
@@ -8365,9 +8383,9 @@
                   <div class="scope-children-grid">
                     <label class="scope-child-label"><input type="checkbox" class="scope-child-wavin" value="Pipa Wavin PVC+ D" onchange="updateCompiledScope()"><span>Pipa Wavin PVC+ D</span></label>
                     <label class="scope-child-label"><input type="checkbox" class="scope-child-wavin" value="Pipa Wavin PVC+ AW" onchange="updateCompiledScope()"><span>Pipa Wavin PVC+ AW</span></label>
-                    <label class="scope-child-label"><input type="checkbox" class="scope-child-wavin" value="Pipa Wavin Ppr" onchange="updateCompiledScope()"><span>Pipa Wavin Ppr</span></label>
-                    <label class="scope-child-label"><input type="checkbox" class="scope-child-wavin" value="Pipa Wavin Fitting AW" onchange="updateCompiledScope()"><span>Pipa Wavin Fitting AW</span></label>
                     <label class="scope-child-label"><input type="checkbox" class="scope-child-wavin" value="Pipa Wavin Fitting D" onchange="updateCompiledScope()"><span>Pipa Wavin Fitting D</span></label>
+                    <label class="scope-child-label"><input type="checkbox" class="scope-child-wavin" value="Pipa Wavin Fitting AW" onchange="updateCompiledScope()"><span>Pipa Wavin Fitting AW</span></label>
+                    <label class="scope-child-label"><input type="checkbox" class="scope-child-wavin" value="Pipa Wavin Ppr" onchange="updateCompiledScope()"><span>Pipa Wavin Ppr</span></label>
                     <label class="scope-child-label"><input type="checkbox" class="scope-child-wavin" value="Pipa Wavin HDPE" onchange="updateCompiledScope()"><span>Pipa Wavin HDPE</span></label>
                     <label class="scope-child-label"><input type="checkbox" class="scope-child-wavin" value="Pipa Wavin MDPE" onchange="updateCompiledScope()"><span>Pipa Wavin MDPE</span></label>
                   </div>
