@@ -15,7 +15,7 @@ const path = require('path');
 const https = require('https');
 const http = require('http');
 
-const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbz04rjocmX1JWktaN-AztkJWFF3Id3kf2l59NrLHCdHOZVYQSVnmSEVI6a0pwAemu-e2A/exec';
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzJY1RpmH6OMnoanH8xz6ZMEgkV98tQmmDHT9gfdoGYz4hYVFBJB1blmcpqLwVM81hW/exec';
 
 function fetchJsonFollowRedirects(urlStr, maxRedirects = 5) {
   return new Promise((resolve, reject) => {

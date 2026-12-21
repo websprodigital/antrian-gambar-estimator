@@ -38,7 +38,7 @@ public class EstimatorNotifForegroundService extends Service {
     private static final int FOREGROUND_NOTIF_ID = 9091;
     private static final long POLL_INTERVAL_SEC = 15L;
     private static final String DEFAULT_GAS_API_URL =
-        "https://script.google.com/macros/s/AKfycbz04rjocmX1JWktaN-AztkJWFF3Id3kf2l59NrLHCdHOZVYQSVnmSEVI6a0pwAemu-e2A/exec";
+        "https://script.google.com/macros/s/AKfycbzJY1RpmH6OMnoanH8xz6ZMEgkV98tQmmDHT9gfdoGYz4hYVFBJB1blmcpqLwVM81hW/exec";
 
     private ScheduledExecutorService scheduler;
 
