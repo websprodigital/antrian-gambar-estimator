@@ -1901,6 +1901,163 @@
       text-align: left;
     }
 
+    /* Bar Switcher Multi-Dokumen & Pratinjau Excel/PDF Langsung di Halaman yang Sama */
+    .in-app-slot-switcher {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      padding: 0.55rem 0.9rem;
+      background: #f1f5f9;
+      border-bottom: 1px solid #cbd5e1;
+      flex-shrink: 0;
+    }
+    .in-app-slot-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.32rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      max-width: 240px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.15s ease;
+    }
+    .in-app-slot-tab:hover {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+    }
+    .in-app-slot-tab.active {
+      background: #20409a;
+      color: #ffffff;
+      border-color: #1e3a8a;
+      box-shadow: 0 2px 6px rgba(32, 64, 154, 0.25);
+    }
+    .in-app-excel-wrap {
+      width: 100%;
+      height: 70vh;
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .in-app-excel-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.7rem;
+      background: #ecfdf5;
+      border-bottom: 1px solid #a7f3d0;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .in-app-excel-tab {
+      padding: 0.28rem 0.7rem;
+      border-radius: 6px;
+      border: 1px solid #6ee7b7;
+      background: #ffffff;
+      color: #065f46;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .in-app-excel-tab.active {
+      background: #047857;
+      color: #ffffff;
+      border-color: #065f46;
+    }
+    .in-app-excel-scroll {
+      flex: 1;
+      overflow: auto;
+      padding: 0;
+      background: #ffffff;
+      -webkit-overflow-scrolling: touch;
+    }
+    .in-app-excel-table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      color: #0f172a;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    .in-app-excel-table th,
+    .in-app-excel-table td {
+      border: 1px solid #cbd5e1;
+      padding: 0.34rem 0.55rem;
+      text-align: left;
+      vertical-align: top;
+      white-space: pre-wrap;
+      max-width: 340px;
+      word-break: break-word;
+    }
+    .in-app-excel-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f1f5f9;
+      color: #1e293b;
+      font-weight: 800;
+      text-align: center;
+    }
+    .in-app-excel-table tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+    .in-app-excel-table .excel-row-num {
+      background: #f1f5f9;
+      color: #64748b;
+      font-weight: 700;
+      text-align: center;
+      min-width: 36px;
+      position: sticky;
+      left: 0;
+      z-index: 1;
+    }
+    .in-app-pdf-pages-wrap {
+      width: 100%;
+      height: 70vh;
+      min-height: 460px;
+      overflow: auto;
+      background: #334155;
+      border-radius: 10px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      box-sizing: border-box;
+      -webkit-overflow-scrolling: touch;
+    }
+    .in-app-pdf-page-card {
+      background: #ffffff;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      border-radius: 4px;
+      overflow: hidden;
+      max-width: 100%;
+    }
+    .in-app-pdf-page-card canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+    .in-app-pdf-page-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      text-align: center;
+    }
+
     /* Background Judul Modal Lihat Data Warna Biru */
     #modalProjectDetail .modal-header {
       background: linear-gradient(135deg, #1d4ed8 0%, #20409a 100%);
@@ -9417,7 +9574,10 @@
         </button>
       </div>
 
-      <!-- Content Panes (Direct PDF / Dokumen Preview) -->
+      <!-- Bar Switcher Multi-Berkas (Jika 1 kolom berisi beberapa PDF/Excel/Gambar) -->
+      <div class="in-app-slot-switcher" id="inAppSlotSwitcher" style="display: none;"></div>
+
+      <!-- Content Panes (Direct PDF / Excel / Dokumen Preview di Halaman yang Sama) -->
       <div class="in-app-viewer-body">
         <!-- PANE PDF / DOKUMEN -->
         <div class="in-app-pane" id="inAppPanePdf" style="display: block;">
@@ -10703,14 +10863,52 @@
       return getUnifiedChatForRecord(record);
     }
 
-    function applyRemoteRecordsToDatabase(remoteRecords) {
+    function mergeRemoteSlotField(localVal, remoteVal, isAuthoritativePhp, isPendingCleared) {
+      if (isPendingCleared) return localVal || '';
+      var loc = String(localVal || '').trim();
+      var rem = String(remoteVal || '').trim();
+      if (isAuthoritativePhp) {
+        return rem;
+      }
+      // Untuk sumber Google Apps Script / GViz: JANGAN PERNAH menghapus data lokal/hosting ketika remote mengembalikan kosong
+      if (!rem) return loc;
+      if (!loc) return rem;
+      if (typeof parseSlotDocEntries !== 'function') {
+        return rem;
+      }
+      var locEntries = parseSlotDocEntries(loc);
+      var remEntries = parseSlotDocEntries(rem);
+      var mergedRaw = [];
+      var seenUrls = new Set();
+      var seenNames = new Set();
+      var addEnt = function(ent) {
+        if (!ent || !ent.raw) return;
+        var uKey = ent.url ? ent.url.trim() : '';
+        var nKey = ent.name ? ent.name.trim().toLowerCase() : '';
+        if (uKey && seenUrls.has(uKey)) return;
+        if (nKey && seenNames.has(nKey) && uKey) return;
+        if (uKey) seenUrls.add(uKey);
+        if (nKey) seenNames.add(nKey);
+        mergedRaw.push(ent.raw);
+      };
+      locEntries.forEach(function(e) { if (e.url) addEnt(e); });
+      remEntries.forEach(function(e) { if (e.url) addEnt(e); });
+      locEntries.forEach(function(e) { if (!e.url && !seenNames.has((e.name || '').trim().toLowerCase())) addEnt(e); });
+      remEntries.forEach(function(e) { if (!e.url && !seenNames.has((e.name || '').trim().toLowerCase())) addEnt(e); });
+      return mergedRaw.join('\n');
+    }
+
+    function applyRemoteRecordsToDatabase(remoteRecords, syncOpts) {
       if (!Array.isArray(remoteRecords)) return 0;
+      var opts = (syncOpts && typeof syncOpts === 'object') ? syncOpts : {};
+      var isAuthoritativePhp = opts.source === 'php';
+      var preserveMissingRows = Boolean(opts.preserveMissingRows);
       var nowTs = Date.now();
       for (var entry of pendingSyncQueues.entries()) {
-        if (nowTs - entry[1] > 30000) pendingSyncQueues.delete(entry[0]);
+        if (nowTs - entry[1] > 300000) pendingSyncQueues.delete(entry[0]);
       }
       for (var dEntry of pendingDeleteQueues.entries()) {
-        if (nowTs - dEntry[1] > 30000) pendingDeleteQueues.delete(dEntry[0]);
+        if (nowTs - dEntry[1] > 60000) pendingDeleteQueues.delete(dEntry[0]);
       }
 
       var remoteSet = new Set(remoteRecords.map(function(r) {
@@ -10727,6 +10925,7 @@
         if (needsUpload && !pendingSyncQueues.has(q) && !pendingSyncQueues.has(rawQ)) {
           unsyncedLocals.push(loc);
         }
+        if (preserveMissingRows) return true;
         if (remoteSet.has(q)) return true;
         if (pendingSyncQueues.has(q) || pendingSyncQueues.has(rawQ)) return true;
         if (needsUpload) return true;
@@ -10774,9 +10973,13 @@
           for (var r = 0; r <= 8; r++) {
             if (remoteItem['revGambar' + r] !== undefined) {
               var pendingClearedRev = Array.isArray(target._pendingClearedRevSlots) ? target._pendingClearedRevSlots : [];
-              if (!pendingClearedRev.includes(r)) {
-                target['revGambar' + r] = remoteItem['revGambar' + r] || '';
-              }
+              var isRevAuth = isAuthoritativePhp && (remoteItem._fromPhp !== false);
+              target['revGambar' + r] = mergeRemoteSlotField(
+                target['revGambar' + r],
+                remoteItem['revGambar' + r],
+                isRevAuth,
+                pendingClearedRev.includes(r)
+              );
             }
           }
           if (remoteItem.estimatorNotes && remoteItem.estimatorNotes !== '-') target.estimatorNotes = remoteItem.estimatorNotes;
@@ -10800,9 +11003,13 @@
           for (var s = 1; s <= 8; s++) {
             if (remoteItem['extraImg' + s] !== undefined) {
               var pendingClearedList = Array.isArray(target._pendingClearedExtraSlots) ? target._pendingClearedExtraSlots : [];
-              if (!pendingClearedList.includes(s)) {
-                target['extraImg' + s] = remoteItem['extraImg' + s] || '';
-              }
+              var isSlotAuth = isAuthoritativePhp && (remoteItem._fromPhp !== false);
+              target['extraImg' + s] = mergeRemoteSlotField(
+                target['extraImg' + s],
+                remoteItem['extraImg' + s],
+                isSlotAuth,
+                pendingClearedList.includes(s)
+              );
             }
           }
           updatedCount++;
@@ -12385,27 +12592,34 @@
       refreshResetStats();
       updateResetPeriodMatchCount();
 
+      var phpApi = (typeof getDetectedHostingPhpApiUrl === 'function') ? getDetectedHostingPhpApiUrl() : '';
       var gasUrl = (typeof getGoogleScriptUrl === 'function') ? getGoogleScriptUrl() : '';
+      var endpoints = [];
+      if (phpApi && phpApi.startsWith('http')) endpoints.push(phpApi);
+      if (gasUrl && gasUrl.startsWith('http') && endpoints.indexOf(gasUrl) === -1) endpoints.push(gasUrl);
       var actorName = currentUser ? currentUser.name : '';
       var actorKey = currentUser ? getProfileStorageKey(currentUser) : '';
       var devSummary = getDeviceSummary();
-      if (gasUrl && gasUrl.startsWith('http')) {
+      if (endpoints.length > 0) {
         matches.forEach(function(item) {
-          try {
-            fetch(gasUrl, {
-              method: 'POST',
-              mode: 'no-cors',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({
-                action: 'delete_row',
-                queueCode: item.queueCode || '',
-                id: item.id || '',
-                actorUsername: actorName,
-                actorUserKey: actorKey,
-                device: devSummary
-              })
-            }).catch(function() {});
-          } catch (e) {}
+          var bodyStr = JSON.stringify({
+            action: 'delete_row',
+            queueCode: item.queueCode || '',
+            id: item.id || '',
+            actorUsername: actorName,
+            actorUserKey: actorKey,
+            device: devSummary
+          });
+          endpoints.forEach(function(ep) {
+            try {
+              fetch(ep, {
+                method: 'POST',
+                redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: bodyStr
+              }).catch(function() {});
+            } catch (e) {}
+          });
         });
         setTimeout(function() { syncOnlineProfileAndHistory(true); }, 1500);
       } else if (currentUser) {
@@ -12460,25 +12674,32 @@
       refreshResetStats();
       updateResetPeriodMatchCount();
 
+      var phpApiAll = (typeof getDetectedHostingPhpApiUrl === 'function') ? getDetectedHostingPhpApiUrl() : '';
       var gasUrl = (typeof getGoogleScriptUrl === 'function') ? getGoogleScriptUrl() : '';
+      var endpointsAll = [];
+      if (phpApiAll && phpApiAll.startsWith('http')) endpointsAll.push(phpApiAll);
+      if (gasUrl && gasUrl.startsWith('http') && endpointsAll.indexOf(gasUrl) === -1) endpointsAll.push(gasUrl);
       var actorName = currentUser ? currentUser.name : '';
       var actorKey = currentUser ? getProfileStorageKey(currentUser) : '';
       var devSummary = getDeviceSummary();
-      if (gasUrl && gasUrl.startsWith('http')) {
-        try {
-          fetch(gasUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'clear_all_rows',
-              actorUsername: actorName,
-              actorUserKey: actorKey,
-              device: devSummary
-            })
-          }).catch(function() {});
-          setTimeout(function() { syncOnlineProfileAndHistory(true); }, 1500);
-        } catch (e) {}
+      if (endpointsAll.length > 0) {
+        var bodyAll = JSON.stringify({
+          action: 'clear_all_rows',
+          actorUsername: actorName,
+          actorUserKey: actorKey,
+          device: devSummary
+        });
+        endpointsAll.forEach(function(ep) {
+          try {
+            fetch(ep, {
+              method: 'POST',
+              redirect: 'follow',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: bodyAll
+            }).catch(function() {});
+          } catch (e) {}
+        });
+        setTimeout(function() { syncOnlineProfileAndHistory(true); }, 1500);
       } else if (currentUser) {
         appendLocalHistoryFallback(currentUser, 'RESET_SEMUA_DATA', 'Seluruh Data Antrian', 'Mode Lokal', 'Database dikosongkan');
         renderOnlineHistoryContainers();
@@ -15270,53 +15491,62 @@
     }
 
     async function sendProjectChatToCloud(record, chatMsg, clientEventId) {
+      let phpApiUrl = (typeof ensureHostingPhpApiDetected === 'function') ? await ensureHostingPhpApiDetected() : '';
       let gasUrl = (typeof getGoogleScriptUrl === 'function') ? getGoogleScriptUrl() : '';
-      if (!gasUrl && typeof shouldProbePhpCloudApi === 'function' && shouldProbePhpCloudApi() && typeof ensureCloudApiDetected === 'function') {
+      if (!gasUrl && !phpApiUrl && typeof shouldProbePhpCloudApi === 'function' && shouldProbePhpCloudApi() && typeof ensureCloudApiDetected === 'function') {
         try { gasUrl = await ensureCloudApiDetected(); } catch (e) {}
       }
-      if (!gasUrl || !gasUrl.startsWith('http')) return;
-      try {
-        const res = await fetch(gasUrl, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'send_project_chat',
-            queueCode: record.queueCode || '-',
-            recordId: record.id || '',
-            salesName: record.salesName || 'Sales',
-            customerName: record.customerName || 'Customer',
-            projectName: record.projectName || 'Proyek',
-            status: record.status || 'Masih Antrian Gambar',
-            actorUsername: chatMsg.author || (currentUser ? currentUser.name : 'Tim Proyek'),
-            actorUserKey: currentUser ? getProfileStorageKey(currentUser) : getProfileStorageKey(chatMsg.author || ''),
-            device: (typeof getDeviceSummary === 'function') ? getDeviceSummary() : '-',
-            clientEventId: clientEventId || chatMsg.id,
-            chatMessage: chatMsg
-          })
-        });
-        if (res && res.type !== 'opaque') {
-          const txt = await res.text();
-          if (txt && txt.trim().startsWith('{')) {
-            const parsed = JSON.parse(txt);
-            if (parsed && parsed.notification && typeof markRealtimeNotificationSeen === 'function') {
-              markRealtimeNotificationSeen(parsed.notification);
-            }
-            if (parsed && Array.isArray(parsed.unifiedChatHistory)) {
-              record.unifiedChatHistory = mergeNotesHistoryClient(record.unifiedChatHistory, parsed.unifiedChatHistory);
-              record._dirtyOnline = false;
-              record._syncedToSheet = true;
-              saveDatabase();
-              const modalEl = document.getElementById('modalNotesHistory');
-              const openId = document.getElementById('notesHistoryRowId')?.value || '';
-              if (modalEl && modalEl.classList.contains('open') && (openId === record.id || openId === record.queueCode)) {
-                renderNotesHistoryModalTimeline(record, { preserveIfSameSig: true });
+      const targets = [];
+      if (phpApiUrl && phpApiUrl.startsWith('http')) targets.push(phpApiUrl);
+      if (gasUrl && gasUrl.startsWith('http') && targets.indexOf(gasUrl) === -1) targets.push(gasUrl);
+      if (targets.length === 0) return;
+
+      const bodyPayload = JSON.stringify({
+        action: 'send_project_chat',
+        queueCode: record.queueCode || '-',
+        recordId: record.id || '',
+        salesName: record.salesName || 'Sales',
+        customerName: record.customerName || 'Customer',
+        projectName: record.projectName || 'Proyek',
+        status: record.status || 'Masih Antrian Gambar',
+        actorUsername: chatMsg.author || (currentUser ? currentUser.name : 'Tim Proyek'),
+        actorUserKey: currentUser ? getProfileStorageKey(currentUser) : getProfileStorageKey(chatMsg.author || ''),
+        device: (typeof getDeviceSummary === 'function') ? getDeviceSummary() : '-',
+        clientEventId: clientEventId || chatMsg.id,
+        chatMessage: chatMsg
+      });
+
+      for (let tIdx = 0; tIdx < targets.length; tIdx++) {
+        try {
+          const res = await fetch(targets[tIdx], {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: bodyPayload
+          });
+          if (res && res.type !== 'opaque') {
+            const txt = await res.text();
+            if (txt && txt.trim().startsWith('{')) {
+              const parsed = JSON.parse(txt);
+              if (parsed && parsed.notification && typeof markRealtimeNotificationSeen === 'function') {
+                markRealtimeNotificationSeen(parsed.notification);
+              }
+              if (parsed && Array.isArray(parsed.unifiedChatHistory)) {
+                record.unifiedChatHistory = mergeNotesHistoryClient(record.unifiedChatHistory, parsed.unifiedChatHistory);
+                record._dirtyOnline = false;
+                record._syncedToSheet = true;
+                saveDatabase();
+                const modalEl = document.getElementById('modalNotesHistory');
+                const openId = document.getElementById('notesHistoryRowId')?.value || '';
+                if (modalEl && modalEl.classList.contains('open') && (openId === record.id || openId === record.queueCode)) {
+                  renderNotesHistoryModalTimeline(record, { preserveIfSameSig: true });
+                }
               }
             }
           }
+        } catch (err) {
+          console.warn('Gagal kirim chat terhubung ke cloud:', err);
         }
-      } catch (err) {
-        console.warn('Gagal kirim chat terhubung ke cloud:', err);
       }
     }
 
@@ -16923,6 +17153,305 @@
       return match ? match[0] : '';
     }
 
+    let activeInAppRenderToken = 0;
+    let activeInAppWorkbook = null;
+    const externalScriptPromises = {};
+
+    function loadExternalScriptOnce(cacheKey, urls, isReadyFn) {
+      if (isReadyFn()) return Promise.resolve(true);
+      if (externalScriptPromises[cacheKey]) return externalScriptPromises[cacheKey];
+      externalScriptPromises[cacheKey] = new Promise(function(resolve) {
+        let idx = 0;
+        const tryNext = function() {
+          if (isReadyFn()) { resolve(true); return; }
+          if (idx >= urls.length) { resolve(false); return; }
+          const sc = document.createElement('script');
+          sc.src = urls[idx++];
+          sc.async = true;
+          sc.onload = function() { resolve(isReadyFn()); };
+          sc.onerror = function() { tryNext(); };
+          (document.head || document.documentElement).appendChild(sc);
+        };
+        tryNext();
+      });
+      return externalScriptPromises[cacheKey];
+    }
+
+    function ensureSheetJsLoaded() {
+      return loadExternalScriptOnce('sheetjs', [
+        'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+        'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js'
+      ], function() { return typeof window.XLSX !== 'undefined'; });
+    }
+
+    function ensurePdfJsLoaded() {
+      return loadExternalScriptOnce('pdfjs', [
+        'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+        'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js'
+      ], function() { return typeof window.pdfjsLib !== 'undefined'; }).then(function(ok) {
+        if (ok && window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+        }
+        return ok;
+      });
+    }
+
+    function base64ToUint8Array(dataUrl) {
+      const parts = String(dataUrl || '').split(',');
+      const b64 = parts.length > 1 ? parts[1] : parts[0];
+      const binaryStr = atob(b64);
+      const len = binaryStr.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryStr.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function excelColIndexToLetters(colIdx) {
+      let n = colIdx + 1;
+      let s = '';
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        s = String.fromCharCode(65 + rem) + s;
+        n = Math.floor((n - 1) / 26);
+      }
+      return s;
+    }
+
+    function parseCsvTextToRows(text) {
+      const rows = [];
+      let curRow = [];
+      let curVal = '';
+      let inQuotes = false;
+      const str = String(text || '').replace(/^\uFEFF/, '');
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        const next = str[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { curVal += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { curVal += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ',' || ch === ';') { curRow.push(curVal); curVal = ''; }
+          else if (ch === '\r' && next === '\n') { curRow.push(curVal); rows.push(curRow); curRow = []; curVal = ''; i++; }
+          else if (ch === '\n' || ch === '\r') { curRow.push(curVal); rows.push(curRow); curRow = []; curVal = ''; }
+          else { curVal += ch; }
+        }
+      }
+      if (curVal !== '' || curRow.length > 0) {
+        curRow.push(curVal);
+        rows.push(curRow);
+      }
+      return rows;
+    }
+
+    function buildExcelTableHtmlFromRows(rows) {
+      if (!Array.isArray(rows) || rows.length === 0) {
+        return '<div style="padding:2rem; text-align:center; color:#64748b; font-size:0.86rem;">Sheet ini kosong (tidak ada sel terisi).</div>';
+      }
+      const maxRows = Math.min(rows.length, 1500);
+      let maxCols = 0;
+      for (let r = 0; r < maxRows; r++) {
+        if (Array.isArray(rows[r]) && rows[r].length > maxCols) {
+          maxCols = rows[r].length;
+        }
+      }
+      maxCols = Math.min(Math.max(maxCols, 1), 60);
+      let thead = '<thead><tr><th class="excel-row-num">#</th>';
+      for (let c = 0; c < maxCols; c++) {
+        thead += `<th>${excelColIndexToLetters(c)}</th>`;
+      }
+      thead += '</tr></thead>';
+      let tbody = '<tbody>';
+      for (let r = 0; r < maxRows; r++) {
+        const rowArr = Array.isArray(rows[r]) ? rows[r] : [];
+        tbody += `<tr><td class="excel-row-num">${r + 1}</td>`;
+        for (let c = 0; c < maxCols; c++) {
+          const val = (rowArr[c] !== undefined && rowArr[c] !== null) ? String(rowArr[c]) : '';
+          tbody += `<td>${escapeHtml(val)}</td>`;
+        }
+        tbody += '</tr>';
+      }
+      tbody += '</tbody>';
+      const capNotice = rows.length > maxRows
+        ? `<div style="padding:0.45rem 0.75rem; background:#fef3c7; color:#92400e; font-size:0.74rem; font-weight:700;">Menampilkan ${maxRows} baris pertama dari ${rows.length} baris. Gunakan tombol Unduh Berkas untuk membuka seluruh baris di Microsoft Excel.</div>`
+        : '';
+      return `${capNotice}<table class="in-app-excel-table" id="inAppActiveExcelTable">${thead}${tbody}</table>`;
+    }
+
+    function switchInAppExcelSheet(sheetIdx) {
+      if (!activeInAppWorkbook || !Array.isArray(activeInAppWorkbook.SheetNames)) return;
+      const idx = Math.max(0, Math.min(sheetIdx, activeInAppWorkbook.SheetNames.length - 1));
+      const sheetName = activeInAppWorkbook.SheetNames[idx];
+      const ws = activeInAppWorkbook.Sheets[sheetName];
+      const rows = (ws && window.XLSX) ? window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' }) : [];
+      const scrollEl = document.getElementById('inAppExcelScroll');
+      if (scrollEl) {
+        scrollEl.innerHTML = buildExcelTableHtmlFromRows(rows);
+        scrollEl.scrollTop = 0;
+        scrollEl.scrollLeft = 0;
+      }
+      document.querySelectorAll('#inAppExcelTabs .in-app-excel-tab').forEach(function(btn, bIdx) {
+        btn.classList.toggle('active', bIdx === idx);
+      });
+      const tbl = document.getElementById('inAppActiveExcelTable');
+      if (tbl) tbl.style.fontSize = (0.78 * inAppViewerZoom).toFixed(3) + 'rem';
+    }
+
+    async function renderInAppExcelViewer(container, uint8Bytes, url, displayName, isCsv, token) {
+      container.innerHTML = `
+        <div class="in-app-excel-wrap" style="align-items:center; justify-content:center; padding:2rem; gap:0.75rem; color:#047857;">
+          <div style="font-size:2rem;">📊</div>
+          <div style="font-weight:700; font-size:0.9rem;">Memuat pratinjau Excel (${escapeHtml(displayName)}) langsung di halaman ini...</div>
+        </div>
+      `;
+      try {
+        let bytes = uint8Bytes;
+        if (!bytes && url) {
+          const resp = await fetch(url);
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const ab = await resp.arrayBuffer();
+          bytes = new Uint8Array(ab);
+        }
+        if (token !== activeInAppRenderToken) return;
+        if (!bytes || bytes.length === 0) throw new Error('Berkas Excel kosong.');
+
+        if (isCsv) {
+          const text = new TextDecoder('utf-8').decode(bytes);
+          const rows = parseCsvTextToRows(text);
+          activeInAppWorkbook = null;
+          container.innerHTML = `
+            <div class="in-app-excel-wrap">
+              <div class="in-app-excel-tabs">
+                <button type="button" class="in-app-excel-tab active">📊 ${escapeHtml(displayName)}</button>
+              </div>
+              <div class="in-app-excel-scroll" id="inAppExcelScroll">${buildExcelTableHtmlFromRows(rows)}</div>
+            </div>
+          `;
+          return;
+        }
+
+        const loaded = await ensureSheetJsLoaded();
+        if (token !== activeInAppRenderToken) return;
+        if (!loaded || typeof window.XLSX === 'undefined') {
+          throw new Error('Library pembaca Excel tidak dapat dimuat (koneksi offline).');
+        }
+        const wb = window.XLSX.read(bytes, { type: 'array' });
+        activeInAppWorkbook = wb;
+        const tabsHtml = (wb.SheetNames || ['Sheet1']).map(function(sn, sIdx) {
+          return `<button type="button" class="in-app-excel-tab${sIdx === 0 ? ' active' : ''}" onclick="switchInAppExcelSheet(${sIdx})">📄 ${escapeHtml(sn)}</button>`;
+        }).join('');
+        container.innerHTML = `
+          <div class="in-app-excel-wrap">
+            <div class="in-app-excel-tabs" id="inAppExcelTabs">${tabsHtml}</div>
+            <div class="in-app-excel-scroll" id="inAppExcelScroll"></div>
+          </div>
+        `;
+        switchInAppExcelSheet(0);
+      } catch (err) {
+        if (token !== activeInAppRenderToken) return;
+        console.warn('Pratinjau Excel inline gagal:', err);
+        container.innerHTML = `
+          <div class="in-app-preview-stage" style="width:100%; min-height:420px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.85rem; padding:2rem; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; text-align:center;">
+            <div style="font-size:2.8rem;">📊</div>
+            <div style="font-size:1rem; font-weight:800; color:#0f172a;">${escapeHtml(displayName)}</div>
+            <div style="font-size:0.82rem; color:#475569; max-width:460px;">Pratinjau tabel Excel sementara tidak tersedia (${escapeHtml(err.message || 'gagal baca')}). Klik tombol <strong>Unduh Berkas</strong> di bawah untuk membuka langsung di Excel perangkat Anda.</div>
+          </div>
+        `;
+      }
+    }
+
+    async function renderInAppPdfWithPdfJs(container, uint8Bytes, url, displayName, fallbackIframeUrl, token) {
+      container.innerHTML = `
+        <div class="in-app-pdf-pages-wrap" style="justify-content:center; color:#f8fafc;">
+          <div style="font-size:2rem;">📄</div>
+          <div style="font-size:0.88rem; font-weight:700;">Memuat dokumen PDF (${escapeHtml(displayName)})...</div>
+        </div>
+      `;
+      try {
+        const ok = await ensurePdfJsLoaded();
+        if (token !== activeInAppRenderToken) return;
+        if (!ok || typeof window.pdfjsLib === 'undefined') {
+          throw new Error('PDF.js unavailable');
+        }
+        const loadingTask = uint8Bytes
+          ? window.pdfjsLib.getDocument({ data: uint8Bytes })
+          : window.pdfjsLib.getDocument({ url: url });
+        const pdfDoc = await loadingTask.promise;
+        if (token !== activeInAppRenderToken) return;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'in-app-pdf-pages-wrap';
+        wrap.id = 'inAppPdfPagesWrap';
+        container.innerHTML = '';
+        container.appendChild(wrap);
+
+        const totalPages = pdfDoc.numPages || 1;
+        const maxRenderPages = Math.min(totalPages, 30);
+        const containerW = Math.max(280, (container.clientWidth || window.innerWidth || 360) - 28);
+
+        for (let pageNum = 1; pageNum <= maxRenderPages; pageNum++) {
+          if (token !== activeInAppRenderToken) return;
+          const page = await pdfDoc.getPage(pageNum);
+          const unscaledVp = page.getViewport({ scale: 1 });
+          const baseScale = Math.min(2.0, Math.max(1.0, (containerW / unscaledVp.width) * (window.devicePixelRatio > 1 ? 1.5 : 1.15)));
+          const viewport = page.getViewport({ scale: baseScale });
+
+          const card = document.createElement('div');
+          card.className = 'in-app-pdf-page-card';
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.floor(viewport.width);
+          canvas.height = Math.floor(viewport.height);
+          canvas.style.width = Math.min(containerW, Math.floor(unscaledVp.width * 1.25)) + 'px';
+          canvas.style.height = 'auto';
+          card.appendChild(canvas);
+          wrap.appendChild(card);
+
+          const badge = document.createElement('div');
+          badge.className = 'in-app-pdf-page-badge';
+          badge.textContent = `Halaman ${pageNum} dari ${totalPages}`;
+          wrap.appendChild(badge);
+
+          await page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;
+        }
+      } catch (pdfErr) {
+        if (token !== activeInAppRenderToken) return;
+        console.warn('Fallback ke iframe PDF standar:', pdfErr);
+        const iframeSrc = fallbackIframeUrl || url || '';
+        if (iframeSrc) {
+          container.innerHTML = `
+            <div class="in-app-preview-stage" style="width:100%; height:70vh; min-height:480px; background:#334155; border-radius:10px; overflow:hidden; transform:scale(${inAppViewerZoom}); transform-origin:top center; transition:transform 0.15s ease;">
+              <iframe src="${escapeHtml(iframeSrc)}#toolbar=1&navpanes=0" title="${escapeHtml(displayName)}" style="width:100%; height:100%; border:0; background:#ffffff;"></iframe>
+            </div>
+          `;
+        }
+      }
+    }
+
+    function renderInAppSlotSwitcherBar(parsedEntries, activeEntryIdx) {
+      const bar = document.getElementById('inAppSlotSwitcher');
+      if (!bar) return;
+      if (!Array.isArray(parsedEntries) || parsedEntries.length <= 1) {
+        bar.style.display = 'none';
+        bar.innerHTML = '';
+        return;
+      }
+      bar.style.display = 'flex';
+      bar.innerHTML = parsedEntries.map(function(ent, idx) {
+        const meta = ent.meta || getDocTypeBadgeMeta(ent.name, ent.url);
+        const label = (meta.label ? `[${meta.label}] ` : '') + (ent.name || `Dokumen ${idx + 1}`);
+        return `<button type="button" class="in-app-slot-tab${idx === activeEntryIdx ? ' active' : ''}" onclick="switchInAppSlotEntry(${idx})" title="${escapeXML(ent.name || label)}">${meta.icon} ${escapeHtml(label)}</button>`;
+      }).join('');
+    }
+
+    function switchInAppSlotEntry(newEntryIdx) {
+      if (!activeInAppViewerState || !activeInAppViewerState.project) return;
+      const st = activeInAppViewerState;
+      openInAppDriveViewer('pdf', st.project.id, st.fileIdx, '', st.fieldKey, newEntryIdx);
+    }
+
     function openInAppDriveViewer(type, projectId, fileIdx, fileName, fieldKeyOverride, entryIdx) {
       const p = projectDatabase.find(x => x.id === projectId);
       if (!p) return;
@@ -16938,9 +17467,10 @@
 
       const fullRawVal = (fieldKey && p[fieldKey]) ? p[fieldKey] : (fileName || '');
       const parsedEntries = parseSlotDocEntries(fullRawVal);
-      const targetEntry = (parsedEntries.length > 0)
-        ? (parsedEntries[Number(entryIdx) || 0] || parsedEntries[0])
-        : null;
+      const safeIdx = (parsedEntries.length > 0)
+        ? Math.max(0, Math.min(Number(entryIdx) || 0, parsedEntries.length - 1))
+        : 0;
+      const targetEntry = (parsedEntries.length > 0) ? parsedEntries[safeIdx] : null;
 
       const entryName = (targetEntry && targetEntry.name) ? targetEntry.name : (fileName || '');
       const rawVal = (targetEntry && targetEntry.raw) ? targetEntry.raw : fullRawVal;
@@ -16952,7 +17482,8 @@
         project: p,
         fieldKey: fieldKey,
         fileIdx: fileIdx,
-        entryIdx: Number(entryIdx) || 0,
+        entryIdx: safeIdx,
+        entries: parsedEntries,
         rawVal: entryName || rawVal || fileName || 'Dokumen-Proyek.pdf',
         url: detectedUrl,
         driveId: driveId,
@@ -16968,6 +17499,8 @@
       if (subEl) subEl.textContent = `Customer: ${p.customerName} | Sales: ${p.salesName} | Status: ${p.status}`;
       if (badgeEl) badgeEl.textContent = p.queueCode || 'PROYEK';
       if (metaEl) metaEl.textContent = (localFile && localFile.name) || entryName || rawVal || fileName || 'Dokumen Proyek';
+
+      renderInAppSlotSwitcherBar(parsedEntries, safeIdx);
 
       const panePdf = document.getElementById('inAppPanePdf');
       if (panePdf) panePdf.style.display = 'block';
@@ -16986,19 +17519,27 @@
       const container = document.getElementById('inAppCanvasPdf');
       if (!container) return;
 
+      const token = ++activeInAppRenderToken;
+      activeInAppWorkbook = null;
+
       const state = activeInAppViewerState || {};
       const localFile = state.localFile || (fieldKey ? getLocalPreviewFile(p, fieldKey, rawVal) : null);
       const url = state.url || extractUrlFromValue(rawVal);
       const driveId = state.driveId || extractGoogleDriveFileId(url);
       const displayName = (localFile && localFile.name) || state.rawVal || rawVal || 'Dokumen.pdf';
       const meta = getDocTypeBadgeMeta(displayName, url);
+      const lowerAll = ((localFile && localFile.mimeType) || '') + ' ' + displayName + ' ' + url;
+      const lowerCheck = lowerAll.toLowerCase();
+      const isMobileDevice = /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent || '');
 
+      const isImg = /^image\//i.test((localFile && localFile.mimeType) || '') || /\.(png|jpe?g|gif|webp|bmp|svg)(\?|&|$|\s)/.test(lowerCheck);
+      const isVid = /^video\//i.test((localFile && localFile.mimeType) || '') || /\.(mp4|webm|mov|m4v|3gp|ogg)(\?|&|$|\s)/.test(lowerCheck);
+      const isCsv = /\.csv(\?|&|$|\s)/.test(lowerCheck) || lowerCheck.includes('text/csv');
+      const isExcel = isCsv || /\.(xlsx?)(\?|&|$|\s)/.test(lowerCheck) || lowerCheck.includes('spreadsheet') || lowerCheck.includes('ms-excel');
+      const isPdf = /\.pdf(\?|&|$|\s)/.test(lowerCheck) || lowerCheck.includes('application/pdf');
+
+      // 1. PRATINJAU LANGSUNG DARI MEMORI LOKAL (SESI UPLOAD SAAT INI)
       if (localFile && localFile.base64) {
-        const mime = (localFile.mimeType || '').toLowerCase();
-        const lowerName = (localFile.name || '').toLowerCase();
-        const isImg = mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|bmp|svg)$/.test(lowerName);
-        const isPdf = mime.includes('pdf') || lowerName.endsWith('.pdf');
-
         if (isImg) {
           container.innerHTML = `
             <div class="in-app-preview-stage" style="width:100%; height:100%; min-height:520px; display:flex; align-items:center; justify-content:center; padding:1rem; background:#0f172a; border-radius:10px; overflow:auto;">
@@ -17007,29 +17548,47 @@
           `;
           return;
         }
-
-        if (isPdf) {
-          const blobUrl = dataUrlToBlobUrl(localFile.base64, 'application/pdf');
+        if (isVid) {
+          const vidBlobUrl = dataUrlToBlobUrl(localFile.base64, localFile.mimeType || 'video/mp4');
           container.innerHTML = `
-            <div class="in-app-preview-stage" style="width:100%; height:70vh; min-height:540px; background:#334155; border-radius:10px; overflow:hidden; transform:scale(${inAppViewerZoom}); transform-origin:top center; transition:transform 0.15s ease;">
-              <iframe src="${blobUrl}#toolbar=1&navpanes=0" title="${escapeHtml(displayName)}" style="width:100%; height:100%; border:0; background:#ffffff;"></iframe>
+            <div class="in-app-preview-stage" style="width:100%; min-height:460px; display:flex; align-items:center; justify-content:center; padding:1rem; background:#0f172a; border-radius:10px;">
+              <video controls playsinline style="max-width:100%; max-height:68vh; border-radius:6px;" src="${vidBlobUrl}"></video>
             </div>
           `;
           return;
         }
-
+        if (isExcel) {
+          const bytes = base64ToUint8Array(localFile.base64);
+          renderInAppExcelViewer(container, bytes, '', displayName, isCsv, token);
+          return;
+        }
+        if (isPdf) {
+          const blobUrl = dataUrlToBlobUrl(localFile.base64, 'application/pdf');
+          if (isMobileDevice) {
+            const bytes = base64ToUint8Array(localFile.base64);
+            renderInAppPdfWithPdfJs(container, bytes, '', displayName, blobUrl, token);
+          } else {
+            container.innerHTML = `
+              <div class="in-app-preview-stage" style="width:100%; height:70vh; min-height:540px; background:#334155; border-radius:10px; overflow:hidden; transform:scale(${inAppViewerZoom}); transform-origin:top center; transition:transform 0.15s ease;">
+                <iframe src="${blobUrl}#toolbar=1&navpanes=0" title="${escapeHtml(displayName)}" style="width:100%; height:100%; border:0; background:#ffffff;"></iframe>
+              </div>
+            `;
+          }
+          return;
+        }
         const anyBlobUrl = dataUrlToBlobUrl(localFile.base64, localFile.mimeType);
         container.innerHTML = `
           <div class="in-app-preview-stage" style="width:100%; min-height:420px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1rem; padding:2rem; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; text-align:center;">
             <div style="font-size:3rem;">${meta.icon || '📄'}</div>
             <div style="font-size:1.05rem; font-weight:800; color:#0f172a;">${escapeHtml(displayName)}</div>
-            <div style="font-size:0.84rem; color:#475569;">Berkas ${escapeHtml(meta.label || 'dokumen')} siap diunduh langsung ke perangkat Anda. Klik tombol <strong>Unduh Berkas</strong> di bawah.</div>
-            <a href="${anyBlobUrl}" download="${escapeHtml(displayName)}" class="btn btn-success btn-sm">Unduh ${escapeHtml(displayName)}</a>
+            <div style="font-size:0.84rem; color:#475569;">Berkas format <strong>${escapeHtml(meta.label || 'Dokumen')}</strong> siap diunduh ke perangkat Anda.</div>
+            <a href="${anyBlobUrl}" download="${escapeHtml(displayName)}" class="btn btn-success btn-sm">⬇️ Unduh ${escapeHtml(displayName)}</a>
           </div>
         `;
         return;
       }
 
+      // 2. PRATINJAU GOOGLE DRIVE (MENDUKUNG PDF, EXCEL, WORD, GAMBAR INLINE DI HALAMAN YANG SAMA)
       if (driveId) {
         const previewUrl = `https://drive.google.com/file/d/${driveId}/preview`;
         container.innerHTML = `
@@ -17040,34 +17599,57 @@
         return;
       }
 
+      // 3. PRATINJAU LANGSUNG DARI SERVER HOSTING (api.php?action=file&f=...) DI HALAMAN YANG SAMA
       if (url) {
-        const lowerCheck = (url + ' ' + displayName).toLowerCase();
-        if (/\.(png|jpe?g|gif|webp|bmp|svg)(\?|&|$|\s)/.test(lowerCheck)) {
+        if (isImg) {
           container.innerHTML = `
             <div class="in-app-preview-stage" style="width:100%; height:100%; min-height:520px; display:flex; align-items:center; justify-content:center; padding:1rem; background:#0f172a; border-radius:10px; overflow:auto;">
               <img id="inAppActiveImage" src="${escapeHtml(url)}" alt="${escapeHtml(displayName)}" style="max-width:100%; max-height:68vh; object-fit:contain; border-radius:6px; transform:scale(${inAppViewerZoom}); transform-origin:center; transition:transform 0.15s ease;">
             </div>
           `;
-        } else if (/\.(xlsx?|csv|docx?|dwg|dxf|zip|rar)(\?|&|$|\s)/.test(lowerCheck)) {
-          const dlHref = url + (url.includes('?') ? '&dl=1' : '?dl=1');
+          return;
+        }
+        if (isVid) {
+          container.innerHTML = `
+            <div class="in-app-preview-stage" style="width:100%; min-height:460px; display:flex; align-items:center; justify-content:center; padding:1rem; background:#0f172a; border-radius:10px;">
+              <video controls playsinline style="max-width:100%; max-height:68vh; border-radius:6px;" src="${escapeHtml(url)}"></video>
+            </div>
+          `;
+          return;
+        }
+        if (isExcel) {
+          renderInAppExcelViewer(container, null, url, displayName, isCsv, token);
+          return;
+        }
+        if (isPdf) {
+          if (isMobileDevice) {
+            renderInAppPdfWithPdfJs(container, null, url, displayName, url, token);
+          } else {
+            container.innerHTML = `
+              <div class="in-app-preview-stage" style="width:100%; height:70vh; min-height:540px; background:#334155; border-radius:10px; overflow:hidden; transform:scale(${inAppViewerZoom}); transform-origin:top center; transition:transform 0.15s ease;">
+                <iframe src="${escapeHtml(url)}#toolbar=1&navpanes=0" title="${escapeHtml(displayName)}" style="width:100%; height:100%; border:0; background:#ffffff;"></iframe>
+              </div>
+            `;
+          }
+          return;
+        }
+        if (/\.(docx?|dwg|dxf|zip|rar)(\?|&|$|\s)/.test(lowerCheck)) {
+          const dlHref = url + (url.includes('?') ? '&dl=1' : '?dl=1') + '&name=' + encodeURIComponent(displayName);
           container.innerHTML = `
             <div class="in-app-preview-stage" style="width:100%; min-height:420px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1rem; padding:2rem; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; text-align:center;">
-              <div style="font-size:3rem;">${meta.icon || '📊'}</div>
+              <div style="font-size:3rem;">${meta.icon || '📄'}</div>
               <div style="font-size:1.05rem; font-weight:800; color:#0f172a;">${escapeHtml(displayName)}</div>
-              <div style="font-size:0.84rem; color:#475569; max-width:460px;">Berkas format <strong>${escapeHtml(meta.label || 'Dokumen')}</strong> tersimpan di server &amp; siap diunduh / dibuka di aplikasi perangkat Anda.</div>
-              <div style="display:flex; gap:0.6rem; flex-wrap:wrap; justify-content:center;">
-                <a href="${escapeHtml(dlHref)}" download="${escapeHtml(displayName)}" class="btn btn-success btn-sm">⬇️ Unduh ${escapeHtml(displayName)}</a>
-                <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Buka Tab Baru</a>
-              </div>
+              <div style="font-size:0.84rem; color:#475569; max-width:460px;">Berkas format <strong>${escapeHtml(meta.label || 'Dokumen')}</strong> tersimpan permanen di server &amp; siap diunduh.</div>
+              <a href="${escapeHtml(dlHref)}" download="${escapeHtml(displayName)}" class="btn btn-success btn-sm">⬇️ Unduh ${escapeHtml(displayName)}</a>
             </div>
           `;
-        } else {
-          container.innerHTML = `
-            <div class="in-app-preview-stage" style="width:100%; height:70vh; min-height:540px; background:#ffffff; border-radius:10px; overflow:hidden; transform:scale(${inAppViewerZoom}); transform-origin:top center; transition:transform 0.15s ease;">
-              <iframe src="${escapeHtml(url)}" title="${escapeHtml(displayName)}" style="width:100%; height:100%; border:0;"></iframe>
-            </div>
-          `;
+          return;
         }
+        container.innerHTML = `
+          <div class="in-app-preview-stage" style="width:100%; height:70vh; min-height:540px; background:#ffffff; border-radius:10px; overflow:hidden; transform:scale(${inAppViewerZoom}); transform-origin:top center; transition:transform 0.15s ease;">
+            <iframe src="${escapeHtml(url)}" title="${escapeHtml(displayName)}" style="width:100%; height:100%; border:0;"></iframe>
+          </div>
+        `;
         return;
       }
 
@@ -17085,17 +17667,30 @@
           <div style="font-size:2.6rem;">${meta.icon || '📄'}</div>
           <div style="font-size:1rem; font-weight:800; color:#0f172a;">${escapeHtml(displayName)}</div>
           <div style="font-size:0.83rem; color:#475569; max-width:520px; line-height:1.5;">
-            Pratinjau dokumen langsung membutuhkan tautan Google Drive yang valid atau file yang diunggah di sesi ini. Anda dapat menyinkronkan ulang atau mengunduh berkas setelah upload selesai.
+            Dokumen sedang diproses ke server. Tunggu beberapa detik hingga sinkronisasi selesai, lalu klik kembali berkas ini untuk membukanya langsung di halaman ini.
           </div>
         </div>
       `;
     }
 
     function zoomInAppViewer(delta) {
-      inAppViewerZoom = Math.min(2.5, Math.max(0.4, inAppViewerZoom + delta));
+      inAppViewerZoom = Math.min(2.5, Math.max(0.5, inAppViewerZoom + delta));
       const img = document.getElementById('inAppActiveImage');
       if (img) {
         img.style.transform = `scale(${inAppViewerZoom})`;
+        return;
+      }
+      const excelTbl = document.getElementById('inAppActiveExcelTable');
+      if (excelTbl) {
+        excelTbl.style.fontSize = (0.78 * inAppViewerZoom).toFixed(3) + 'rem';
+        return;
+      }
+      const pdfWrap = document.getElementById('inAppPdfPagesWrap');
+      if (pdfWrap) {
+        pdfWrap.querySelectorAll('canvas').forEach(function(cv) {
+          cv.style.transform = `scale(${inAppViewerZoom})`;
+          cv.style.transformOrigin = 'top center';
+        });
         return;
       }
       const stage = document.querySelector('#inAppCanvasPdf .in-app-preview-stage');
@@ -17108,6 +17703,14 @@
       inAppViewerZoom = 1.0;
       const img = document.getElementById('inAppActiveImage');
       if (img) img.style.transform = 'scale(1.0)';
+      const excelTbl = document.getElementById('inAppActiveExcelTable');
+      if (excelTbl) excelTbl.style.fontSize = '0.78rem';
+      const pdfWrap = document.getElementById('inAppPdfPagesWrap');
+      if (pdfWrap) {
+        pdfWrap.querySelectorAll('canvas').forEach(function(cv) {
+          cv.style.transform = 'scale(1.0)';
+        });
+      }
       const stage = document.querySelector('#inAppCanvasPdf .in-app-preview-stage');
       if (stage) stage.style.transform = 'scale(1.0)';
     }
@@ -17116,14 +17719,15 @@
       if (!activeInAppProject) return;
       const p = activeInAppProject;
       const state = activeInAppViewerState || {};
-      const localFile = state.localFile || (state.fieldKey ? getLocalPreviewFile(p, state.fieldKey) : null);
+      const localFile = state.localFile || (state.fieldKey ? getLocalPreviewFile(p, state.fieldKey, state.rawVal) : null);
       const safeProject = (p.projectName || 'Proyek').replace(/[^a-zA-Z0-9]/g, '_');
+      const cleanName = (localFile && localFile.name) || ((state.rawVal && !/^https?:\/\//i.test(state.rawVal)) ? state.rawVal : `${p.queueCode}_${safeProject}_${state.fieldKey || 'Dokumen'}`);
 
       if (localFile && localFile.base64) {
         const blobUrl = dataUrlToBlobUrl(localFile.base64, localFile.mimeType);
         const a = document.createElement('a');
         a.href = blobUrl;
-        a.download = localFile.name || `${p.queueCode}_${safeProject}.pdf`;
+        a.download = cleanName;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -17135,7 +17739,7 @@
         const dlUrl = `https://drive.google.com/uc?export=download&id=${driveId}`;
         const a = document.createElement('a');
         a.href = dlUrl;
-        a.download = (state.rawVal && !state.rawVal.startsWith('http')) ? state.rawVal : `${p.queueCode}_${safeProject}_${state.fieldKey || 'Dokumen'}`;
+        a.download = cleanName;
         a.rel = 'noopener';
         document.body.appendChild(a);
         a.click();
@@ -17144,12 +17748,14 @@
       }
 
       if (state.url) {
-        const dlHref = (state.url.indexOf('action=file') !== -1 && state.url.indexOf('dl=1') === -1)
-          ? (state.url + (state.url.indexOf('?') !== -1 ? '&' : '?') + 'dl=1')
-          : state.url;
+        let dlHref = state.url;
+        if (dlHref.indexOf('action=file') !== -1) {
+          if (dlHref.indexOf('dl=1') === -1) dlHref += (dlHref.indexOf('?') !== -1 ? '&' : '?') + 'dl=1';
+          if (dlHref.indexOf('name=') === -1 && cleanName) dlHref += '&name=' + encodeURIComponent(cleanName);
+        }
         const a = document.createElement('a');
         a.href = dlHref;
-        a.download = `${p.queueCode}_${safeProject}`;
+        a.download = cleanName;
         a.rel = 'noopener';
         document.body.appendChild(a);
         a.click();
@@ -17726,6 +18332,7 @@
           mimeType: file.type || 'application/octet-stream',
           size: file.size || 0,
           base64: '',
+          rawFile: file,
           loading: true
         };
         slotPendingFiles[targetIdx].push(pendingEntry);
@@ -18334,7 +18941,7 @@
         const filesToSend = [];
         for (let s = 1; s <= 8; s++) {
           const existingList = Array.isArray(slotExistingEntries[s]) ? slotExistingEntries[s].filter(Boolean) : [];
-          const pendingList = Array.isArray(slotPendingFiles[s]) ? slotPendingFiles[s].filter(f => f && f.base64) : [];
+          const pendingList = Array.isArray(slotPendingFiles[s]) ? slotPendingFiles[s].filter(f => f && (f.base64 || f.rawFile)) : [];
           keptExtraSlotsMap[s] = existingList.join('\n');
           localExtraVals[s] = existingList.concat(pendingList.map(f => f.name)).filter(Boolean).join('\n');
           pendingList.forEach(fObj => {
@@ -18343,7 +18950,8 @@
               name: fObj.name,
               mimeType: fObj.mimeType || 'application/octet-stream',
               size: fObj.size || 0,
-              base64: fObj.base64
+              base64: fObj.base64 || '',
+              rawFile: fObj.rawFile || null
             });
           });
         }
@@ -18619,22 +19227,31 @@
       }
 
       if (delQCode) {
+        const phpApiUrl = (typeof getDetectedHostingPhpApiUrl === 'function') ? getDetectedHostingPhpApiUrl() : '';
         const gasUrl = getGoogleScriptUrl();
-        if (gasUrl && gasUrl.startsWith('http')) {
-          try {
-            fetch(gasUrl, {
-              method: 'POST',
-              redirect: 'follow',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({
-                action: 'delete_row',
-                queueCode: delQCode,
-                actorUsername: delActor
-              })
-            }).then(() => {
-              setTimeout(() => { syncFromGoogleSpreadsheet(true); }, 800);
-            }).catch(() => {});
-          } catch (e) {}
+        const delEndpoints = [];
+        if (phpApiUrl && phpApiUrl.startsWith('http')) delEndpoints.push(phpApiUrl);
+        if (gasUrl && gasUrl.startsWith('http') && delEndpoints.indexOf(gasUrl) === -1) delEndpoints.push(gasUrl);
+        if (delEndpoints.length > 0) {
+          const delBody = JSON.stringify({
+            action: 'delete_row',
+            queueCode: delQCode,
+            actorUsername: delActor
+          });
+          Promise.all(delEndpoints.map(ep => {
+            try {
+              return fetch(ep, {
+                method: 'POST',
+                redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: delBody
+              }).catch(() => {});
+            } catch (e) {
+              return Promise.resolve();
+            }
+          })).then(() => {
+            setTimeout(() => { syncFromGoogleSpreadsheet(true); }, 800);
+          });
         }
       }
 
@@ -18772,6 +19389,7 @@
           mimeType: file.type || 'application/octet-stream',
           size: file.size || 0,
           base64: '',
+          rawFile: file,
           loading: true
         };
         revPendingFiles[revIndex].push(pendingEntry);
@@ -18851,7 +19469,7 @@
           }
           keptRevSlotsMap[i] = keptLines.join('\n');
 
-          const pendingList = Array.isArray(revPendingFiles[i]) ? revPendingFiles[i].filter(f => f && f.base64) : [];
+          const pendingList = Array.isArray(revPendingFiles[i]) ? revPendingFiles[i].filter(f => f && (f.base64 || f.rawFile)) : [];
           projectDatabase[idx]['revGambar' + i] = keptLines.concat(pendingList.map(f => f.name)).filter(Boolean).join('\n');
 
           if (keptRevSlotsMap[i] === '' && prevRevSlots[i] && String(prevRevSlots[i]).trim() !== '') {
@@ -18866,7 +19484,8 @@
               name: fileObj.name,
               mimeType: fileObj.mimeType || 'application/octet-stream',
               size: fileObj.size || 0,
-              base64: fileObj.base64
+              base64: fileObj.base64 || '',
+              rawFile: fileObj.rawFile || null
             };
             revFilesToSend.push(payloadFile);
             saveLocalPreviewFile(projectDatabase[idx], 'revGambar' + i, payloadFile);
@@ -19405,6 +20024,100 @@
       return phpApiProbePromise;
     }
 
+    // Deteksi selalu api.php di hosting (misal https://estimatoraps.online/api.php) meskipun GOOGLE_SCRIPT_WEB_APP_URL terpasang,
+    // agar penyimpanan permanen multi-file (PDF/Excel ukuran besar, Revisi Desain 0..8, Gambar Tambahan 1..8) tidak pernah hilang.
+    let hostingPhpApiUrl = '';
+    let hostingPhpProbeDone = false;
+    let hostingPhpProbePromise = null;
+
+    function getDetectedHostingPhpApiUrl() {
+      return hostingPhpApiUrl || detectedPhpApiUrl || '';
+    }
+
+    function ensureHostingPhpApiDetected() {
+      if (hostingPhpApiUrl) return Promise.resolve(hostingPhpApiUrl);
+      if (detectedPhpApiUrl) {
+        hostingPhpApiUrl = detectedPhpApiUrl;
+        hostingPhpProbeDone = true;
+        return Promise.resolve(hostingPhpApiUrl);
+      }
+      if (hostingPhpProbeDone) return Promise.resolve('');
+      if (hostingPhpProbePromise) return hostingPhpProbePromise;
+      hostingPhpProbePromise = (async function() {
+        try {
+          const proto = (typeof window !== 'undefined' && window.location) ? window.location.protocol : '';
+          const host = (typeof window !== 'undefined' && window.location) ? window.location.hostname : '';
+          if ((proto !== 'http:' && proto !== 'https:') || host.endsWith('.github.io')) {
+            return '';
+          }
+          const candidateUrl = new URL('api.php', window.location.href).href;
+          const sep = candidateUrl.includes('?') ? '&' : '?';
+          const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+          const timer = controller ? setTimeout(function() { controller.abort(); }, 3000) : null;
+          const res = await fetch(candidateUrl + sep + 'action=status&t=' + Date.now(), controller ? { signal: controller.signal } : undefined);
+          if (timer) clearTimeout(timer);
+          if (!res || !res.ok) return '';
+          const json = await res.json();
+          if (json && (json.success === true || json.status === 'active')) {
+            hostingPhpApiUrl = candidateUrl;
+            detectedPushRelayUrl = candidateUrl;
+            return hostingPhpApiUrl;
+          }
+        } catch (err) {
+        } finally {
+          hostingPhpProbeDone = true;
+        }
+        return '';
+      })();
+      return hostingPhpProbePromise;
+    }
+
+    async function uploadSingleFileToHostingPhp(phpApiUrl, fileItem, prefixTag) {
+      if (!phpApiUrl || !fileItem) return null;
+      const uploadUrl = phpApiUrl + (phpApiUrl.includes('?') ? '&' : '?') + 'action=upload_slot_file';
+      // 1. Utamakan multipart binary FormData (cepat & hemat memori untuk PDF/Excel besar 5-25 MB)
+      if (fileItem.rawFile && typeof FormData !== 'undefined') {
+        try {
+          const fd = new FormData();
+          fd.append('action', 'upload_slot_file');
+          fd.append('prefix', prefixTag || 'doc');
+          fd.append('name', fileItem.name || fileItem.rawFile.name || 'dokumen');
+          fd.append('mimeType', fileItem.mimeType || fileItem.rawFile.type || 'application/octet-stream');
+          fd.append('file', fileItem.rawFile, fileItem.name || fileItem.rawFile.name || 'dokumen');
+          const res = await fetch(uploadUrl, { method: 'POST', body: fd });
+          if (res && res.ok) {
+            const j = await res.json();
+            if (j && j.status === 'success' && j.url) return j;
+          }
+        } catch (fdErr) {
+          console.warn('Upload multipart gagal, mencoba fallback base64:', fdErr);
+        }
+      }
+      // 2. Fallback JSON base64
+      if (fileItem.base64) {
+        try {
+          const res = await fetch(uploadUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'upload_slot_file',
+              prefix: prefixTag || 'doc',
+              name: fileItem.name || 'dokumen',
+              mimeType: fileItem.mimeType || 'application/octet-stream',
+              base64: fileItem.base64
+            })
+          });
+          if (res && res.ok) {
+            const j = await res.json();
+            if (j && j.status === 'success' && j.url) return j;
+          }
+        } catch (b64Err) {
+          console.warn('Upload base64 ke hosting gagal:', b64Err);
+        }
+      }
+      return null;
+    }
+
     function detectPushRelayServerUrl() {
       if (detectedPhpApiUrl) {
         detectedPushRelayUrl = detectedPhpApiUrl;
@@ -19654,13 +20367,6 @@
     function sendRecordToGoogleSpreadsheet(record, isSilent, uploadedFilesList, revFilesList, quoteFilesList, extraMeta) {
       const gasUrl = getGoogleScriptUrl();
       const noticeText = document.getElementById('salesModalSyncStatusText');
-      if (!gasUrl || !gasUrl.startsWith('http')) {
-        console.warn('Google Script Web App URL belum dikonfigurasi di browser.');
-        if (noticeText) {
-          noticeText.innerHTML = 'Tersimpan lokal. Atur URL Web App Google Script melalui tombol "Sync ke Spreedsheet" agar sinkron ke Google Drive Web Estimator 2.';
-        }
-        return;
-      }
 
       const keptExtraMap = (extraMeta && extraMeta.keptExtraSlotsMap && typeof extraMeta.keptExtraSlotsMap === 'object') ? extraMeta.keptExtraSlotsMap : null;
       const keptRevMap = (extraMeta && extraMeta.keptRevSlotsMap && typeof extraMeta.keptRevSlotsMap === 'object') ? extraMeta.keptRevSlotsMap : null;
@@ -19686,13 +20392,15 @@
         return raw;
       };
 
-      let docs = [];
-      for (let i = 1; i <= 8; i++) {
-        const v = getInitExtra(i);
-        if (v) docs.push(`Gbr-${i}: ${v}`);
-      }
-      if (docs.length === 0 && record.imageFile) docs.push('Berkas Proyek');
-      const docsText = docs.length > 0 ? docs.join('; ') : (record.driveLink || '-');
+      const buildDocsSummary = function(obj) {
+        const dList = [];
+        for (let i = 1; i <= 8; i++) {
+          const v = obj['extraImg' + i];
+          if (v) dList.push(`Gbr-${i}: ${v}`);
+        }
+        if (dList.length === 0 && record.imageFile) dList.push('Berkas Proyek');
+        return dList.length > 0 ? dList.join('; ') : (record.driveLink || '-');
+      };
 
       const fmtUploadDT = formatDateTimeDMY(record.uploadDateTime || new Date(), '-');
       const fmtDeadline = formatDateDMY(record.requestDeadline, '-') || '-';
@@ -19741,7 +20449,7 @@
         quoteRev7: getInitQuote('quoteRev7'),
         quoteRev8: getInitQuote('quoteRev8'),
         quoteFinalDoc: getInitQuote('quoteFinalDoc'),
-        docsText: docsText,
+        docsText: '',
         salesNotes: record.salesNotes || '',
         salesNotesHistory: Array.isArray(record.salesNotesHistory) ? record.salesNotesHistory : [],
         estimatorNotes: record.estimatorNotes || '-',
@@ -19764,11 +20472,9 @@
             ? record._pendingClearedExtraSlots.slice()
             : (Array.isArray(record._clearedExtraSlots) ? record._clearedExtraSlots.slice() : [])),
         clearedRevSlots: (extraMeta && Array.isArray(extraMeta.clearedRevSlots)) ? extraMeta.clearedRevSlots.slice() : [],
-        // Kirim metadata terlebih dahulu agar cepat & bebas timeout; semua berkas dikirim 1-per-1 dengan appendSlotFile: true
         files: [],
         revFiles: [],
         quoteFiles: [],
-        // Format bahasa Indonesia alternatif
         noAntrian: record.queueCode || '-',
         tanggalUpload: fmtUploadDT,
         namaSales: record.salesName || '-',
@@ -19779,26 +20485,39 @@
         targetSelesai: fmtDeadline,
         sumberGambar: record.sourceDesc || '-',
         keteranganSumberGambar: record.sourceDesc || '-',
-        dokumenGambar: docsText
+        dokumenGambar: ''
       };
+      payload.docsText = buildDocsSummary(payload);
+      payload.dokumenGambar = payload.docsText;
       if (record._clearedExtraSlots) delete record._clearedExtraSlots;
 
       const deferredFiles = (uploadedFilesList && Array.isArray(uploadedFilesList)) ? uploadedFilesList.slice() : [];
       const deferredRevFiles = (revFilesList && Array.isArray(revFilesList)) ? revFilesList.slice() : [];
       const deferredQuoteFiles = (quoteFilesList && Array.isArray(quoteFilesList)) ? quoteFilesList.slice() : [];
+      const uploadChunkQueue = [
+        ...deferredFiles.map(f => ({ kind: 'files', item: f })),
+        ...deferredRevFiles.map(f => ({ kind: 'revFiles', item: f })),
+        ...deferredQuoteFiles.map(f => ({ kind: 'quoteFiles', item: f }))
+      ];
 
       const qCodeTrim = (record.queueCode || '').trim();
-      if (qCodeTrim) {
-        pendingSyncQueues.set(qCodeTrim, Date.now());
-        pendingDeleteQueues.delete(qCodeTrim);
-      }
+      const lockedCodes = new Set();
+      const lockQueueCode = function(c) {
+        const clean = String(c || '').trim();
+        if (clean && clean !== '-') {
+          lockedCodes.add(clean);
+          pendingSyncQueues.set(clean, Date.now());
+          pendingDeleteQueues.delete(clean);
+        }
+      };
+      lockQueueCode(qCodeTrim);
 
       if (noticeText) {
-        noticeText.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyinkronkan ke Google Spreadsheet &amp; Google Drive...';
+        noticeText.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan data &amp; mengunggah berkas ke Server Permanen...';
       }
 
-      const postSingleGasPayload = async function(bodyObj) {
-        const res = await fetch(gasUrl, {
+      const postJsonEndpoint = async function(targetUrl, bodyObj) {
+        const res = await fetch(targetUrl, {
           method: 'POST',
           redirect: 'follow',
           headers: {
@@ -19816,7 +20535,7 @@
           }
         } catch (parseErr) {}
         if (parsedRes && parsedRes.status === 'error') {
-          throw new Error(parsedRes.message || 'Gagal menyimpan data di Google Apps Script.');
+          throw new Error(parsedRes.message || 'Gagal menyimpan data di server.');
         }
         return parsedRes;
       };
@@ -19885,31 +20604,240 @@
         }
       };
 
-      try {
-        postSingleGasPayload(payload).then(async (parsedRes) => {
-          if (parsedRes && parsedRes.notification && typeof markRealtimeNotificationSeen === 'function') {
-            markRealtimeNotificationSeen(parsedRes.notification);
+      (async function() {
+        const localRec = (record.id ? projectDatabase.find(x => x.id === record.id) : null)
+          || projectDatabase.find(x => (x.queueCode || '').trim() === qCodeTrim);
+        let finalCode = qCodeTrim || payload.queueCode || '';
+        let queueWasReassigned = false;
+        let phpSaveOk = false;
+        let gasSaveOk = false;
+
+        try {
+          const phpApiUrl = (typeof ensureHostingPhpApiDetected === 'function')
+            ? await ensureHostingPhpApiDetected()
+            : '';
+          const hasGas = Boolean(gasUrl && gasUrl.startsWith('http'));
+          const isGasDistinctFromPhp = hasGas && (!phpApiUrl || gasUrl.replace(/\?.*$/, '') !== phpApiUrl.replace(/\?.*$/, ''));
+
+          if (!phpApiUrl && !hasGas) {
+            if (noticeText) {
+              noticeText.innerHTML = 'Tersimpan lokal. Atur URL Web App Google Script agar sinkron ke cloud.';
+            }
+            return;
           }
 
-          let queueWasReassigned = false;
-          const localRec = (record.id ? projectDatabase.find(x => x.id === record.id) : null)
-            || projectDatabase.find(x => (x.queueCode || '').trim() === qCodeTrim);
-          if (localRec) {
-            if (parsedRes && parsedRes.queueCode && parsedRes.queueCode.trim() && parsedRes.queueCode.trim() !== (localRec.queueCode || '').trim()) {
-              const newAssignedCode = parsedRes.queueCode.trim();
-              for (let dupI = projectDatabase.length - 1; dupI >= 0; dupI--) {
-                if (projectDatabase[dupI] !== localRec && (projectDatabase[dupI].queueCode || '').trim() === newAssignedCode) {
-                  projectDatabase.splice(dupI, 1);
+          // =========================================================================
+          // FASE 1: SIMPAN PERMANEN DI SERVER HOSTING (api.php + uploads_estimator/)
+          // Menjamin PDF/Excel (termasuk ukuran besar), Revisi Desain 0..8, & Gambar 1..8
+          // tersimpan selamanya & langsung terbuka di halaman yang sama di semua perangkat.
+          // =========================================================================
+          if (phpApiUrl) {
+            let uploadedToPhpCount = 0;
+            for (const entry of uploadChunkQueue) {
+              uploadedToPhpCount++;
+              lockQueueCode(finalCode);
+              if (noticeText) {
+                noticeText.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Mengunggah berkas ${uploadedToPhpCount} dari ${uploadChunkQueue.length} ke Server Permanen...`;
+              }
+              const fItem = entry.item;
+              const prefix = entry.kind === 'revFiles'
+                ? ((finalCode || 'DOC') + '_rev' + (fItem.revIndex !== undefined ? fItem.revIndex : (fItem.slotIndex || 0)))
+                : (entry.kind === 'quoteFiles'
+                  ? ((finalCode || 'DOC') + '_' + (fItem.fieldKey || 'quote'))
+                  : ((finalCode || 'DOC') + '_gbr' + (fItem.slotIndex || 1)));
+
+              const upRes = await uploadSingleFileToHostingPhp(phpApiUrl, fItem, prefix);
+              if (upRes && upRes.url) {
+                const entryStr = upRes.entry || ((upRes.name || fItem.name || 'Dokumen') + '|' + upRes.url);
+                const fName = upRes.name || fItem.name || '';
+                let fieldKey = '';
+                if (entry.kind === 'files') {
+                  fieldKey = 'extraImg' + (fItem.slotIndex || 1);
+                } else if (entry.kind === 'revFiles') {
+                  const rIdx = (fItem.revIndex !== undefined && fItem.revIndex !== null) ? fItem.revIndex : (fItem.slotIndex || 0);
+                  fieldKey = 'revGambar' + rIdx;
+                } else if (entry.kind === 'quoteFiles') {
+                  fieldKey = fItem.fieldKey || '';
+                }
+                if (fieldKey) {
+                  payload[fieldKey] = applyUploadedEntryToLocalSlot(payload[fieldKey], entryStr, fName);
+                  if (localRec) {
+                    localRec[fieldKey] = applyUploadedEntryToLocalSlot(localRec[fieldKey], entryStr, fName);
+                  }
+                }
+                if (localRec) saveDatabase();
+              }
+            }
+
+            payload.docsText = buildDocsSummary(payload);
+            payload.dokumenGambar = payload.docsText;
+            lockQueueCode(finalCode);
+
+            try {
+              const phpRes = await postJsonEndpoint(phpApiUrl, payload);
+              if (phpRes && (phpRes.status === 'success' || phpRes.success === true)) {
+                phpSaveOk = true;
+                if (phpRes.notification && typeof markRealtimeNotificationSeen === 'function') {
+                  markRealtimeNotificationSeen(phpRes.notification);
+                }
+                if (phpRes.queueCode && phpRes.queueCode.trim() && phpRes.queueCode.trim() !== finalCode) {
+                  finalCode = phpRes.queueCode.trim();
+                  lockQueueCode(finalCode);
+                  payload.queueCode = finalCode;
+                  payload.noAntrian = finalCode;
+                  if (localRec) {
+                    for (let dupI = projectDatabase.length - 1; dupI >= 0; dupI--) {
+                      if (projectDatabase[dupI] !== localRec && (projectDatabase[dupI].queueCode || '').trim() === finalCode) {
+                        projectDatabase.splice(dupI, 1);
+                      }
+                    }
+                    localRec.queueCode = finalCode;
+                    queueWasReassigned = true;
+                  }
+                }
+                if (localRec) {
+                  applyParsedUploadUrls(localRec, phpRes);
+                  saveDatabase();
                 }
               }
-              localRec.queueCode = newAssignedCode;
-              queueWasReassigned = true;
+            } catch (phpErr) {
+              console.warn('Simpan metadata ke api.php gagal, lanjut ke Google Apps Script:', phpErr);
             }
-            applyParsedUploadUrls(localRec, parsedRes);
+          }
+
+          // =========================================================================
+          // FASE 2: BACKUP & SINKRONISASI KE GOOGLE SPREADSHEET & GOOGLE DRIVE (GAS)
+          // =========================================================================
+          if (isGasDistinctFromPhp) {
+            lockQueueCode(finalCode);
+            if (noticeText) {
+              noticeText.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyinkronkan backup ke Google Spreadsheet &amp; Google Drive...';
+            }
+            try {
+              const gasPayload = Object.assign({}, payload, {
+                isNewInsert: phpSaveOk ? false : payload.isNewInsert
+              });
+              const gasRes = await postJsonEndpoint(gasUrl, gasPayload);
+              gasSaveOk = true;
+              if (gasRes && gasRes.notification && typeof markRealtimeNotificationSeen === 'function') {
+                markRealtimeNotificationSeen(gasRes.notification);
+              }
+              if (!phpSaveOk && gasRes && gasRes.queueCode && gasRes.queueCode.trim() && gasRes.queueCode.trim() !== finalCode) {
+                finalCode = gasRes.queueCode.trim();
+                lockQueueCode(finalCode);
+                if (localRec) {
+                  localRec.queueCode = finalCode;
+                  queueWasReassigned = true;
+                }
+              }
+              if (localRec && gasRes) {
+                if (gasRes.customerFolderUrl) localRec.customerFolderUrl = gasRes.customerFolderUrl;
+                if (!phpSaveOk) applyParsedUploadUrls(localRec, gasRes);
+                saveDatabase();
+              }
+
+              // Mirror berkas ke Google Drive Customer Folder (1 berkas per request agar tidak timeout)
+              if (uploadChunkQueue.length > 0) {
+                let gasSeq = 0;
+                for (const entry of uploadChunkQueue) {
+                  gasSeq++;
+                  lockQueueCode(finalCode);
+                  const fItem = entry.item;
+                  if (!fItem || !fItem.base64) continue;
+                  // Jika file sudah aman di server hosting & ukuran base64 > 9MB, lewati upload GAS agar tidak melebihi batas payload Apps Script
+                  if (phpSaveOk && fItem.base64.length > 9000000) continue;
+                  if (!phpSaveOk && noticeText) {
+                    noticeText.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Mengupload dokumen ${gasSeq} dari ${uploadChunkQueue.length} ke Google Drive...`;
+                  }
+                  const cleanItemForJson = {
+                    slotIndex: fItem.slotIndex,
+                    revIndex: fItem.revIndex,
+                    fieldKey: fItem.fieldKey,
+                    name: fItem.name,
+                    mimeType: fItem.mimeType || 'application/octet-stream',
+                    size: fItem.size || 0,
+                    base64: fItem.base64
+                  };
+                  const appendRoleTag = (entry.kind === 'revFiles')
+                    ? 'estimator'
+                    : ((entry.kind === 'quoteFiles') ? 'contract' : 'sales');
+                  const chunkPayload = {
+                    action: 'save_row',
+                    isNewInsert: false,
+                    appendSlotFile: true,
+                    updatedBy: appendRoleTag,
+                    actorUsername: payload.actorUsername,
+                    actorUserKey: payload.actorUserKey,
+                    device: payload.device,
+                    timestamp: payload.timestamp,
+                    queueCode: finalCode || payload.queueCode,
+                    noAntrian: finalCode || payload.noAntrian,
+                    uploadDateTime: payload.uploadDateTime,
+                    tanggalUpload: payload.tanggalUpload,
+                    salesName: payload.salesName,
+                    namaSales: payload.namaSales,
+                    customerName: payload.customerName,
+                    namaCustomer: payload.namaCustomer,
+                    projectName: payload.projectName,
+                    namaProyek: payload.namaProyek,
+                    scopeOfWork: payload.scopeOfWork,
+                    skopPengerjaan: payload.skopPengerjaan,
+                    projectMaterial: payload.projectMaterial,
+                    projectMaterialValue: payload.projectMaterialValue,
+                    requestDeadline: payload.requestDeadline,
+                    targetSelesai: payload.targetSelesai,
+                    sourceDesc: payload.sourceDesc,
+                    sumberGambar: payload.sumberGambar,
+                    keteranganSumberGambar: payload.keteranganSumberGambar,
+                    estimatorName: payload.estimatorName,
+                    estimateStartDate: payload.estimateStartDate,
+                    estimateEndDate: payload.estimateEndDate,
+                    status: payload.status,
+                    quoteNumber: payload.quoteNumber,
+                    quoteStatus: payload.quoteStatus,
+                    quoteNotes: payload.quoteNotes,
+                    salesNotes: payload.salesNotes,
+                    estimatorNotes: payload.estimatorNotes,
+                    clearedExtraSlots: [],
+                    clearedRevSlots: [],
+                    files: entry.kind === 'files' ? [cleanItemForJson] : [],
+                    revFiles: entry.kind === 'revFiles' ? [cleanItemForJson] : [],
+                    quoteFiles: entry.kind === 'quoteFiles' ? [cleanItemForJson] : [],
+                    notifyEventType: ''
+                  };
+                  try {
+                    const chunkRes = await postJsonEndpoint(gasUrl, chunkPayload);
+                    if (localRec && chunkRes) {
+                      if (chunkRes.customerFolderUrl) localRec.customerFolderUrl = chunkRes.customerFolderUrl;
+                      // Hanya pakai URL Drive di localRec jika belum punya URL permanen dari hosting api.php
+                      if (!phpSaveOk) {
+                        applyParsedUploadUrls(localRec, chunkRes);
+                      }
+                      saveDatabase();
+                    }
+                  } catch (chunkErr) {
+                    console.warn(`Backup Google Drive dokumen ke-${gasSeq} dilewati/gagal:`, chunkErr);
+                  }
+                }
+              }
+            } catch (gasErr) {
+              console.warn('Backup ke Google Apps Script gagal (data utama tetap aman di hosting/lokal):', gasErr);
+            }
+          }
+
+          // =========================================================================
+          // FASE 3: FINALISASI STATUS SETELAH SEMUA UPLOAD SELESAI (TIDAK PERNAH PREMATUR)
+          // =========================================================================
+          if (localRec && (phpSaveOk || gasSaveOk)) {
             if (Array.isArray(localRec._pendingClearedExtraSlots) && Array.isArray(payload.clearedExtraSlots) && payload.clearedExtraSlots.length > 0) {
               const clearedDone = new Set(payload.clearedExtraSlots.map(Number));
               localRec._pendingClearedExtraSlots = localRec._pendingClearedExtraSlots.filter(s => !clearedDone.has(Number(s)));
               if (localRec._pendingClearedExtraSlots.length === 0) delete localRec._pendingClearedExtraSlots;
+            }
+            if (Array.isArray(localRec._pendingClearedRevSlots) && Array.isArray(payload.clearedRevSlots) && payload.clearedRevSlots.length > 0) {
+              const clearedRevDone = new Set(payload.clearedRevSlots.map(Number));
+              localRec._pendingClearedRevSlots = localRec._pendingClearedRevSlots.filter(s => !clearedRevDone.has(Number(s)));
+              if (localRec._pendingClearedRevSlots.length === 0) delete localRec._pendingClearedRevSlots;
             }
             localRec._syncedToSheet = true;
             localRec._dirtyOnline = false;
@@ -19917,108 +20845,36 @@
             saveDatabase();
           }
 
-          const finalCode = (parsedRes && parsedRes.queueCode) ? parsedRes.queueCode : (record.queueCode || '');
-          const totalDeferred = deferredFiles.length + deferredRevFiles.length + deferredQuoteFiles.length;
-          if (totalDeferred > 0) {
-            let uploadedSeq = 0;
-            const uploadChunkQueue = [
-              ...deferredFiles.map(f => ({ kind: 'files', item: f })),
-              ...deferredRevFiles.map(f => ({ kind: 'revFiles', item: f })),
-              ...deferredQuoteFiles.map(f => ({ kind: 'quoteFiles', item: f }))
-            ];
-            for (const entry of uploadChunkQueue) {
-              uploadedSeq++;
-              if (noticeText) {
-                noticeText.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Mengupload dokumen ${uploadedSeq} dari ${totalDeferred} ke Google Drive...`;
-              }
-              const appendRoleTag = (entry.kind === 'revFiles')
-                ? 'estimator_file_append'
-                : ((entry.kind === 'quoteFiles') ? 'contract_file_append' : 'sales_file_append');
-              const chunkPayload = {
-                action: 'save_row',
-                isNewInsert: false,
-                appendSlotFile: true,
-                updatedBy: appendRoleTag,
-                actorUsername: payload.actorUsername,
-                actorUserKey: payload.actorUserKey,
-                device: payload.device,
-                timestamp: payload.timestamp,
-                queueCode: finalCode || payload.queueCode,
-                noAntrian: finalCode || payload.noAntrian,
-                uploadDateTime: payload.uploadDateTime,
-                tanggalUpload: payload.tanggalUpload,
-                salesName: payload.salesName,
-                namaSales: payload.namaSales,
-                customerName: payload.customerName,
-                namaCustomer: payload.namaCustomer,
-                projectName: payload.projectName,
-                namaProyek: payload.namaProyek,
-                scopeOfWork: payload.scopeOfWork,
-                skopPengerjaan: payload.skopPengerjaan,
-                projectMaterial: payload.projectMaterial,
-                projectMaterialValue: payload.projectMaterialValue,
-                requestDeadline: payload.requestDeadline,
-                targetSelesai: payload.targetSelesai,
-                sourceDesc: payload.sourceDesc,
-                sumberGambar: payload.sumberGambar,
-                keteranganSumberGambar: payload.keteranganSumberGambar,
-                estimatorName: payload.estimatorName,
-                estimateStartDate: payload.estimateStartDate,
-                estimateEndDate: payload.estimateEndDate,
-                status: payload.status,
-                quoteNumber: payload.quoteNumber,
-                quoteStatus: payload.quoteStatus,
-                quoteNotes: payload.quoteNotes,
-                salesNotes: payload.salesNotes,
-                estimatorNotes: payload.estimatorNotes,
-                clearedExtraSlots: [],
-                clearedRevSlots: [],
-                files: entry.kind === 'files' ? [entry.item] : [],
-                revFiles: entry.kind === 'revFiles' ? [entry.item] : [],
-                quoteFiles: entry.kind === 'quoteFiles' ? [entry.item] : [],
-                notifyEventType: ''
-              };
-              try {
-                const chunkRes = await postSingleGasPayload(chunkPayload);
-                if (localRec && chunkRes) {
-                  applyParsedUploadUrls(localRec, chunkRes);
-                  saveDatabase();
-                }
-              } catch (chunkErr) {
-                console.warn(`Gagal upload dokumen ke-${uploadedSeq}:`, chunkErr);
-              }
-            }
-          }
-
-          if (queueWasReassigned || totalDeferred > 0) {
+          if (queueWasReassigned || uploadChunkQueue.length > 0 || phpSaveOk || gasSaveOk) {
             populateFilters();
             renderAllTables();
             updateDashboardView();
             applyRecentTableFilters();
           }
 
-          if (noticeText) {
-            noticeText.innerHTML = '✓ Data berhasil tersimpan &amp; masuk ke Google Spreadsheet serta Folder Drive Customer!';
-          }
-          if (!isSilent) {
-            showSpreadsheetSyncToast('Data ' + finalCode + ' tersinkronisasi balance ke Spreadsheet & Drive!');
-          }
-
-          if (parsedRes && parsedRes.status === 'success') {
-            if (qCodeTrim) pendingSyncQueues.delete(qCodeTrim);
-            if (finalCode) pendingSyncQueues.delete(finalCode);
-            setTimeout(() => { syncFromGoogleSpreadsheet(true); }, 600);
+          if (phpSaveOk || gasSaveOk) {
+            if (noticeText) {
+              noticeText.innerHTML = '✓ Data &amp; seluruh dokumen berhasil tersimpan permanen ke Server &amp; Spreadsheet!';
+            }
+            if (!isSilent) {
+              showSpreadsheetSyncToast('Data ' + finalCode + ' tersimpan permanen & tersinkronisasi!');
+            }
+            lockedCodes.forEach(c => pendingSyncQueues.delete(c));
+            setTimeout(() => { syncFromGoogleSpreadsheet(true); }, 1000);
           } else {
-            setTimeout(() => {
-              if (qCodeTrim) pendingSyncQueues.delete(qCodeTrim);
-              syncFromGoogleSpreadsheet(true);
-            }, 1200);
+            if (localRec) {
+              localRec._dirtyOnline = true;
+              localRec._syncedToSheet = false;
+              saveDatabase();
+            }
+            if (noticeText) {
+              noticeText.innerHTML = 'Tersimpan lokal. Akan otomatis disinkronkan saat koneksi kembali online.';
+            }
+            lockedCodes.forEach(c => pendingSyncQueues.delete(c));
           }
-        }).catch(err => {
-          console.warn('Gagal kirim record ke Google Spreadsheet (disimpan antrean offline):', err);
-          if (qCodeTrim) pendingSyncQueues.delete(qCodeTrim);
-          const localRec = (record.id ? projectDatabase.find(x => x.id === record.id) : null)
-            || projectDatabase.find(x => (x.queueCode || '').trim() === qCodeTrim);
+        } catch (err) {
+          console.warn('Error saat menyimpan data ke cloud:', err);
+          lockedCodes.forEach(c => pendingSyncQueues.delete(c));
           if (localRec) {
             localRec._dirtyOnline = true;
             localRec._syncedToSheet = false;
@@ -20027,18 +20883,15 @@
           if (noticeText) {
             noticeText.innerHTML = 'Tersimpan lokal. Akan otomatis disinkronkan saat koneksi kembali online.';
           }
-        });
-      } catch (e) {
-        console.error('Fetch error:', e);
-        if (qCodeTrim) pendingSyncQueues.delete(qCodeTrim);
-        if (noticeText) {
-          noticeText.innerHTML = 'Tersimpan lokal. Klik "Sync ke Spreedsheet" untuk mencoba ulang.';
         }
-      }
+      })();
     }
 
     function schedulePostLoginOnlineSync() {
       setTimeout(async function() {
+        if (typeof ensureHostingPhpApiDetected === 'function') {
+          try { await ensureHostingPhpApiDetected(); } catch (e) {}
+        }
         if (typeof ensureCloudApiDetected === 'function') {
           try { await ensureCloudApiDetected(); } catch (e) {}
         }
@@ -20229,56 +21082,130 @@
     }
 
     async function syncFromGoogleSpreadsheet(isSilent) {
-      const gasUrl = getGoogleScriptUrl();
-      if (!gasUrl || !gasUrl.startsWith('http')) {
-        lastOnlineSyncAt = Date.now();
-        try {
-          await fetchSpreadsheetPublicGvizFallback(isSilent);
-        } catch (gErr) {}
-        if (!isSilent) openGasSettingsModal();
-        return;
-      }
       if (isSyncingWithSheet) return;
       isSyncingWithSheet = true;
       lastOnlineSyncAt = Date.now();
       try {
-        const fetchUrl = gasUrl + (gasUrl.includes('?') ? '&' : '?') + 'action=get_rows&t=' + Date.now();
-        const res = await fetch(fetchUrl);
-        const data = await res.json();
-        if (data && data.status === 'success' && Array.isArray(data.records)) {
-          applyRemoteRecordsToDatabase(data.records);
-          lastOnlineSyncAt = Date.now();
-          populateFilters();
-          renderAllTables();
-          updateDashboardView();
-          applyRecentTableFilters();
-          if (typeof updateEstimatorCards === 'function') updateEstimatorCards();
-          if (typeof renderSpreadsheetTable === 'function') renderSpreadsheetTable();
-          if (typeof renderOnlineHistoryContainers === 'function') renderOnlineHistoryContainers();
-          const openChatModal = document.getElementById('modalNotesHistory');
-          if (openChatModal && openChatModal.classList.contains('open')) {
-            const openRowId = document.getElementById('notesHistoryRowId')?.value || '';
-            const openItem = projectDatabase.find(x => x.id === openRowId || x.queueCode === openRowId);
-            if (openItem && typeof renderNotesHistoryModalTimeline === 'function') {
-              renderNotesHistoryModalTimeline(openItem, { preserveIfSameSig: true });
+        const phpApiUrl = (typeof ensureHostingPhpApiDetected === 'function')
+          ? await ensureHostingPhpApiDetected()
+          : '';
+        const gasUrl = getGoogleScriptUrl();
+        const hasPhp = Boolean(phpApiUrl && phpApiUrl.startsWith('http'));
+        const hasGas = Boolean(gasUrl && gasUrl.startsWith('http'));
+        const isGasDistinct = hasGas && (!hasPhp || gasUrl.replace(/\?.*$/, '') !== phpApiUrl.replace(/\?.*$/, ''));
+
+        if (!hasPhp && !hasGas) {
+          try {
+            await fetchSpreadsheetPublicGvizFallback(isSilent);
+          } catch (gErr) {}
+          if (!isSilent) openGasSettingsModal();
+          return;
+        }
+
+        const fetchRowsFromUrl = async function(targetUrl) {
+          const fetchUrl = targetUrl + (targetUrl.includes('?') ? '&' : '?') + 'action=get_rows&t=' + Date.now();
+          const res = await fetch(fetchUrl);
+          if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 'ERR'));
+          const data = await res.json();
+          if (data && data.status === 'success' && Array.isArray(data.records)) {
+            return data;
+          }
+          throw new Error('Respons get_rows tidak valid');
+        };
+
+        const tasks = [];
+        if (hasPhp) tasks.push(fetchRowsFromUrl(phpApiUrl).then(d => ({ kind: 'php', data: d })).catch(() => ({ kind: 'php', data: null })));
+        if (isGasDistinct) tasks.push(fetchRowsFromUrl(gasUrl).then(d => ({ kind: 'gas', data: d })).catch(() => ({ kind: 'gas', data: null })));
+        const results = await Promise.all(tasks);
+
+        const phpPack = results.find(r => r.kind === 'php' && r.data);
+        const gasPack = results.find(r => r.kind === 'gas' && r.data);
+        const phpRecords = phpPack ? phpPack.data.records : null;
+        const gasRecords = gasPack ? gasPack.data.records : null;
+
+        if (!phpRecords && !gasRecords) {
+          throw new Error('Gagal mengambil data dari server hosting maupun Google Spreadsheet');
+        }
+
+        let finalRecords = [];
+        let applyOpts = { source: 'gas', preserveMissingRows: false };
+
+        if (phpRecords && gasRecords) {
+          const byCode = new Map();
+          gasRecords.forEach(function(gRec) {
+            const normQ = normalizeQueueCodeTo2027(String(gRec.queueCode || '').trim(), gRec.salesName);
+            if (!normQ || normQ === '-') return;
+            byCode.set(normQ, Object.assign({}, gRec, { queueCode: normQ, _fromPhp: false }));
+          });
+          phpRecords.forEach(function(pRec) {
+            const normQ = normalizeQueueCodeTo2027(String(pRec.queueCode || '').trim(), pRec.salesName);
+            if (!normQ || normQ === '-') return;
+            const prevGas = byCode.get(normQ);
+            const merged = Object.assign({}, prevGas || {}, pRec, { queueCode: normQ, _fromPhp: true });
+            if (prevGas) {
+              if ((!merged.customerFolderUrl || merged.customerFolderUrl === '-') && prevGas.customerFolderUrl) {
+                merged.customerFolderUrl = prevGas.customerFolderUrl;
+              }
+              if (Array.isArray(prevGas.salesNotesHistory)) {
+                merged.salesNotesHistory = mergeNotesHistoryClient(prevGas.salesNotesHistory, merged.salesNotesHistory, { role: 'sales', roleLabel: 'Sales', sourceMenu: 'Catatan Dari Sales' });
+              }
+              if (Array.isArray(prevGas.estimatorNotesHistory)) {
+                merged.estimatorNotesHistory = mergeNotesHistoryClient(prevGas.estimatorNotesHistory, merged.estimatorNotesHistory, { role: 'admin', roleLabel: 'Estimator', sourceMenu: 'Catatan Desain Estimator' });
+              }
+              if (Array.isArray(prevGas.quoteNotesHistory)) {
+                merged.quoteNotesHistory = mergeNotesHistoryClient(prevGas.quoteNotesHistory, merged.quoteNotesHistory, { role: 'contract', roleLabel: 'Admin Kontrak', sourceMenu: 'Catatan Penawaran' });
+              }
+              if (Array.isArray(prevGas.unifiedChatHistory)) {
+                merged.unifiedChatHistory = mergeNotesHistoryClient(prevGas.unifiedChatHistory, merged.unifiedChatHistory);
+              }
             }
+            byCode.set(normQ, merged);
+          });
+          finalRecords = Array.from(byCode.values());
+          applyOpts = { source: 'php', preserveMissingRows: false };
+        } else if (phpRecords) {
+          finalRecords = phpRecords.map(r => Object.assign({}, r, { _fromPhp: true }));
+          applyOpts = { source: 'php', preserveMissingRows: isGasDistinct };
+        } else {
+          finalRecords = gasRecords.map(r => Object.assign({}, r, { _fromPhp: false }));
+          applyOpts = { source: 'gas', preserveMissingRows: hasPhp };
+        }
+
+        applyRemoteRecordsToDatabase(finalRecords, applyOpts);
+        lastOnlineSyncAt = Date.now();
+        populateFilters();
+        renderAllTables();
+        updateDashboardView();
+        applyRecentTableFilters();
+        if (typeof updateEstimatorCards === 'function') updateEstimatorCards();
+        if (typeof renderSpreadsheetTable === 'function') renderSpreadsheetTable();
+        if (typeof renderOnlineHistoryContainers === 'function') renderOnlineHistoryContainers();
+        const openChatModal = document.getElementById('modalNotesHistory');
+        if (openChatModal && openChatModal.classList.contains('open')) {
+          const openRowId = document.getElementById('notesHistoryRowId')?.value || '';
+          const openItem = projectDatabase.find(x => x.id === openRowId || x.queueCode === openRowId);
+          if (openItem && typeof renderNotesHistoryModalTimeline === 'function') {
+            renderNotesHistoryModalTimeline(openItem, { preserveIfSameSig: true });
           }
-          if (currentUser && typeof syncOnlineProfileAndHistory === 'function') {
-            try { await syncOnlineProfileAndHistory(true); } catch (histErr) {}
-          }
-          if (Array.isArray(data.notifications) && typeof processIncomingCloudNotifications === 'function') {
-            processIncomingCloudNotifications(data.notifications, false);
-          }
-          if (!isSilent) {
-            showSpreadsheetSyncToast(`Sinkronisasi balance selesai: ${data.records.length} data diperbarui dari Google Spreadsheet.`);
-          }
+        }
+        if (currentUser && typeof syncOnlineProfileAndHistory === 'function') {
+          try { await syncOnlineProfileAndHistory(true); } catch (histErr) {}
+        }
+        const mergedNotifs = []
+          .concat(phpPack && Array.isArray(phpPack.data.notifications) ? phpPack.data.notifications : [])
+          .concat(gasPack && Array.isArray(gasPack.data.notifications) ? gasPack.data.notifications : []);
+        if (mergedNotifs.length > 0 && typeof processIncomingCloudNotifications === 'function') {
+          processIncomingCloudNotifications(mergedNotifs, false);
+        }
+        if (!isSilent) {
+          showSpreadsheetSyncToast(`Sinkronisasi selesai: ${finalRecords.length} data diperbarui dari Server & Spreadsheet.`);
         }
       } catch (err) {
         try {
           await fetchSpreadsheetPublicGvizFallback(true);
         } catch (fbErr) {}
         if (!isSilent) {
-          console.warn('Gagal membaca data dari Google Spreadsheet via GET:', err);
+          console.warn('Gagal membaca data sinkronisasi via GET:', err);
         }
       } finally {
         isSyncingWithSheet = false;

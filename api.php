@@ -1002,11 +1002,15 @@ if ($action === 'file') {
     ];
     $contentType = $mimeMap[$ext] ?? 'application/octet-stream';
     $isDownload = !empty($_GET['dl']);
+    $dlNameRaw = isset($_GET['name']) ? trim((string)$_GET['name']) : '';
+    $dlNameSafe = $dlNameRaw !== '' ? preg_replace('/[^a-zA-Z0-9._\-\s()]+/', '_', basename($dlNameRaw)) : $reqFile;
+    if ($dlNameSafe === '') $dlNameSafe = $reqFile;
 
     header('Content-Type: ' . $contentType);
+    header('Cross-Origin-Resource-Policy: cross-origin');
     header('X-Content-Type-Options: nosniff');
     header('Content-Length: ' . filesize($realTarget));
-    header('Content-Disposition: ' . ($isDownload ? 'attachment' : 'inline') . '; filename="' . $reqFile . '"');
+    header('Content-Disposition: ' . ($isDownload ? 'attachment' : 'inline') . '; filename="' . $dlNameSafe . '"');
     readfile($realTarget);
     exit;
 }
@@ -1275,6 +1279,56 @@ if ($action === 'backup') {
 // POST REQUESTS: SAVE_USER_PROFILE, SAVE_ROW, DELETE_ROW, CLEAR_ALL_ROWS, BATCH_SAVE, SAVE
 // ============================================================================
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // --- 0. FAST BINARY MULTIPART UPLOAD (PDF / EXCEL / GAMBAR / DWG BESAR TANPA TIMEOUT) ---
+    if ($action === 'upload_slot_file' && !empty($_FILES['file']) && is_uploaded_file($_FILES['file']['tmp_name'])) {
+        ensureUploadDirSafe($uploadDir);
+        $fInfo = $_FILES['file'];
+        $origName = trim((string)($_POST['name'] ?? ($fInfo['name'] ?? 'dokumen')));
+        $prefix = trim((string)($_POST['prefix'] ?? 'doc'));
+        $mimeType = trim((string)($_POST['mimeType'] ?? ($fInfo['type'] ?? 'application/octet-stream')));
+
+        $allowedExts = ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'mp4', 'webm', 'mov', 'm4v', '3gp', 'ogg', 'dwg', 'dxf', 'xlsx', 'xls', 'csv', 'doc', 'docx', 'zip', 'rar'];
+        $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+        if (!in_array($ext, $allowedExts, true)) {
+            $m = strtolower($mimeType);
+            if (strpos($m, 'pdf') !== false) $ext = 'pdf';
+            elseif (strpos($m, 'spreadsheetml') !== false) $ext = 'xlsx';
+            elseif (strpos($m, 'ms-excel') !== false) $ext = 'xls';
+            elseif (strpos($m, 'csv') !== false) $ext = 'csv';
+            elseif (strpos($m, 'wordprocessingml') !== false) $ext = 'docx';
+            elseif (strpos($m, 'msword') !== false) $ext = 'doc';
+            elseif (strpos($m, 'png') !== false) $ext = 'png';
+            elseif (strpos($m, 'webp') !== false) $ext = 'webp';
+            elseif (strpos($m, 'jpeg') !== false || strpos($m, 'jpg') !== false) $ext = 'jpg';
+            elseif (strpos($m, 'zip') !== false) $ext = 'zip';
+            else $ext = 'bin';
+        }
+        $safePrefix = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$prefix) ?: 'doc';
+        $safeBase = preg_replace('/[^a-zA-Z0-9_-]/', '_', pathinfo($origName, PATHINFO_FILENAME));
+        $safeBase = substr($safeBase ?: 'file', 0, 42);
+        try {
+            $rand = bin2hex(random_bytes(4));
+        } catch (Exception $e) {
+            $rand = substr(md5(uniqid('', true)), 0, 8);
+        }
+        $fileName = $safePrefix . '_' . date('Ymd_His') . '_' . $rand . '_' . $safeBase . '.' . $ext;
+        $destPath = rtrim($uploadDir, '/\\') . '/' . $fileName;
+        if (!@move_uploaded_file($fInfo['tmp_name'], $destPath)) {
+            sendJsonResponse(['success' => false, 'status' => 'error', 'message' => 'Gagal menyimpan berkas ke folder uploads_estimator.'], 500);
+        }
+        $url = buildApiBaseUrl() . '?action=file&f=' . rawurlencode($fileName);
+        $cleanDisplayName = str_replace(["|", "\r", "\n"], ["_", " ", " "], $origName);
+        sendJsonResponse([
+            'success' => true,
+            'status' => 'success',
+            'name' => $cleanDisplayName,
+            'fileName' => $fileName,
+            'url' => $url,
+            'entry' => $cleanDisplayName . '|' . $url,
+            'size' => @filesize($destPath) ?: 0
+        ]);
+    }
+
     $rawInput = file_get_contents('php://input');
     $data = null;
     if (!empty($rawInput)) {
@@ -1294,6 +1348,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $actorUsername = trim((string)($data['actorUsername'] ?? $data['username'] ?? $data['salesName'] ?? 'Sistem'));
     $actorKey = strtolower(trim((string)($data['actorUserKey'] ?? $data['userKey'] ?? $actorUsername)));
     $deviceInfo = trim((string)($data['device'] ?? '-'));
+
+    // --- 0B. FALLBACK JSON BASE64 UPLOAD_SLOT_FILE ---
+    if ($postAction === 'upload_slot_file') {
+        $origName = trim((string)($data['name'] ?? 'dokumen'));
+        $prefix = trim((string)($data['prefix'] ?? 'doc'));
+        $mimeType = trim((string)($data['mimeType'] ?? 'application/octet-stream'));
+        $base64Str = (string)($data['base64'] ?? '');
+        $saved = saveUploadedBase64File($uploadDir, $prefix, $origName, $mimeType, $base64Str);
+        if (!$saved || empty($saved['url'])) {
+            sendJsonResponse(['success' => false, 'status' => 'error', 'message' => 'Gagal menyimpan berkas base64 ke hosting.'], 400);
+        }
+        $cleanDisplayName = str_replace(["|", "\r", "\n"], ["_", " ", " "], $origName);
+        sendJsonResponse([
+            'success' => true,
+            'status' => 'success',
+            'name' => $cleanDisplayName,
+            'fileName' => $saved['fileName'] ?? '',
+            'url' => $saved['url'],
+            'entry' => $cleanDisplayName . '|' . $saved['url'],
+            'size' => $saved['size'] ?? 0
+        ]);
+    }
 
     // --- A. SAVE_USER_PROFILE ---
     if ($postAction === 'save_user_profile') {
