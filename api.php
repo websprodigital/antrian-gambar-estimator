@@ -929,7 +929,8 @@ function getNextFreeQueueCode($records, $baseQueueCode) {
 function mergeSlotDocEntriesPhp($existingVal, $newEntries) {
     $lines = [];
     $seen = [];
-    $addLine = function ($raw) use (&$lines, &$seen) {
+    $hasNamed = false;
+    $addLine = function ($raw) use (&$lines, &$seen, &$hasNamed) {
         $t = trim((string)$raw);
         if ($t === '' || $t === '-') return;
         $key = $t;
@@ -938,6 +939,9 @@ function mergeSlotDocEntriesPhp($existingVal, $newEntries) {
         }
         if (isset($seen[$key])) return;
         $seen[$key] = true;
+        if (!preg_match('/^https?:\/\//i', $t)) {
+            $hasNamed = true;
+        }
         $lines[] = $t;
     };
     if (is_string($existingVal) && trim($existingVal) !== '') {
@@ -949,6 +953,11 @@ function mergeSlotDocEntriesPhp($existingVal, $newEntries) {
         foreach ($newEntries as $ne) {
             $addLine($ne);
         }
+    }
+    if ($hasNamed) {
+        $lines = array_values(array_filter($lines, function ($ln) {
+            return !preg_match('/^https?:\/\//i', $ln);
+        }));
     }
     return implode("\n", $lines);
 }

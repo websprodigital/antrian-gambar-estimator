@@ -1038,24 +1038,45 @@ function doPost(e) {
 
     var salesName = (data.salesName || data.namaSales || "Sales").toString().trim();
     var customerName = (data.customerName || data.namaCustomer || "Customer").toString().trim();
+    var projectName = (data.projectName || data.namaProyek || "").toString().trim();
     var queueCode = normalizeQueueCodeTo2027Gas(data.queueCode || data.noAntrian || "", salesName);
+    var isFileAppendGas = (data.appendSlotFile === true || data.appendSlotFile === "true" || data.updatedBy === "sales_file_append" || data.updatedBy === "estimator_file_append" || data.updatedBy === "contract_file_append");
 
-    // Tentukan Folder Sales Target
+    // Tentukan Folder Sales Target (Priyo Utomo / Rini Eldiarty / Samuel)
     var salesFolderId = getSalesFolderId(salesName);
     var customerFolder = null;
     var customerFolderUrl = "";
+    var driveFolderId = "";
 
-    // Buat / Dapatkan Folder Customer Otomatis
-    if (customerName) {
+    // Prioritas 1: Gunakan driveFolderId eksplisit (saat upload multi-file beruntun agar semua dokumen masuk ke 1 folder proyek yang sama)
+    var reqDriveFolderId = (data.driveFolderId || "").toString().trim();
+    if (!reqDriveFolderId && data.customerFolderUrl) {
+      var mReqF = String(data.customerFolderUrl).match(/\/folders\/([a-zA-Z0-9_\-]+)/);
+      if (mReqF && mReqF[1]) reqDriveFolderId = mReqF[1];
+    }
+    if (reqDriveFolderId) {
       try {
-        customerFolder = getOrCreateCustomerFolder(salesFolderId, customerName);
+        customerFolder = DriveApp.getFolderById(reqDriveFolderId);
         customerFolderUrl = customerFolder.getUrl();
-      } catch (folderErr) {
-        Logger.log("Gagal membuat folder customer: " + folderErr);
+        driveFolderId = customerFolder.getId();
+      } catch (openByIdErr) {
+        customerFolder = null;
       }
     }
 
-    var isFileAppendGas = (data.appendSlotFile === true || data.appendSlotFile === "true" || data.updatedBy === "sales_file_append" || data.updatedBy === "estimator_file_append" || data.updatedBy === "contract_file_append");
+    // Prioritas 2: Jika belum ada folder, cari atau buat otomatis subfolder bernama NAMA PROYEK di dalam folder Google Drive Sales terkait
+    var targetProjectFolderName = (projectName && projectName !== "-") ? projectName : (customerName || "Proyek Estimasi");
+    if (!customerFolder && targetProjectFolderName) {
+      try {
+        customerFolder = getOrCreateProjectFolder(salesFolderId, targetProjectFolderName);
+        if (customerFolder) {
+          customerFolderUrl = customerFolder.getUrl();
+          driveFolderId = customerFolder.getId();
+        }
+      } catch (folderErr) {
+        Logger.log("Gagal membuat folder proyek di Drive Sales: " + folderErr);
+      }
+    }
 
     // Simpan Berkas Unggahan Sales (Slot 1 s/d 8 — mendukung banyak file dalam 1 slot)
     var uploadedFiles = [];
@@ -1225,10 +1246,11 @@ function doPost(e) {
         queueCode: queueCode,
         rowNumber: existingRowIndex,
         customerFolderUrl: curRowVals[10] || customerFolderUrl,
+        driveFolderId: driveFolderId,
         filesUploaded: uploadedFiles,
         revFilesUploaded: revFilesUploaded,
         quoteFilesUploaded: quoteFilesUploaded,
-        message: "Dokumen tambahan berhasil diunggah ke Google Drive & Spreadsheet!"
+        message: "Dokumen tambahan berhasil diunggah ke Folder Proyek Google Drive & Spreadsheet!"
       });
     }
 
@@ -1533,11 +1555,12 @@ function doPost(e) {
       queueCode: queueCode,
       rowNumber: existingRowIndex,
       customerFolderUrl: customerFolderUrl,
+      driveFolderId: driveFolderId,
       filesUploaded: uploadedFiles,
       revFilesUploaded: revFilesUploaded,
       quoteFilesUploaded: quoteFilesUploaded,
       notification: createdGasNotif,
-      message: "Data " + queueCode + " berhasil " + (operationType === "updated" ? "diperbarui" : "disimpan") + " di Spreadsheet & Google Drive!"
+      message: "Data " + queueCode + " berhasil " + (operationType === "updated" ? "diperbarui" : "disimpan") + " di Spreadsheet & Folder Proyek Google Drive!"
     });
 
   } catch (err) {
@@ -1741,9 +1764,10 @@ function getSalesFolderId(salesName) {
 }
 
 /**
- * Otomatis mencari atau membuat folder customer di dalam folder sales terkait
+ * Otomatis mencari atau membuat folder proyek (berdasarkan Nama Proyek) di dalam folder sales terkait.
+ * Seluruh dokumen (1 atau banyak file) untuk proyek tersebut tersimpan di dalam folder proyek yang sama.
  */
-function getOrCreateCustomerFolder(salesFolderId, customerName) {
+function getOrCreateProjectFolder(salesFolderId, projectName) {
   var salesFolder = null;
   if (salesFolderId) {
     try {
@@ -1756,8 +1780,8 @@ function getOrCreateCustomerFolder(salesFolderId, customerName) {
     salesFolder = getFallbackRootFolder();
   }
 
-  var folderName = (customerName || "Customer Proyek").toString().replace(/[\\/:*?"<>|]/g, " ").replace(/\s+/g, " ").trim();
-  if (!folderName) folderName = "Customer Proyek";
+  var folderName = (projectName || "Proyek Estimasi").toString().replace(/[\\/:*?"<>|]/g, " ").replace(/\s+/g, " ").trim();
+  if (!folderName || folderName === "-") folderName = "Proyek Estimasi";
   try {
     var subFolders = salesFolder.getFoldersByName(folderName);
     if (subFolders.hasNext()) {
@@ -1770,9 +1794,13 @@ function getOrCreateCustomerFolder(salesFolderId, customerName) {
       return newFolder;
     }
   } catch (err3) {
-    Logger.log("Gagal membuat subfolder customer: " + err3);
+    Logger.log("Gagal membuat subfolder proyek: " + err3);
     return null;
   }
+}
+
+function getOrCreateCustomerFolder(salesFolderId, folderLabel) {
+  return getOrCreateProjectFolder(salesFolderId, folderLabel);
 }
 
 /**
@@ -2148,6 +2176,63 @@ function handleBatchSave(records, actorUsername, actorKey, deviceInfo) {
 }
 
 /**
+ * Lengkapi nama berkas asli dari Google Drive untuk sel yang hanya berisi tautan Drive polos
+ * (menggunakan CacheService agar cepat dan tidak membebani kuota DriveApp)
+ */
+function enrichSlotDocNamesFromDriveGas(rawVal, lookupState) {
+  if (!rawVal) return "";
+  var s = rawVal.toString().trim();
+  if (!s || s === "-") return "";
+  var lines = s.split(/\r?\n/);
+  var cache = null;
+  try { cache = CacheService.getScriptCache(); } catch (cErr) {}
+  var out = [];
+  var hasNamed = false;
+  for (var i = 0; i < lines.length; i++) {
+    var ln = lines[i].trim();
+    if (!ln || ln === "-") continue;
+    if (ln.indexOf("|http") > 0) {
+      hasNamed = true;
+      out.push(ln);
+      continue;
+    }
+    var mId = ln.match(/\/file\/d\/([a-zA-Z0-9_\-]+)/) || ln.match(/[?&]id=([a-zA-Z0-9_\-]+)/);
+    if (mId && mId[1] && /^https?:\/\//i.test(ln)) {
+      var fId = mId[1];
+      var resolvedName = "";
+      try {
+        if (cache) resolvedName = cache.get("drvfn_" + fId) || "";
+      } catch (cgErr) {}
+      if (!resolvedName && lookupState && lookupState.count < 25) {
+        lookupState.count++;
+        try {
+          var drvFile = DriveApp.getFileById(fId);
+          if (drvFile) {
+            resolvedName = String(drvFile.getName() || "").replace(/[|\r\n]+/g, " ").trim();
+            if (resolvedName && cache) {
+              try { cache.put("drvfn_" + fId, resolvedName, 21600); } catch (cpErr) {}
+            }
+          }
+        } catch (dErr) {}
+      }
+      if (resolvedName) {
+        hasNamed = true;
+        out.push(resolvedName + "|" + ln);
+      } else {
+        out.push(ln);
+      }
+    } else {
+      if (!/^https?:\/\//i.test(ln)) hasNamed = true;
+      out.push(ln);
+    }
+  }
+  if (hasNamed) {
+    out = out.filter(function(item) { return !/^https?:\/\//i.test(item); });
+  }
+  return out.join("\n");
+}
+
+/**
  * Ambil seluruh data baris sheet sebagai JSON
  */
 function getAllRowsAsJSON(sheet) {
@@ -2157,6 +2242,7 @@ function getAllRowsAsJSON(sheet) {
   var lastCol = Math.min(sheet.getLastColumn(), HEADERS.length);
   var values = sheet.getRange(2, 1, lastRow - 1, lastCol).getValues();
   var records = [];
+  var drvLookupState = { count: 0 };
 
   for (var i = 0; i < values.length; i++) {
     var v = values[i];
@@ -2179,40 +2265,40 @@ function getAllRowsAsJSON(sheet) {
       sourceDesc: v[9] ? v[9].toString() : "",
       customerFolderUrl: v[10] ? v[10].toString() : "",
       docsText: v[11] ? v[11].toString() : "",
-      extraImg1: v[12] ? v[12].toString() : "",
-      extraImg2: v[13] ? v[13].toString() : "",
-      extraImg3: v[14] ? v[14].toString() : "",
-      extraImg4: v[15] ? v[15].toString() : "",
-      extraImg5: v[16] ? v[16].toString() : "",
-      extraImg6: v[17] ? v[17].toString() : "",
-      extraImg7: v[18] ? v[18].toString() : "",
-      extraImg8: v[19] ? v[19].toString() : "",
+      extraImg1: enrichSlotDocNamesFromDriveGas(v[12], drvLookupState),
+      extraImg2: enrichSlotDocNamesFromDriveGas(v[13], drvLookupState),
+      extraImg3: enrichSlotDocNamesFromDriveGas(v[14], drvLookupState),
+      extraImg4: enrichSlotDocNamesFromDriveGas(v[15], drvLookupState),
+      extraImg5: enrichSlotDocNamesFromDriveGas(v[16], drvLookupState),
+      extraImg6: enrichSlotDocNamesFromDriveGas(v[17], drvLookupState),
+      extraImg7: enrichSlotDocNamesFromDriveGas(v[18], drvLookupState),
+      extraImg8: enrichSlotDocNamesFromDriveGas(v[19], drvLookupState),
       status: v[20] ? v[20].toString() : "Masih Antrian Gambar",
       estimatorName: v[21] ? v[21].toString() : "",
       estimateStartDate: formatGasDateDMY(v[22]),
       estimateEndDate: formatGasDateDMY(v[23]),
-      revGambar0: v[24] ? v[24].toString() : "",
-      revGambar1: v[25] ? v[25].toString() : "",
-      revGambar2: v[26] ? v[26].toString() : "",
-      revGambar3: v[27] ? v[27].toString() : "",
-      revGambar4: v[28] ? v[28].toString() : "",
-      revGambar5: v[29] ? v[29].toString() : "",
-      revGambar6: v[30] ? v[30].toString() : "",
-      revGambar7: v[31] ? v[31].toString() : "",
-      revGambar8: v[32] ? v[32].toString() : "",
+      revGambar0: enrichSlotDocNamesFromDriveGas(v[24], drvLookupState),
+      revGambar1: enrichSlotDocNamesFromDriveGas(v[25], drvLookupState),
+      revGambar2: enrichSlotDocNamesFromDriveGas(v[26], drvLookupState),
+      revGambar3: enrichSlotDocNamesFromDriveGas(v[27], drvLookupState),
+      revGambar4: enrichSlotDocNamesFromDriveGas(v[28], drvLookupState),
+      revGambar5: enrichSlotDocNamesFromDriveGas(v[29], drvLookupState),
+      revGambar6: enrichSlotDocNamesFromDriveGas(v[30], drvLookupState),
+      revGambar7: enrichSlotDocNamesFromDriveGas(v[31], drvLookupState),
+      revGambar8: enrichSlotDocNamesFromDriveGas(v[32], drvLookupState),
       estimatorNotes: v[33] ? v[33].toString() : "",
       quoteNumber: qNoSheet,
       quoteStatus: v[35] ? v[35].toString() : "Draft",
       quoteNotes: v[36] ? v[36].toString() : "",
-      quoteRev1: v[38] ? v[38].toString() : "",
-      quoteRev2: v[39] ? v[39].toString() : "",
-      quoteRev3: v[40] ? v[40].toString() : "",
-      quoteRev4: v[41] ? v[41].toString() : "",
-      quoteRev5: v[42] ? v[42].toString() : "",
-      quoteRev6: v[43] ? v[43].toString() : "",
-      quoteRev7: v[44] ? v[44].toString() : "",
-      quoteRev8: v[45] ? v[45].toString() : "",
-      quoteFinalDoc: v[46] ? v[46].toString() : "",
+      quoteRev1: enrichSlotDocNamesFromDriveGas(v[38], drvLookupState),
+      quoteRev2: enrichSlotDocNamesFromDriveGas(v[39], drvLookupState),
+      quoteRev3: enrichSlotDocNamesFromDriveGas(v[40], drvLookupState),
+      quoteRev4: enrichSlotDocNamesFromDriveGas(v[41], drvLookupState),
+      quoteRev5: enrichSlotDocNamesFromDriveGas(v[42], drvLookupState),
+      quoteRev6: enrichSlotDocNamesFromDriveGas(v[43], drvLookupState),
+      quoteRev7: enrichSlotDocNamesFromDriveGas(v[44], drvLookupState),
+      quoteRev8: enrichSlotDocNamesFromDriveGas(v[45], drvLookupState),
+      quoteFinalDoc: enrichSlotDocNamesFromDriveGas(v[46], drvLookupState),
       salesNotes: v[47] ? v[47].toString() : "",
       salesNotesHistory: parseNotesHistoryJsonGas(v[48]),
       estimatorNotesHistory: parseNotesHistoryJsonGas(v[49]),

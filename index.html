@@ -1796,7 +1796,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      max-width: 145px;
+      max-width: 195px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -10878,23 +10878,27 @@
       }
       var locEntries = parseSlotDocEntries(loc);
       var remEntries = parseSlotDocEntries(rem);
+      var hasAnyNamed = locEntries.concat(remEntries).some(function(e) {
+        return Boolean(e && e.name && !/^https?:\/\//i.test(e.name));
+      });
       var mergedRaw = [];
       var seenUrls = new Set();
       var seenNames = new Set();
       var addEnt = function(ent) {
         if (!ent || !ent.raw) return;
         var uKey = ent.url ? ent.url.trim() : '';
-        var nKey = ent.name ? ent.name.trim().toLowerCase() : '';
+        var nKey = (ent.name && !/^https?:\/\//i.test(ent.name)) ? ent.name.trim().toLowerCase() : '';
+        if (hasAnyNamed && !nKey) return;
         if (uKey && seenUrls.has(uKey)) return;
-        if (nKey && seenNames.has(nKey) && uKey) return;
+        if (nKey && seenNames.has(nKey)) return;
         if (uKey) seenUrls.add(uKey);
         if (nKey) seenNames.add(nKey);
         mergedRaw.push(ent.raw);
       };
       locEntries.forEach(function(e) { if (e.url) addEnt(e); });
       remEntries.forEach(function(e) { if (e.url) addEnt(e); });
-      locEntries.forEach(function(e) { if (!e.url && !seenNames.has((e.name || '').trim().toLowerCase())) addEnt(e); });
-      remEntries.forEach(function(e) { if (!e.url && !seenNames.has((e.name || '').trim().toLowerCase())) addEnt(e); });
+      locEntries.forEach(function(e) { if (!e.url) addEnt(e); });
+      remEntries.forEach(function(e) { if (!e.url) addEnt(e); });
       return mergedRaw.join('\n');
     }
 
@@ -16275,10 +16279,10 @@
       }
       if (url && url !== '-') {
         const isSubfolder = !!(row.customerFolderUrl && row.customerFolderUrl !== '-');
-        const label = isSubfolder ? (row.customerName || 'Folder Klien') : 'Folder Sales';
-        return `<a href="${url}" target="_blank" class="btn btn-secondary btn-sm" style="display:inline-flex; align-items:center; gap:4px; font-weight:700; color:#047857; text-decoration:none; background:#ecfdf5; border:1px solid #a7f3d0; padding:2px 6px; border-radius:5px; font-size:0.63rem;" title="${isSubfolder ? 'Buka Folder Customer / Klien di Google Drive' : 'Buka Folder Utama Sales di Google Drive'}">
+        const label = isSubfolder ? (row.projectName || row.customerName || 'Folder Proyek') : 'Folder Sales';
+        return `<a href="${url}" target="_blank" class="btn btn-secondary btn-sm" style="display:inline-flex; align-items:center; gap:4px; font-weight:700; color:#047857; text-decoration:none; background:#ecfdf5; border:1px solid #a7f3d0; padding:2px 6px; border-radius:5px; font-size:0.63rem;" title="${isSubfolder ? 'Buka Folder Proyek (' + escapeXML(label) + ') di Google Drive' : 'Buka Folder Utama Sales di Google Drive'}">
           <svg viewBox="0 0 24 24" width="11" height="11" fill="#0f9d58"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
-          <span style="max-width:115px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📁 ${label}</span>
+          <span style="max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📁 ${escapeHtml(label)}</span>
         </a>`;
       }
       return '<span style="color:#94a3b8; font-size:0.64rem;">(Otomatis Drive)</span>';
@@ -16324,7 +16328,7 @@
     function parseSlotDocEntries(rawVal) {
       if (!rawVal) return [];
       const lines = String(rawVal).split(/\r?\n/);
-      const entries = [];
+      const rawEntries = [];
       lines.forEach(function(rawLine) {
         const line = rawLine.trim();
         if (!line || line === '-') return;
@@ -16348,10 +16352,42 @@
           }
         }
         const meta = getDocTypeBadgeMeta(name, url);
-        entries.push({ raw: line, name: name, url: url, meta: meta });
+        rawEntries.push({ raw: line, name: name, url: url, meta: meta });
       });
+
+      // Jika sudah ada berkas yang memiliki nama asli (misal PDF/Excel), hilangkan entri tautan polos tanpa nama
+      // agar tidak muncul lagi label tambahan seperti "Gbr-(5) #4" di bawahnya
+      const hasNamed = rawEntries.some(function(e) {
+        return Boolean(e.name && !/^https?:\/\//i.test(e.name));
+      });
+      const filtered = hasNamed
+        ? rawEntries.filter(function(e) { return Boolean(e.name && !/^https?:\/\//i.test(e.name)); })
+        : rawEntries;
+
+      // Deduplikasi nama berkas yang sama (utamakan tautan server hosting/valid agar tidak muncul ganda)
+      const deduped = [];
+      const seenNameMap = new Map();
+      const seenUrlSet = new Set();
+      filtered.forEach(function(e) {
+        const uKey = e.url ? e.url.trim() : '';
+        const nKey = (e.name && !/^https?:\/\//i.test(e.name)) ? e.name.trim().toLowerCase() : '';
+        if (uKey && seenUrlSet.has(uKey)) return;
+        if (nKey && seenNameMap.has(nKey)) {
+          const prevIdx = seenNameMap.get(nKey);
+          const prev = deduped[prevIdx];
+          if (prev && !prev.url && e.url) {
+            deduped[prevIdx] = e;
+            if (uKey) seenUrlSet.add(uKey);
+          }
+          return;
+        }
+        if (uKey) seenUrlSet.add(uKey);
+        if (nKey) seenNameMap.set(nKey, deduped.length);
+        deduped.push(e);
+      });
+
       // Urutkan stabil berdasarkan tipe format: PDF di atas, lalu Gambar/CAD/Word, lalu Excel di bawah
-      return entries
+      return deduped
         .map(function(e, i) { return { e: e, i: i }; })
         .sort(function(a, b) {
           if (a.e.meta.order !== b.e.meta.order) return a.e.meta.order - b.e.meta.order;
@@ -16383,21 +16419,40 @@
       return lines.join('\n');
     }
 
-    function formatDocPillDisplayText(entry, fallbackPrefix, countInSlot, entryIdx) {
+    function formatDocPillDisplayText(entry, fallbackFolderName, countInSlot, entryIdx) {
       const meta = entry.meta || getDocTypeBadgeMeta(entry.name, entry.url);
+      const cleanFolder = String(fallbackFolderName || '').trim();
+      const clippedFolder = cleanFolder.length > 22 ? (cleanFolder.slice(0, 20) + '…') : cleanFolder;
+
       if (meta.label) {
         const shortName = entry.name ? entry.name.replace(/\.[^.]+$/, '') : '';
-        const clipped = shortName.length > 14 ? (shortName.slice(0, 12) + '…') : shortName;
-        if (countInSlot > 1 || clipped) {
-          return `${meta.icon} ${meta.label}${clipped ? ' · ' + clipped : ''}`;
+        const clipped = shortName.length > 22 ? (shortName.slice(0, 20) + '…') : shortName;
+        if (clipped) {
+          return `${meta.icon} ${meta.label} · ${clipped}`;
         }
-        return `${meta.icon} ${meta.label} (${fallbackPrefix})`;
+        return clippedFolder ? `${meta.icon} ${meta.label} · ${clippedFolder}` : `${meta.icon} ${meta.label}`;
       }
       if (entry.name && !/^https?:\/\//i.test(entry.name)) {
-        const clipped = entry.name.length > 16 ? (entry.name.slice(0, 14) + '…') : entry.name;
+        const shortName = entry.name.replace(/\.[^.]+$/, '');
+        const clipped = shortName.length > 24 ? (shortName.slice(0, 22) + '…') : shortName;
         return `${meta.icon} ${clipped}`;
       }
-      return countInSlot > 1 ? `${fallbackPrefix} #${entryIdx + 1}` : fallbackPrefix;
+      // Untuk tautan lama tanpa nama berkas di URL: tampilkan Nama Proyek / Folder, bukan "Gbr-(1)" / "Gbr-(4)"
+      if (clippedFolder) {
+        return countInSlot > 1 ? `📁 ${clippedFolder} (${entryIdx + 1})` : `📁 ${clippedFolder}`;
+      }
+      return countInSlot > 1 ? `📄 Dokumen (${entryIdx + 1})` : `📄 Dokumen`;
+    }
+
+    function getFolderFallbackNameByRowId(rowId) {
+      if (!rowId || typeof projectDatabase === 'undefined' || !Array.isArray(projectDatabase)) return '';
+      const rowObj = projectDatabase.find(x => x && (x.id === rowId || x.queueCode === rowId));
+      if (!rowObj) return '';
+      const pName = String(rowObj.projectName || '').trim();
+      if (pName && pName !== '-') return pName;
+      const cName = String(rowObj.customerName || '').trim();
+      if (cName && cName !== '-') return cName;
+      return '';
     }
 
     function renderExtraImgPill(val, idx, rowId) {
@@ -16405,11 +16460,12 @@
       if (entries.length === 0) {
         return `<span class="extra-img-pill empty">-</span>`;
       }
+      const folderFallback = getFolderFallbackNameByRowId(rowId);
       const pills = entries.map(function(entry, eIdx) {
         const meta = entry.meta;
-        const label = formatDocPillDisplayText(entry, `Gbr-(${idx})`, entries.length, eIdx);
-        const tip = escapeXML(entry.name || entry.url || `Gbr-(${idx})`);
-        return `<span class="extra-img-pill has-file ${meta.cls}" onclick="viewExtraImage('${rowId}', ${idx}, ${eIdx})" title="Klik untuk pratinjau & unduh: ${tip}">${escapeHtml(label)}</span>`;
+        const label = formatDocPillDisplayText(entry, folderFallback, entries.length, eIdx);
+        const tip = escapeXML(entry.name || folderFallback || entry.url || 'Dokumen');
+        return `<span class="extra-img-pill has-file ${meta.cls}" onclick="viewExtraImage('${rowId}', ${idx}, ${eIdx})" title="Klik untuk pratinjau langsung di halaman ini: ${tip}">${escapeHtml(label)}</span>`;
       }).join('');
       return `<div class="multi-doc-cell-stack">${pills}</div>`;
     }
@@ -16419,12 +16475,13 @@
       if (entries.length === 0) {
         return `<span class="extra-img-pill empty">-</span>`;
       }
+      const folderFallback = getFolderFallbackNameByRowId(rowId);
       const pills = entries.map(function(entry, eIdx) {
         const meta = entry.meta;
-        const label = formatDocPillDisplayText(entry, `Rev-${idx}`, entries.length, eIdx);
-        const tip = escapeXML(entry.name || entry.url || `Rev-${idx}`);
+        const label = formatDocPillDisplayText(entry, folderFallback, entries.length, eIdx);
+        const tip = escapeXML(entry.name || folderFallback || entry.url || 'Dokumen');
         const clickAttr = rowId ? `onclick="viewRevisionDoc('${rowId}', ${idx}, '${fieldPrefix}', ${eIdx})" style="cursor:pointer;"` : '';
-        return `<span class="extra-img-pill has-file ${meta.cls}" ${clickAttr} title="Klik untuk pratinjau & unduh: ${tip}">${escapeHtml(label)}</span>`;
+        return `<span class="extra-img-pill has-file ${meta.cls}" ${clickAttr} title="Klik untuk pratinjau langsung di halaman ini: ${tip}">${escapeHtml(label)}</span>`;
       }).join('');
       return `<div class="multi-doc-cell-stack">${pills}</div>`;
     }
@@ -16501,7 +16558,7 @@
         let docDisplay = [];
         for (let i = 1; i <= 8; i++) {
           if (row['extraImg' + i]) {
-            docDisplay.push(`<span class="extra-img-pill has-file" style="margin: 1px 2px;" onclick="viewExtraImage('${row.id}', ${i})" title="${row['extraImg' + i]}">Gbr-${i}</span>`);
+            docDisplay.push(renderExtraImgPill(row['extraImg' + i], i, row.id));
           }
         }
         if (docDisplay.length === 0 && row.imageFile) {
@@ -20730,13 +20787,19 @@
                   queueWasReassigned = true;
                 }
               }
+              let gasDriveFolderId = (gasRes && gasRes.driveFolderId) ? String(gasRes.driveFolderId).trim() : '';
+              let gasDriveFolderUrl = (gasRes && gasRes.customerFolderUrl) ? String(gasRes.customerFolderUrl).trim() : '';
+              if (!gasDriveFolderId && gasDriveFolderUrl) {
+                const mFId = gasDriveFolderUrl.match(/\/folders\/([a-zA-Z0-9_\-]+)/);
+                if (mFId && mFId[1]) gasDriveFolderId = mFId[1];
+              }
               if (localRec && gasRes) {
-                if (gasRes.customerFolderUrl) localRec.customerFolderUrl = gasRes.customerFolderUrl;
+                if (gasDriveFolderUrl) localRec.customerFolderUrl = gasDriveFolderUrl;
                 if (!phpSaveOk) applyParsedUploadUrls(localRec, gasRes);
                 saveDatabase();
               }
 
-              // Mirror berkas ke Google Drive Customer Folder (1 berkas per request agar tidak timeout)
+              // Mirror berkas ke Folder Proyek Google Drive Sales terkait (1 berkas per request agar tidak timeout & semuanya masuk ke 1 folder Nama Proyek yang sama)
               if (uploadChunkQueue.length > 0) {
                 let gasSeq = 0;
                 for (const entry of uploadChunkQueue) {
@@ -20744,10 +20807,10 @@
                   lockQueueCode(finalCode);
                   const fItem = entry.item;
                   if (!fItem || !fItem.base64) continue;
-                  // Jika file sudah aman di server hosting & ukuran base64 > 9MB, lewati upload GAS agar tidak melebihi batas payload Apps Script
-                  if (phpSaveOk && fItem.base64.length > 9000000) continue;
+                  // Jika file sudah aman di server hosting & ukuran base64 > 15MB (~11MB binary), lewati upload GAS agar tidak melebihi batas payload Apps Script
+                  if (phpSaveOk && fItem.base64.length > 15000000) continue;
                   if (!phpSaveOk && noticeText) {
-                    noticeText.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Mengupload dokumen ${gasSeq} dari ${uploadChunkQueue.length} ke Google Drive...`;
+                    noticeText.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Mengupload dokumen ${gasSeq} dari ${uploadChunkQueue.length} ke Folder Proyek Google Drive...`;
                   }
                   const cleanItemForJson = {
                     slotIndex: fItem.slotIndex,
@@ -20766,6 +20829,8 @@
                     isNewInsert: false,
                     appendSlotFile: true,
                     updatedBy: appendRoleTag,
+                    driveFolderId: gasDriveFolderId,
+                    customerFolderUrl: gasDriveFolderUrl || (localRec && localRec.customerFolderUrl) || '',
                     actorUsername: payload.actorUsername,
                     actorUserKey: payload.actorUserKey,
                     device: payload.device,
