@@ -768,11 +768,16 @@ function saveUploadedBase64File($uploadDir, $prefix, $origName, $mimeType, $base
         return null;
     }
 
-    $allowedExts = ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'mp4', 'webm', 'mov', 'm4v', '3gp', 'ogg', 'dwg', 'dxf', 'xlsx', 'xls', 'csv', 'doc', 'docx'];
+    $allowedExts = ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'mp4', 'webm', 'mov', 'm4v', '3gp', 'ogg', 'dwg', 'dxf', 'xlsx', 'xls', 'csv', 'doc', 'docx', 'zip', 'rar'];
     $ext = strtolower(pathinfo((string)$origName, PATHINFO_EXTENSION));
     if (!in_array($ext, $allowedExts, true)) {
         $m = strtolower((string)$mimeType);
         if (strpos($m, 'pdf') !== false) $ext = 'pdf';
+        elseif (strpos($m, 'spreadsheetml') !== false || strpos($m, 'excel') !== false) $ext = 'xlsx';
+        elseif (strpos($m, 'ms-excel') !== false) $ext = 'xls';
+        elseif (strpos($m, 'csv') !== false) $ext = 'csv';
+        elseif (strpos($m, 'wordprocessingml') !== false) $ext = 'docx';
+        elseif (strpos($m, 'msword') !== false) $ext = 'doc';
         elseif (strpos($m, 'png') !== false) $ext = 'png';
         elseif (strpos($m, 'jpeg') !== false || strpos($m, 'jpg') !== false) $ext = 'jpg';
         elseif (strpos($m, 'webp') !== false) $ext = 'webp';
@@ -781,6 +786,7 @@ function saveUploadedBase64File($uploadDir, $prefix, $origName, $mimeType, $base
         elseif (strpos($m, 'quicktime') !== false || strpos($m, 'mov') !== false) $ext = 'mov';
         elseif (strpos($m, '3gpp') !== false) $ext = '3gp';
         elseif (strpos($m, 'mp4') !== false || strpos($m, 'video') !== false) $ext = 'mp4';
+        elseif (strpos($m, 'zip') !== false) $ext = 'zip';
         else $ext = 'bin';
     }
     if (!in_array($ext, $allowedExts, true) && $ext !== 'bin') {
@@ -809,25 +815,32 @@ function saveUploadedBase64File($uploadDir, $prefix, $origName, $mimeType, $base
 }
 
 /**
- * Normalisasi kode antrian lama (APS-PU0001/SM0002/RN0003) ke format APS-XX2027xxxx
+ * Normalisasi kode antrian lama (APS-PU20270001/APS-RN20270001/APS-SM20270001) ke format baru P270001/R270001/S270001
  */
 function normalizeQueueCodeTo2027($codeStr, $salesName = '') {
     $str = trim((string)$codeStr);
     if ($str === '' || $str === '-') {
         return $str;
     }
-    if (preg_match('/^APS-(?:RN|PU|SM|SL|GN)20\d{2}\d{4,}$/i', $str)) {
-        return strtoupper($str);
+    if (preg_match('/^([PRSLG])27(\d{4,})$/i', $str, $mNew)) {
+        return strtoupper($mNew[1]) . '27' . str_pad((string)intval($mNew[2]), 4, '0', STR_PAD_LEFT);
     }
-    if (preg_match('/^(APS-(?:RN|PU|SM|SL|GN))(\d{1,6})$/i', $str, $m)) {
-        return strtoupper($m[1]) . '2027' . str_pad((string)intval($m[2]), 4, '0', STR_PAD_LEFT);
+    $mapCode = function ($tag) {
+        $t = strtoupper((string)$tag);
+        if ($t === 'RN') return 'R27';
+        if ($t === 'PU') return 'P27';
+        if ($t === 'SM') return 'S27';
+        return 'L27';
+    };
+    if (preg_match('/^APS-(RN|PU|SM|SL|GN)20\d{2}(\d{1,6})$/i', $str, $m2027)) {
+        return $mapCode($m2027[1]) . str_pad((string)intval($m2027[2]), 4, '0', STR_PAD_LEFT);
     }
-    if (preg_match('/^(APS-(?:RN|PU|SM|SL|GN))-(\d{1,6})$/i', $str, $md)) {
-        return strtoupper($md[1]) . '2027' . str_pad((string)intval($md[2]), 4, '0', STR_PAD_LEFT);
+    if (preg_match('/^APS-(RN|PU|SM|SL|GN)-?(\d{1,6})$/i', $str, $mLeg)) {
+        return $mapCode($mLeg[1]) . str_pad((string)intval($mLeg[2]), 4, '0', STR_PAD_LEFT);
     }
     if ($salesName !== '' && preg_match('/^APS-\d{1,6}$/i', $str)) {
         $sn = strtolower((string)$salesName);
-        $pfx = (strpos($sn, 'rini') !== false) ? 'APS-RN2027' : ((strpos($sn, 'priyo') !== false) ? 'APS-PU2027' : ((strpos($sn, 'samuel') !== false) ? 'APS-SM2027' : 'APS-SL2027'));
+        $pfx = (strpos($sn, 'rini') !== false) ? 'R27' : ((strpos($sn, 'priyo') !== false) ? 'P27' : ((strpos($sn, 'samuel') !== false) ? 'S27' : 'L27'));
         $seq = preg_replace('/\D+/', '', $str);
         return $pfx . str_pad((string)intval($seq ?: '1'), 4, '0', STR_PAD_LEFT);
     }
@@ -851,33 +864,42 @@ function findRecordIndexByQueue($records, $queueCode) {
 }
 
 /**
+ * Ekstrak nomor urut antrian (integer) dari kode P270001 / APS-PU20270001 / kode lama
+ */
+function extractQueueSeqNumberPhp($codeStr) {
+    $s = trim((string)$codeStr);
+    if ($s === '' || $s === '-') return 0;
+    if (preg_match('/^[A-Za-z]27(\d+)$/i', $s, $m)) return intval($m[1]);
+    if (preg_match('/^[A-Za-z]+-[A-Za-z]+20\d{2}(\d+)$/i', $s, $m)) return intval($m[1]);
+    if (preg_match('/(\d+)$/', $s, $m)) return intval($m[1]);
+    return 0;
+}
+
+/**
  * Hasilkan nomor antrian unik bebas bentrok ketika 2+ perangkat input bersamaan
  */
 function getNextFreeQueueCode($records, $baseQueueCode) {
-    $raw = trim((string)$baseQueueCode);
+    $raw = normalizeQueueCodeTo2027($baseQueueCode);
     $used = [];
     $maxNum = 0;
     foreach ($records as $rec) {
-        $codeStr = trim((string)($rec['queueCode'] ?? ''));
+        $codeStr = normalizeQueueCodeTo2027($rec['queueCode'] ?? '', $rec['salesName'] ?? '');
         if ($codeStr === '' || $codeStr === '-') continue;
         $used[$codeStr] = true;
-        if (preg_match('/^[A-Za-z]+-[A-Za-z]+20\d{2}(\d+)$/', $codeStr, $m)) {
-            $nVal = intval($m[1]);
-            if ($nVal > $maxNum) $maxNum = $nVal;
-        } elseif (preg_match('/(\d+)$/', $codeStr, $m)) {
-            $nVal = intval($m[1]);
-            if ($nVal > $maxNum) $maxNum = $nVal;
-        }
+        $nVal = extractQueueSeqNumberPhp($codeStr);
+        if ($nVal > $maxNum) $maxNum = $nVal;
     }
 
     $bm = null;
-    if (preg_match('/^([A-Za-z]+-[A-Za-z]+20\d{2})(\d+)$/', $raw, $mTagged)) {
+    if (preg_match('/^([A-Za-z]27)(\d+)$/i', $raw, $mNew)) {
+        $bm = $mNew;
+    } elseif (preg_match('/^([A-Za-z]+-[A-Za-z]+20\d{2})(\d+)$/i', $raw, $mTagged)) {
         $bm = $mTagged;
     } elseif (preg_match('/^(.*?)(\d+)$/', $raw, $mLegacy)) {
         $bm = $mLegacy;
     }
     if ($bm) {
-        $prefix = $bm[1];
+        $prefix = strtoupper($bm[1]);
         $origNum = intval($bm[2]);
         $padLen = max(4, strlen($bm[2]));
         $nextNum = max($maxNum + 1, $origNum + 1);
@@ -890,7 +912,7 @@ function getNextFreeQueueCode($records, $baseQueueCode) {
         }
     }
 
-    $fbPrefix = $raw ?: 'APS-GN2027';
+    $fbPrefix = $raw ?: 'L27';
     $suffix = $maxNum + 1;
     while (true) {
         $candidate = $fbPrefix . str_pad((string)$suffix, 4, '0', STR_PAD_LEFT);
@@ -902,6 +924,36 @@ function getNextFreeQueueCode($records, $baseQueueCode) {
 }
 
 /**
+ * Gabungkan daftar dokumen multi-file per slot (format baris: "NamaFile.ext|https://..." dipisahkan newline)
+ */
+function mergeSlotDocEntriesPhp($existingVal, $newEntries) {
+    $lines = [];
+    $seen = [];
+    $addLine = function ($raw) use (&$lines, &$seen) {
+        $t = trim((string)$raw);
+        if ($t === '' || $t === '-') return;
+        $key = $t;
+        if (preg_match('/https?:\/\/[^\s\|\)\;]+/', $t, $um)) {
+            $key = $um[0];
+        }
+        if (isset($seen[$key])) return;
+        $seen[$key] = true;
+        $lines[] = $t;
+    };
+    if (is_string($existingVal) && trim($existingVal) !== '') {
+        foreach (preg_split('/\r?\n/', $existingVal) as $part) {
+            $addLine($part);
+        }
+    }
+    if (is_array($newEntries)) {
+        foreach ($newEntries as $ne) {
+            $addLine($ne);
+        }
+    }
+    return implode("\n", $lines);
+}
+
+/**
  * Tentukan action yang diminta
  */
 $action = isset($_GET['action']) ? trim((string)$_GET['action']) : '';
@@ -910,7 +962,7 @@ if ($action === '' && isset($_POST['action'])) {
 }
 
 // ============================================================================
-// GET ENDPOINT: STREAM FILE UPLOAD DENGAN AMAN (PDF / PNG / JPG / DWG)
+// GET ENDPOINT: STREAM FILE UPLOAD DENGAN AMAN (PDF / EXCEL / PNG / JPG / DWG)
 // ============================================================================
 if ($action === 'file') {
     $reqFile = isset($_GET['f']) ? basename((string)$_GET['f']) : '';
@@ -928,6 +980,13 @@ if ($action === 'file') {
     $ext = strtolower(pathinfo($realTarget, PATHINFO_EXTENSION));
     $mimeMap = [
         'pdf' => 'application/pdf',
+        'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'xls' => 'application/vnd.ms-excel',
+        'csv' => 'text/csv',
+        'doc' => 'application/msword',
+        'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'zip' => 'application/zip',
+        'rar' => 'application/x-rar-compressed',
         'png' => 'image/png',
         'jpg' => 'image/jpeg',
         'jpeg' => 'image/jpeg',
@@ -1622,49 +1681,99 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $existingIdx = -1;
             }
 
+            $isFileAppend = !empty($data['appendSlotFile']) || $updatedBy === 'sales_file_append' || $updatedBy === 'estimator_file_append' || $updatedBy === 'contract_file_append';
+
             $filesUploaded = [];
-            $slotDocMap = [];
+            $slotNewEntries = [];
             if (!empty($data['files']) && is_array($data['files'])) {
                 foreach ($data['files'] as $fIdx => $fileItem) {
                     if (!empty($fileItem['base64']) && !empty($fileItem['name'])) {
-                        $slotNum = intval($fileItem['slotIndex'] ?? $fileItem['slot'] ?? ($fIdx + 1));
+                        $slotNum = isset($fileItem['slotIndex']) ? intval($fileItem['slotIndex']) : (isset($fileItem['slot']) ? intval($fileItem['slot']) : ($fIdx + 1));
                         $saved = saveUploadedBase64File($uploadDir, $queueCode . '_gbr' . $slotNum, $fileItem['name'], $fileItem['mimeType'] ?? '', $fileItem['base64']);
                         if ($saved) {
-                            $slotDocMap[$slotNum] = $saved['url'];
-                            $filesUploaded[] = ['name' => $fileItem['name'], 'slot' => $slotNum, 'url' => $saved['url']];
+                            $entryStr = trim((string)$fileItem['name']) . '|' . $saved['url'];
+                            if (!isset($slotNewEntries[$slotNum])) $slotNewEntries[$slotNum] = [];
+                            $slotNewEntries[$slotNum][] = $entryStr;
+                            $filesUploaded[] = ['name' => $fileItem['name'], 'slot' => $slotNum, 'url' => $saved['url'], 'entry' => $entryStr];
                         }
                     }
                 }
             }
 
             $revFilesUploaded = [];
-            $revDocMap = [];
+            $revNewEntries = [];
             if (!empty($data['revFiles']) && is_array($data['revFiles'])) {
                 foreach ($data['revFiles'] as $rfIdx => $revItem) {
                     if (!empty($revItem['base64']) && !empty($revItem['name'])) {
-                        $revNum = intval($revItem['revIndex'] ?? $revItem['slotIndex'] ?? ($rfIdx + 1));
+                        $revNum = isset($revItem['revIndex']) ? intval($revItem['revIndex']) : (isset($revItem['slotIndex']) ? intval($revItem['slotIndex']) : ($rfIdx + 1));
                         $saved = saveUploadedBase64File($uploadDir, $queueCode . '_rev' . $revNum, $revItem['name'], $revItem['mimeType'] ?? '', $revItem['base64']);
                         if ($saved) {
-                            $revDocMap[$revNum] = $saved['url'];
-                            $revFilesUploaded[] = ['name' => $revItem['name'], 'slot' => $revNum, 'fieldKey' => 'revGambar' . $revNum, 'url' => $saved['url']];
+                            $entryStr = trim((string)$revItem['name']) . '|' . $saved['url'];
+                            if (!isset($revNewEntries[$revNum])) $revNewEntries[$revNum] = [];
+                            $revNewEntries[$revNum][] = $entryStr;
+                            $revFilesUploaded[] = ['name' => $revItem['name'], 'slot' => $revNum, 'fieldKey' => 'revGambar' . $revNum, 'url' => $saved['url'], 'entry' => $entryStr];
                         }
                     }
                 }
             }
 
             $quoteFilesUploaded = [];
-            $quoteDocMap = [];
+            $quoteNewEntries = [];
             if (!empty($data['quoteFiles']) && is_array($data['quoteFiles'])) {
                 foreach ($data['quoteFiles'] as $qItem) {
                     if (!empty($qItem['base64']) && !empty($qItem['name']) && !empty($qItem['fieldKey'])) {
                         $fk = (string)$qItem['fieldKey'];
                         $saved = saveUploadedBase64File($uploadDir, $queueCode . '_' . $fk, $qItem['name'], $qItem['mimeType'] ?? '', $qItem['base64']);
                         if ($saved) {
-                            $quoteDocMap[$fk] = $saved['url'];
-                            $quoteFilesUploaded[] = ['name' => $qItem['name'], 'fieldKey' => $fk, 'url' => $saved['url']];
+                            $entryStr = trim((string)$qItem['name']) . '|' . $saved['url'];
+                            if (!isset($quoteNewEntries[$fk])) $quoteNewEntries[$fk] = [];
+                            $quoteNewEntries[$fk][] = $entryStr;
+                            $quoteFilesUploaded[] = ['name' => $qItem['name'], 'fieldKey' => $fk, 'url' => $saved['url'], 'entry' => $entryStr];
                         }
                     }
                 }
+            }
+
+            // Mode append chunk file (1 file per request): tambahkan langsung ke slot terkait tanpa mengubah kolom lain atau mengirim notif ganda
+            if ($isFileAppend && $existingIdx >= 0) {
+                $existingRec = $store['records'][$existingIdx];
+                foreach ($slotNewEntries as $sNum => $entries) {
+                    $existingRec['extraImg' . $sNum] = mergeSlotDocEntriesPhp($existingRec['extraImg' . $sNum] ?? '', $entries);
+                    if ($sNum === 1 && !empty($existingRec['extraImg1'])) {
+                        $existingRec['docsText'] = $existingRec['extraImg1'];
+                    }
+                }
+                foreach ($revNewEntries as $rNum => $entries) {
+                    $existingRec['revGambar' . $rNum] = mergeSlotDocEntriesPhp($existingRec['revGambar' . $rNum] ?? '', $entries);
+                }
+                foreach ($quoteNewEntries as $fk => $entries) {
+                    $existingRec[$fk] = mergeSlotDocEntriesPhp($existingRec[$fk] ?? '', $entries);
+                }
+                foreach ($filesUploaded as &$fu) {
+                    $fu['slotValue'] = $existingRec['extraImg' . $fu['slot']] ?? $fu['entry'];
+                }
+                unset($fu);
+                foreach ($revFilesUploaded as &$rfu) {
+                    $rfu['slotValue'] = $existingRec['revGambar' . $rfu['slot']] ?? $rfu['entry'];
+                }
+                unset($rfu);
+                foreach ($quoteFilesUploaded as &$qfu) {
+                    $qfu['slotValue'] = $existingRec[$qfu['fieldKey']] ?? $qfu['entry'];
+                }
+                unset($qfu);
+                $store['records'][$existingIdx] = $existingRec;
+                $shouldSave = true;
+                return [
+                    'success' => true,
+                    'status' => 'success',
+                    'operation' => 'file_appended',
+                    'queueCode' => $existingRec['queueCode'] ?? $queueCode,
+                    'customerFolderUrl' => $existingRec['customerFolderUrl'] ?? '',
+                    'filesUploaded' => $filesUploaded,
+                    'revFilesUploaded' => $revFilesUploaded,
+                    'quoteFilesUploaded' => $quoteFilesUploaded,
+                    'message' => 'Dokumen tambahan berhasil dilampirkan.'
+                ];
             }
 
             $existing = ($existingIdx >= 0) ? $store['records'][$existingIdx] : [];
@@ -1706,37 +1815,83 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ? array_map('intval', $data['clearedExtraSlots'])
                 : [];
             for ($s = 1; $s <= 8; $s++) {
-                $val = $slotDocMap[$s] ?? trim((string)($data['extraImg' . $s] ?? ''));
-                if ($val === '' && !in_array($s, $clearedExtraSlots, true) && !empty($existing['extraImg' . $s])) {
-                    $val = $existing['extraImg' . $s];
+                $incomingVal = trim((string)($data['extraImg' . $s] ?? ''));
+                $newList = $slotNewEntries[$s] ?? [];
+                if (!empty($newList)) {
+                    $baseVal = $isSalesSide ? $incomingVal : ($existing['extraImg' . $s] ?? $incomingVal);
+                    $val = mergeSlotDocEntriesPhp($baseVal, $newList);
+                } else {
+                    $val = $incomingVal;
+                    if ($val === '' && !in_array($s, $clearedExtraSlots, true) && !empty($existing['extraImg' . $s])) {
+                        $val = $existing['extraImg' . $s];
+                    } elseif (!$isSalesSide && !empty($existing['extraImg' . $s])) {
+                        $val = $existing['extraImg' . $s];
+                    }
                 }
                 $record['extraImg' . $s] = $val;
             }
-            if (!empty($slotDocMap[1])) {
-                $record['docsText'] = $slotDocMap[1];
+            if (!empty($record['extraImg1'])) {
+                $record['docsText'] = $record['extraImg1'];
             }
 
-            for ($r = 1; $r <= 8; $r++) {
-                $val = $revDocMap[$r] ?? trim((string)($data['revGambar' . $r] ?? ''));
-                if (($val === '' || $isSalesSide || $updatedBy === 'contract') && !empty($existing['revGambar' . $r])) {
-                    $val = $existing['revGambar' . $r];
+            $clearedRevSlots = ($updatedBy === 'estimator' && is_array($data['clearedRevSlots'] ?? null))
+                ? array_map('intval', $data['clearedRevSlots'])
+                : [];
+            for ($r = 0; $r <= 8; $r++) {
+                $incomingRev = trim((string)($data['revGambar' . $r] ?? ''));
+                $newRevList = $revNewEntries[$r] ?? [];
+                if (!empty($newRevList)) {
+                    $baseRev = ($updatedBy === 'estimator') ? $incomingRev : ($existing['revGambar' . $r] ?? $incomingRev);
+                    $val = mergeSlotDocEntriesPhp($baseRev, $newRevList);
+                } else {
+                    $val = $incomingRev;
+                    if (($val === '' && !in_array($r, $clearedRevSlots, true)) || $isSalesSide || $updatedBy === 'contract') {
+                        if (!empty($existing['revGambar' . $r])) {
+                            $val = $existing['revGambar' . $r];
+                        }
+                    }
                 }
                 $record['revGambar' . $r] = $val;
             }
 
             for ($qp = 1; $qp <= 8; $qp++) {
                 $k = 'quoteRev' . $qp;
-                $val = $quoteDocMap[$k] ?? trim((string)($data[$k] ?? ''));
-                if (($val === '' || $updatedBy !== 'contract') && !empty($existing[$k])) {
-                    $val = $existing[$k];
+                $incomingQ = trim((string)($data[$k] ?? ''));
+                $newQList = $quoteNewEntries[$k] ?? [];
+                if (!empty($newQList)) {
+                    $val = mergeSlotDocEntriesPhp($incomingQ, $newQList);
+                } else {
+                    $val = $incomingQ;
+                    if (($val === '' || $updatedBy !== 'contract') && !empty($existing[$k])) {
+                        $val = $existing[$k];
+                    }
                 }
                 $record[$k] = $val;
             }
-            $finalDocVal = $quoteDocMap['quoteFinalDoc'] ?? trim((string)($data['quoteFinalDoc'] ?? ''));
-            if (($finalDocVal === '' || $updatedBy !== 'contract') && !empty($existing['quoteFinalDoc'])) {
-                $finalDocVal = $existing['quoteFinalDoc'];
+            $incomingFinal = trim((string)($data['quoteFinalDoc'] ?? ''));
+            $newFinalList = $quoteNewEntries['quoteFinalDoc'] ?? [];
+            if (!empty($newFinalList)) {
+                $finalDocVal = mergeSlotDocEntriesPhp($incomingFinal, $newFinalList);
+            } else {
+                $finalDocVal = $incomingFinal;
+                if (($finalDocVal === '' || $updatedBy !== 'contract') && !empty($existing['quoteFinalDoc'])) {
+                    $finalDocVal = $existing['quoteFinalDoc'];
+                }
             }
             $record['quoteFinalDoc'] = $finalDocVal;
+
+            foreach ($filesUploaded as &$fu) {
+                $fu['slotValue'] = $record['extraImg' . $fu['slot']] ?? $fu['entry'];
+            }
+            unset($fu);
+            foreach ($revFilesUploaded as &$rfu) {
+                $rfu['slotValue'] = $record['revGambar' . $rfu['slot']] ?? $rfu['entry'];
+            }
+            unset($rfu);
+            foreach ($quoteFilesUploaded as &$qfu) {
+                $qfu['slotValue'] = $record[$qfu['fieldKey']] ?? $qfu['entry'];
+            }
+            unset($qfu);
 
             // Jaga kolom peran lain saat update parsial dari 1 perangkat
             if ($existingIdx >= 0) {

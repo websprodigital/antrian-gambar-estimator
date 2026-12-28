@@ -1584,7 +1584,8 @@
       flex-wrap: wrap;
     }
 
-    .compact-filter-row-top {
+    .compact-filter-row-top,
+    .compact-filter-row-mid {
       display: flex;
       align-items: center;
       gap: 0.48rem;
@@ -1683,6 +1684,208 @@
 
     .compact-filter-bar .btn-sync-sheet-compact {
       display: none !important;
+    }
+
+    /* Searchable Autocomplete Filter (Nama Customer & Nama Proyek) */
+    .filter-combo-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      min-width: 145px;
+      max-width: 195px;
+      flex: 0 1 175px;
+    }
+    .filter-combo-input {
+      width: 100%;
+      height: 33px;
+      padding: 0.25rem 1.45rem 0.25rem 0.6rem;
+      border: none;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.76rem;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      outline: none;
+    }
+    .filter-combo-input::placeholder {
+      color: #64748b;
+      font-weight: 500;
+    }
+    .filter-combo-input:focus {
+      box-shadow: 0 0 0 2px #93c5fd;
+    }
+    .filter-combo-clear {
+      position: absolute;
+      right: 5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: none;
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 0.68rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .filter-combo-wrap.has-value .filter-combo-clear {
+      display: inline-flex;
+    }
+    .filter-combo-clear:hover {
+      background: #cbd5e1;
+      color: #0f172a;
+    }
+    .filter-combo-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      min-width: 190px;
+      max-height: 220px;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22);
+      z-index: 950;
+      padding: 0.25rem;
+    }
+    .filter-combo-dropdown.open {
+      display: block;
+    }
+    .filter-combo-option {
+      padding: 0.38rem 0.55rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #1e293b;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .filter-combo-option:hover,
+    .filter-combo-option.active {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .filter-combo-empty {
+      padding: 0.45rem 0.55rem;
+      font-size: 0.72rem;
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    /* Tumpukan Vertikal Multi-Dokumen pada Kolom Tabel (PDF di atas, Excel di bawah, dst) */
+    .multi-doc-cell-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      min-width: 96px;
+    }
+    .multi-doc-cell-stack .extra-img-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 145px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 2px 6px;
+      font-size: 0.65rem;
+      line-height: 1.25;
+      border-radius: 5px;
+    }
+    .extra-img-pill.doc-pill-pdf {
+      background: #fef2f2 !important;
+      color: #b91c1c !important;
+      border: 1px solid #fca5a5 !important;
+    }
+    .extra-img-pill.doc-pill-excel {
+      background: #ecfdf5 !important;
+      color: #047857 !important;
+      border: 1px solid #6ee7b7 !important;
+    }
+    .extra-img-pill.doc-pill-img {
+      background: #eff6ff !important;
+      color: #1d4ed8 !important;
+      border: 1px solid #93c5fd !important;
+    }
+    .extra-img-pill.doc-pill-cad {
+      background: #f5f3ff !important;
+      color: #6d28d9 !important;
+      border: 1px solid #c4b5fd !important;
+    }
+    .extra-img-pill.doc-pill-word {
+      background: #eef2ff !important;
+      color: #3730a3 !important;
+      border: 1px solid #a5b4fc !important;
+    }
+    .extra-img-pill.doc-pill-file {
+      background: #f1f5f9 !important;
+      color: #334155 !important;
+      border: 1px solid #cbd5e1 !important;
+    }
+
+    /* Daftar Multi-File di Form Sales & Form Kelola Estimasi */
+    .slot-file-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 6px;
+      padding: 0.22rem 0.42rem;
+      font-size: 0.72rem;
+      color: #f8fafc;
+    }
+    .slot-file-item-row span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+    }
+    .rev-slot-files-list {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      margin-top: 0.25rem;
+    }
+    .rev-slot-files-list:empty {
+      display: none;
+    }
+    .rev-file-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0.26rem 0.5rem;
+      font-size: 0.74rem;
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .rev-file-item-row span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
     }
 
     /* Background Judul Modal Lihat Data Warna Biru */
@@ -5508,6 +5711,28 @@
         border-radius: 7px !important;
       }
 
+      .compact-filter-bar .compact-filter-row-mid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.35rem !important;
+        width: 100% !important;
+      }
+
+      .compact-filter-bar .filter-combo-wrap {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        flex: none !important;
+      }
+
+      .compact-filter-bar .filter-combo-input {
+        height: 27px !important;
+        min-height: 27px !important;
+        font-size: 0.63rem !important;
+        padding: 0.12rem 1.3rem 0.12rem 0.42rem !important;
+        border-radius: 7px !important;
+      }
+
       .compact-filter-bar .compact-filter-row-bottom {
         display: flex !important;
         flex-wrap: nowrap !important;
@@ -7535,7 +7760,7 @@
               <button class="btn btn-secondary btn-sm" onclick="switchNavPane('pane-gambar-sales')">Buka Halaman Gambar Sales &rarr;</button>
             </div>
 
-            <!-- FILTER DI BAWAH JUDUL: NAMA SALES, STATUS PENGERJAAN, PERIODE TANGGAL (Compact Blue Gradient) -->
+            <!-- FILTER DI BAWAH JUDUL: NAMA SALES, STATUS PENGERJAAN, NAMA CUSTOMER, NAMA PROYEK, PILIH TANGGAL -->
             <div class="unified-filter-bar compact-filter-bar">
               <div class="compact-filter-grid">
                 <div class="compact-filter-row-top">
@@ -7556,16 +7781,32 @@
                   </select>
                 </div>
 
+                <div class="compact-filter-row-mid">
+                  <div class="filter-combo-wrap" id="wrapRecentFilterCustomer">
+                    <input type="text" id="recentFilterCustomer" class="filter-combo-input" placeholder="Nama Customer" autocomplete="off"
+                           onfocus="openFilterComboDropdown(this, 'dashboard', 'customer')"
+                           onclick="openFilterComboDropdown(this, 'dashboard', 'customer')"
+                           oninput="handleFilterComboInput(this, 'dashboard', 'customer')">
+                    <button type="button" class="filter-combo-clear" onclick="clearFilterCombo('recentFilterCustomer', 'dashboard')" title="Hapus">&times;</button>
+                    <div class="filter-combo-dropdown" id="ddRecentFilterCustomer"></div>
+                  </div>
+                  <div class="filter-combo-wrap" id="wrapRecentFilterProject">
+                    <input type="text" id="recentFilterProject" class="filter-combo-input" placeholder="Nama Proyek" autocomplete="off"
+                           onfocus="openFilterComboDropdown(this, 'dashboard', 'project')"
+                           onclick="openFilterComboDropdown(this, 'dashboard', 'project')"
+                           oninput="handleFilterComboInput(this, 'dashboard', 'project')">
+                    <button type="button" class="filter-combo-clear" onclick="clearFilterCombo('recentFilterProject', 'dashboard')" title="Hapus">&times;</button>
+                    <div class="filter-combo-dropdown" id="ddRecentFilterProject"></div>
+                  </div>
+                </div>
+
                 <div class="compact-filter-row-bottom">
                   <span class="compact-period-label">
                     <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                    Periode Tgl:
+                    Pilih Tanggal:
                   </span>
                   <div class="compact-date-pair">
-                    <span class="compact-date-sub">Dari</span>
-                    <input type="date" id="dashFilterStartDate" class="filter-date-input" onchange="applyDashboardUnifiedFilter()" title="Dari Tanggal">
-                    <span class="compact-date-sub">Sampai</span>
-                    <input type="date" id="dashFilterEndDate" class="filter-date-input" onchange="applyDashboardUnifiedFilter()" title="Sampai Tanggal">
+                    <input type="date" id="dashFilterDate" class="filter-date-input" onchange="syncFilterDatePlaceholderStates(); applyDashboardUnifiedFilter();" title="Pilih Tanggal">
                   </div>
                   <div class="compact-filter-actions">
                     <button type="button" class="btn-reset-filter" onclick="resetRecentTableFilters()" title="Reset Filter">
@@ -7603,6 +7844,7 @@
                     <th>Pilih Estimator</th>
                     <th>Tanggal Mulai Estimasi</th>
                     <th>Tanggal Pengerjaan Selesai</th>
+                    <th>Revisi Desain 0</th>
                     <th>Revisi Desain 1</th>
                     <th>Revisi Desain 2</th>
                     <th>Revisi Desain 3</th>
@@ -7656,7 +7898,7 @@
              ================================================================== -->
         <section class="page-tab-pane" id="pane-gambar-sales">
           
-          <!-- FILTER GAMBAR SALES: NAMA SALES, STATUS PENGERJAAN, PERIODE TANGGAL (Compact Blue Gradient) -->
+          <!-- FILTER GAMBAR SALES: NAMA SALES, STATUS PENGERJAAN, NAMA CUSTOMER, NAMA PROYEK, PILIH TANGGAL -->
           <div class="unified-filter-bar compact-filter-bar">
             <div class="compact-filter-grid">
               <div class="compact-filter-row-top">
@@ -7677,16 +7919,32 @@
                 </select>
               </div>
 
+              <div class="compact-filter-row-mid">
+                <div class="filter-combo-wrap" id="wrapFilterSalesCustomer">
+                  <input type="text" id="filterSalesCustomer" class="filter-combo-input" placeholder="Nama Customer" autocomplete="off"
+                         onfocus="openFilterComboDropdown(this, 'sales', 'customer')"
+                         onclick="openFilterComboDropdown(this, 'sales', 'customer')"
+                         oninput="handleFilterComboInput(this, 'sales', 'customer')">
+                  <button type="button" class="filter-combo-clear" onclick="clearFilterCombo('filterSalesCustomer', 'sales')" title="Hapus">&times;</button>
+                  <div class="filter-combo-dropdown" id="ddFilterSalesCustomer"></div>
+                </div>
+                <div class="filter-combo-wrap" id="wrapFilterSalesProject">
+                  <input type="text" id="filterSalesProject" class="filter-combo-input" placeholder="Nama Proyek" autocomplete="off"
+                         onfocus="openFilterComboDropdown(this, 'sales', 'project')"
+                         onclick="openFilterComboDropdown(this, 'sales', 'project')"
+                         oninput="handleFilterComboInput(this, 'sales', 'project')">
+                  <button type="button" class="filter-combo-clear" onclick="clearFilterCombo('filterSalesProject', 'sales')" title="Hapus">&times;</button>
+                  <div class="filter-combo-dropdown" id="ddFilterSalesProject"></div>
+                </div>
+              </div>
+
               <div class="compact-filter-row-bottom">
                 <span class="compact-period-label">
                   <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                  Periode Tgl:
+                  Pilih Tanggal:
                 </span>
                 <div class="compact-date-pair">
-                  <span class="compact-date-sub">Dari</span>
-                  <input type="date" id="filterSalesStartDate" class="filter-date-input" onchange="renderAllTables()" title="Dari Tanggal">
-                  <span class="compact-date-sub">Sampai</span>
-                  <input type="date" id="filterSalesEndDate" class="filter-date-input" onchange="renderAllTables()" title="Sampai Tanggal">
+                  <input type="date" id="filterSalesDate" class="filter-date-input" onchange="syncFilterDatePlaceholderStates(); renderAllTables();" title="Pilih Tanggal">
                 </div>
                 <div class="compact-filter-actions">
                   <button type="button" class="btn-reset-filter" onclick="resetSalesFilters()" title="Reset Filter">
@@ -7845,7 +8103,7 @@
 
           </div>
 
-          <!-- FILTER BAGAN ESTIMATOR: ESTIMATOR, SALES, STATUS, PERIODE TANGGAL (Compact Blue Gradient) -->
+          <!-- FILTER BAGAN ESTIMATOR: ESTIMATOR, SALES, STATUS, NAMA CUSTOMER, NAMA PROYEK, PILIH TANGGAL -->
           <div class="unified-filter-bar compact-filter-bar">
             <div class="compact-filter-grid">
               <div class="compact-filter-row-top">
@@ -7873,16 +8131,32 @@
                 </select>
               </div>
 
+              <div class="compact-filter-row-mid">
+                <div class="filter-combo-wrap" id="wrapFilterEstimatorCustomer">
+                  <input type="text" id="filterEstimatorCustomer" class="filter-combo-input" placeholder="Nama Customer" autocomplete="off"
+                         onfocus="openFilterComboDropdown(this, 'estimator', 'customer')"
+                         onclick="openFilterComboDropdown(this, 'estimator', 'customer')"
+                         oninput="handleFilterComboInput(this, 'estimator', 'customer')">
+                  <button type="button" class="filter-combo-clear" onclick="clearFilterCombo('filterEstimatorCustomer', 'estimator')" title="Hapus">&times;</button>
+                  <div class="filter-combo-dropdown" id="ddFilterEstimatorCustomer"></div>
+                </div>
+                <div class="filter-combo-wrap" id="wrapFilterEstimatorProject">
+                  <input type="text" id="filterEstimatorProject" class="filter-combo-input" placeholder="Nama Proyek" autocomplete="off"
+                         onfocus="openFilterComboDropdown(this, 'estimator', 'project')"
+                         onclick="openFilterComboDropdown(this, 'estimator', 'project')"
+                         oninput="handleFilterComboInput(this, 'estimator', 'project')">
+                  <button type="button" class="filter-combo-clear" onclick="clearFilterCombo('filterEstimatorProject', 'estimator')" title="Hapus">&times;</button>
+                  <div class="filter-combo-dropdown" id="ddFilterEstimatorProject"></div>
+                </div>
+              </div>
+
               <div class="compact-filter-row-bottom">
                 <span class="compact-period-label">
                   <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                  Periode Tgl:
+                  Pilih Tanggal:
                 </span>
                 <div class="compact-date-pair">
-                  <span class="compact-date-sub">Dari</span>
-                  <input type="date" id="filterEstimatorStartDate" class="filter-date-input" onchange="renderAllTables()" title="Dari Tanggal">
-                  <span class="compact-date-sub">Sampai</span>
-                  <input type="date" id="filterEstimatorEndDate" class="filter-date-input" onchange="renderAllTables()" title="Sampai Tanggal">
+                  <input type="date" id="filterEstimatorDate" class="filter-date-input" onchange="syncFilterDatePlaceholderStates(); renderAllTables();" title="Pilih Tanggal">
                 </div>
                 <div class="compact-filter-actions">
                   <button type="button" class="btn-reset-filter" onclick="resetEstimatorFilters()" title="Reset Filter">
@@ -7907,6 +8181,7 @@
                   <th>Pilih Estimator</th>
                   <th>Tanggal Estimasi Pengerjaan</th>
                   <th>Tanggal Pengerjaan Selesai</th>
+                  <th>Revisi Desain (0)</th>
                   <th>Revisi Desain (1)</th>
                   <th>Revisi Desain (2)</th>
                   <th>Revisi Desain (3)</th>
@@ -7933,7 +8208,7 @@
              ================================================================== -->
         <section class="page-tab-pane" id="pane-bagan-rosa">
           
-          <!-- FILTER BAGAN ADMIN KONTRAK: SALES, STATUS PENAWARAN, PERIODE TANGGAL (Compact Blue Gradient) -->
+          <!-- FILTER BAGAN ADMIN KONTRAK: SALES, STATUS PENAWARAN, NAMA CUSTOMER, NAMA PROYEK, PILIH TANGGAL -->
           <div class="unified-filter-bar compact-filter-bar">
             <div class="compact-filter-grid">
               <div class="compact-filter-row-top">
@@ -7953,16 +8228,32 @@
                 </select>
               </div>
 
+              <div class="compact-filter-row-mid">
+                <div class="filter-combo-wrap" id="wrapFilterRosaCustomer">
+                  <input type="text" id="filterRosaCustomer" class="filter-combo-input" placeholder="Nama Customer" autocomplete="off"
+                         onfocus="openFilterComboDropdown(this, 'rosa', 'customer')"
+                         onclick="openFilterComboDropdown(this, 'rosa', 'customer')"
+                         oninput="handleFilterComboInput(this, 'rosa', 'customer')">
+                  <button type="button" class="filter-combo-clear" onclick="clearFilterCombo('filterRosaCustomer', 'rosa')" title="Hapus">&times;</button>
+                  <div class="filter-combo-dropdown" id="ddFilterRosaCustomer"></div>
+                </div>
+                <div class="filter-combo-wrap" id="wrapFilterRosaProject">
+                  <input type="text" id="filterRosaProject" class="filter-combo-input" placeholder="Nama Proyek" autocomplete="off"
+                         onfocus="openFilterComboDropdown(this, 'rosa', 'project')"
+                         onclick="openFilterComboDropdown(this, 'rosa', 'project')"
+                         oninput="handleFilterComboInput(this, 'rosa', 'project')">
+                  <button type="button" class="filter-combo-clear" onclick="clearFilterCombo('filterRosaProject', 'rosa')" title="Hapus">&times;</button>
+                  <div class="filter-combo-dropdown" id="ddFilterRosaProject"></div>
+                </div>
+              </div>
+
               <div class="compact-filter-row-bottom">
                 <span class="compact-period-label">
                   <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                  Periode Tgl:
+                  Pilih Tanggal:
                 </span>
                 <div class="compact-date-pair">
-                  <span class="compact-date-sub">Dari</span>
-                  <input type="date" id="filterRosaStartDate" class="filter-date-input" onchange="renderAllTables()" title="Dari Tanggal">
-                  <span class="compact-date-sub">Sampai</span>
-                  <input type="date" id="filterRosaEndDate" class="filter-date-input" onchange="renderAllTables()" title="Sampai Tanggal">
+                  <input type="date" id="filterRosaDate" class="filter-date-input" onchange="syncFilterDatePlaceholderStates(); renderAllTables();" title="Pilih Tanggal">
                 </div>
                 <div class="compact-filter-actions">
                   <button type="button" class="btn-reset-filter" onclick="resetRosaFilters()" title="Reset Filter">
@@ -8438,7 +8729,7 @@
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                   Upload Dokumen
                 </button>
-                <input type="file" id="fileSlot1" style="display:none;" multiple accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 1)">
+                <input type="file" id="fileSlot1" style="display:none;" multiple accept="image/*,.pdf,.xls,.xlsx,.csv,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 1)">
                 <input type="hidden" id="extraImg1" value="">
                 <div class="upload-slot-fileinfo" id="slotFileInfo1"></div>
               </div>
@@ -8453,7 +8744,7 @@
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                   Upload Dokumen
                 </button>
-                <input type="file" id="fileSlot2" style="display:none;" multiple accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 2)">
+                <input type="file" id="fileSlot2" style="display:none;" multiple accept="image/*,.pdf,.xls,.xlsx,.csv,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 2)">
                 <input type="hidden" id="extraImg2" value="">
                 <div class="upload-slot-fileinfo" id="slotFileInfo2"></div>
               </div>
@@ -8468,7 +8759,7 @@
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                   Upload Dokumen
                 </button>
-                <input type="file" id="fileSlot3" style="display:none;" multiple accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 3)">
+                <input type="file" id="fileSlot3" style="display:none;" multiple accept="image/*,.pdf,.xls,.xlsx,.csv,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 3)">
                 <input type="hidden" id="extraImg3" value="">
                 <div class="upload-slot-fileinfo" id="slotFileInfo3"></div>
               </div>
@@ -8483,7 +8774,7 @@
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                   Upload Dokumen
                 </button>
-                <input type="file" id="fileSlot4" style="display:none;" multiple accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 4)">
+                <input type="file" id="fileSlot4" style="display:none;" multiple accept="image/*,.pdf,.xls,.xlsx,.csv,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 4)">
                 <input type="hidden" id="extraImg4" value="">
                 <div class="upload-slot-fileinfo" id="slotFileInfo4"></div>
               </div>
@@ -8498,7 +8789,7 @@
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                   Upload Dokumen
                 </button>
-                <input type="file" id="fileSlot5" style="display:none;" multiple accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 5)">
+                <input type="file" id="fileSlot5" style="display:none;" multiple accept="image/*,.pdf,.xls,.xlsx,.csv,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 5)">
                 <input type="hidden" id="extraImg5" value="">
                 <div class="upload-slot-fileinfo" id="slotFileInfo5"></div>
               </div>
@@ -8513,7 +8804,7 @@
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                   Upload Dokumen
                 </button>
-                <input type="file" id="fileSlot6" style="display:none;" multiple accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 6)">
+                <input type="file" id="fileSlot6" style="display:none;" multiple accept="image/*,.pdf,.xls,.xlsx,.csv,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 6)">
                 <input type="hidden" id="extraImg6" value="">
                 <div class="upload-slot-fileinfo" id="slotFileInfo6"></div>
               </div>
@@ -8528,7 +8819,7 @@
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                   Upload Dokumen
                 </button>
-                <input type="file" id="fileSlot7" style="display:none;" multiple accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 7)">
+                <input type="file" id="fileSlot7" style="display:none;" multiple accept="image/*,.pdf,.xls,.xlsx,.csv,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 7)">
                 <input type="hidden" id="extraImg7" value="">
                 <div class="upload-slot-fileinfo" id="slotFileInfo7"></div>
               </div>
@@ -8543,7 +8834,7 @@
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                   Upload Dokumen
                 </button>
-                <input type="file" id="fileSlot8" style="display:none;" multiple accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 8)">
+                <input type="file" id="fileSlot8" style="display:none;" multiple accept="image/*,.pdf,.xls,.xlsx,.csv,.dwg,.dxf,.zip,.rar,.doc,.docx" onchange="handleSlotFilePicked(this, 8)">
                 <input type="hidden" id="extraImg8" value="">
                 <div class="upload-slot-fileinfo" id="slotFileInfo8"></div>
               </div>
@@ -8806,67 +9097,83 @@
             <div class="form-help">Standar status awal baku: <strong>Masih Antrian Gambar</strong>. Pilihan lanjutan: <strong>Cek Kelengkapan Desain</strong>, <strong>Sedang Desain</strong>, <strong>Revisi Desain</strong>, atau <strong>Desain Selesai</strong>.</div>
           </div>
 
-          <!-- INPUT REVISI DESAIN 1 SAMPAI 8 DENGAN SYSTEM UPLOAD DOKUMEN -->
+          <!-- INPUT REVISI DESAIN 0 SAMPAI 8 DENGAN SYSTEM MULTI-UPLOAD DOKUMEN -->
           <div class="revision-box-container">
             <div style="font-size: 0.84rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.85rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem;">
-              <span>📁 Revisi Desain 1 sampai dengan Revisi Desain 8 (Sistem Upload Dokumen)</span>
-              <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 400;">Unggah dokumen PDF/DWG atau ketik keterangan</span>
+              <span>📁 Revisi Desain 0 sampai dengan Revisi Desain 8 (Sistem Multi-Upload Dokumen)</span>
+              <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 400;">Bisa pilih banyak file sekaligus (PDF, Excel, DWG, Gambar) di tiap slot</span>
+            </div>
+
+            <!-- Revisi Desain 0 -->
+            <div class="revision-upload-row">
+              <strong style="font-size: 0.78rem; color: var(--text-main);">Revisi Desain 0:</strong>
+              <input type="file" id="estFileRev0" class="form-control" multiple accept=".pdf,.xls,.xlsx,.csv,.dwg,.dxf,.doc,.docx,.png,.jpg,.jpeg,.webp,.zip,.rar" onchange="handleRevDocUpload(this, 0)">
+              <input type="text" class="form-control" id="estInputRev0" placeholder="Link / Keterangan Revisi 0 (opsional)">
+              <div class="rev-slot-files-list" id="estRevFilesList0"></div>
             </div>
 
             <!-- Revisi Desain 1 -->
             <div class="revision-upload-row">
               <strong style="font-size: 0.78rem; color: var(--text-main);">Revisi Desain 1:</strong>
-              <input type="file" class="form-control" accept=".pdf,.dwg,.dxf,.png,.jpg" onchange="handleRevDocUpload(this, 1)">
-              <input type="text" class="form-control" id="estInputRev1" placeholder="Nama Dokumen / Link Revisi 1">
+              <input type="file" id="estFileRev1" class="form-control" multiple accept=".pdf,.xls,.xlsx,.csv,.dwg,.dxf,.doc,.docx,.png,.jpg,.jpeg,.webp,.zip,.rar" onchange="handleRevDocUpload(this, 1)">
+              <input type="text" class="form-control" id="estInputRev1" placeholder="Link / Keterangan Revisi 1 (opsional)">
+              <div class="rev-slot-files-list" id="estRevFilesList1"></div>
             </div>
 
             <!-- Revisi Desain 2 -->
             <div class="revision-upload-row">
               <strong style="font-size: 0.78rem; color: var(--text-main);">Revisi Desain 2:</strong>
-              <input type="file" class="form-control" accept=".pdf,.dwg,.dxf,.png,.jpg" onchange="handleRevDocUpload(this, 2)">
-              <input type="text" class="form-control" id="estInputRev2" placeholder="Nama Dokumen / Link Revisi 2">
+              <input type="file" id="estFileRev2" class="form-control" multiple accept=".pdf,.xls,.xlsx,.csv,.dwg,.dxf,.doc,.docx,.png,.jpg,.jpeg,.webp,.zip,.rar" onchange="handleRevDocUpload(this, 2)">
+              <input type="text" class="form-control" id="estInputRev2" placeholder="Link / Keterangan Revisi 2 (opsional)">
+              <div class="rev-slot-files-list" id="estRevFilesList2"></div>
             </div>
 
             <!-- Revisi Desain 3 -->
             <div class="revision-upload-row">
               <strong style="font-size: 0.78rem; color: var(--text-main);">Revisi Desain 3:</strong>
-              <input type="file" class="form-control" accept=".pdf,.dwg,.dxf,.png,.jpg" onchange="handleRevDocUpload(this, 3)">
-              <input type="text" class="form-control" id="estInputRev3" placeholder="Nama Dokumen / Link Revisi 3">
+              <input type="file" id="estFileRev3" class="form-control" multiple accept=".pdf,.xls,.xlsx,.csv,.dwg,.dxf,.doc,.docx,.png,.jpg,.jpeg,.webp,.zip,.rar" onchange="handleRevDocUpload(this, 3)">
+              <input type="text" class="form-control" id="estInputRev3" placeholder="Link / Keterangan Revisi 3 (opsional)">
+              <div class="rev-slot-files-list" id="estRevFilesList3"></div>
             </div>
 
             <!-- Revisi Desain 4 -->
             <div class="revision-upload-row">
               <strong style="font-size: 0.78rem; color: var(--text-main);">Revisi Desain 4:</strong>
-              <input type="file" class="form-control" accept=".pdf,.dwg,.dxf,.png,.jpg" onchange="handleRevDocUpload(this, 4)">
-              <input type="text" class="form-control" id="estInputRev4" placeholder="Nama Dokumen / Link Revisi 4">
+              <input type="file" id="estFileRev4" class="form-control" multiple accept=".pdf,.xls,.xlsx,.csv,.dwg,.dxf,.doc,.docx,.png,.jpg,.jpeg,.webp,.zip,.rar" onchange="handleRevDocUpload(this, 4)">
+              <input type="text" class="form-control" id="estInputRev4" placeholder="Link / Keterangan Revisi 4 (opsional)">
+              <div class="rev-slot-files-list" id="estRevFilesList4"></div>
             </div>
 
             <!-- Revisi Desain 5 -->
             <div class="revision-upload-row">
               <strong style="font-size: 0.78rem; color: var(--text-main);">Revisi Desain 5:</strong>
-              <input type="file" class="form-control" accept=".pdf,.dwg,.dxf,.png,.jpg" onchange="handleRevDocUpload(this, 5)">
-              <input type="text" class="form-control" id="estInputRev5" placeholder="Nama Dokumen / Link Revisi 5">
+              <input type="file" id="estFileRev5" class="form-control" multiple accept=".pdf,.xls,.xlsx,.csv,.dwg,.dxf,.doc,.docx,.png,.jpg,.jpeg,.webp,.zip,.rar" onchange="handleRevDocUpload(this, 5)">
+              <input type="text" class="form-control" id="estInputRev5" placeholder="Link / Keterangan Revisi 5 (opsional)">
+              <div class="rev-slot-files-list" id="estRevFilesList5"></div>
             </div>
 
             <!-- Revisi Desain 6 -->
             <div class="revision-upload-row">
               <strong style="font-size: 0.78rem; color: var(--text-main);">Revisi Desain 6:</strong>
-              <input type="file" class="form-control" accept=".pdf,.dwg,.dxf,.png,.jpg" onchange="handleRevDocUpload(this, 6)">
-              <input type="text" class="form-control" id="estInputRev6" placeholder="Nama Dokumen / Link Revisi 6">
+              <input type="file" id="estFileRev6" class="form-control" multiple accept=".pdf,.xls,.xlsx,.csv,.dwg,.dxf,.doc,.docx,.png,.jpg,.jpeg,.webp,.zip,.rar" onchange="handleRevDocUpload(this, 6)">
+              <input type="text" class="form-control" id="estInputRev6" placeholder="Link / Keterangan Revisi 6 (opsional)">
+              <div class="rev-slot-files-list" id="estRevFilesList6"></div>
             </div>
 
             <!-- Revisi Desain 7 -->
             <div class="revision-upload-row">
               <strong style="font-size: 0.78rem; color: var(--text-main);">Revisi Desain 7:</strong>
-              <input type="file" class="form-control" accept=".pdf,.dwg,.dxf,.png,.jpg" onchange="handleRevDocUpload(this, 7)">
-              <input type="text" class="form-control" id="estInputRev7" placeholder="Nama Dokumen / Link Revisi 7">
+              <input type="file" id="estFileRev7" class="form-control" multiple accept=".pdf,.xls,.xlsx,.csv,.dwg,.dxf,.doc,.docx,.png,.jpg,.jpeg,.webp,.zip,.rar" onchange="handleRevDocUpload(this, 7)">
+              <input type="text" class="form-control" id="estInputRev7" placeholder="Link / Keterangan Revisi 7 (opsional)">
+              <div class="rev-slot-files-list" id="estRevFilesList7"></div>
             </div>
 
             <!-- Revisi Desain 8 -->
             <div class="revision-upload-row">
               <strong style="font-size: 0.78rem; color: var(--text-main);">Revisi Desain 8:</strong>
-              <input type="file" class="form-control" accept=".pdf,.dwg,.dxf,.png,.jpg" onchange="handleRevDocUpload(this, 8)">
-              <input type="text" class="form-control" id="estInputRev8" placeholder="Nama Dokumen / Link Revisi 8">
+              <input type="file" id="estFileRev8" class="form-control" multiple accept=".pdf,.xls,.xlsx,.csv,.dwg,.dxf,.doc,.docx,.png,.jpg,.jpeg,.webp,.zip,.rar" onchange="handleRevDocUpload(this, 8)">
+              <input type="text" class="form-control" id="estInputRev8" placeholder="Link / Keterangan Revisi 8 (opsional)">
+              <div class="rev-slot-files-list" id="estRevFilesList8"></div>
             </div>
           </div>
 
@@ -10430,8 +10737,13 @@
           if (remoteItem.estimatorName && remoteItem.estimatorName !== '(Belum dipilih)') target.estimatorName = remoteItem.estimatorName;
           if (remoteEstStart) target.estimateStartDate = remoteEstStart;
           if (remoteEstEnd) target.estimateEndDate = remoteEstEnd;
-          for (var r = 1; r <= 8; r++) {
-            if (remoteItem['revGambar' + r]) target['revGambar' + r] = remoteItem['revGambar' + r];
+          for (var r = 0; r <= 8; r++) {
+            if (remoteItem['revGambar' + r] !== undefined) {
+              var pendingClearedRev = Array.isArray(target._pendingClearedRevSlots) ? target._pendingClearedRevSlots : [];
+              if (!pendingClearedRev.includes(r)) {
+                target['revGambar' + r] = remoteItem['revGambar' + r] || '';
+              }
+            }
           }
           if (remoteItem.estimatorNotes && remoteItem.estimatorNotes !== '-') target.estimatorNotes = remoteItem.estimatorNotes;
           if (Array.isArray(remoteItem.estimatorNotesHistory)) {
@@ -10490,6 +10802,7 @@
             estimatorName: remoteItem.estimatorName || '',
             estimateStartDate: remoteEstStart,
             estimateEndDate: remoteEstEnd,
+            revGambar0: remoteItem.revGambar0 || '',
             revGambar1: remoteItem.revGambar1 || '',
             revGambar2: remoteItem.revGambar2 || '',
             revGambar3: remoteItem.revGambar3 || '',
@@ -12282,6 +12595,29 @@
     // ==========================================================================
     // FILTER DATABASE BERDASARKAN HAK AKSES PENGGUNA (RBAC)
     // ==========================================================================
+    function parseUploadDateTimeMs(dtStr) {
+      const p = (typeof parseAnyDate === 'function') ? parseAnyDate(dtStr) : null;
+      if (!p) return 0;
+      return new Date(Number(p.y) || 2026, (Number(p.m) || 1) - 1, Number(p.d) || 1, Number(p.hh) || 0, Number(p.mm) || 0, Number(p.ss) || 0).getTime();
+    }
+
+    function sortProjectsAscending(list) {
+      if (!Array.isArray(list)) return [];
+      return list.slice().sort(function(a, b) {
+        const seqA = (typeof extractQueueSeqNumber === 'function') ? extractQueueSeqNumber(a && a.queueCode) : 0;
+        const seqB = (typeof extractQueueSeqNumber === 'function') ? extractQueueSeqNumber(b && b.queueCode) : 0;
+        if (seqA !== seqB) {
+          if (seqA === 0) return 1;
+          if (seqB === 0) return -1;
+          return seqA - seqB;
+        }
+        const tA = parseUploadDateTimeMs(a && a.uploadDateTime);
+        const tB = parseUploadDateTimeMs(b && b.uploadDateTime);
+        if (tA !== tB) return tA - tB;
+        return String((a && a.queueCode) || '').localeCompare(String((b && b.queueCode) || ''));
+      });
+    }
+
     function getAccessibleDatabase() {
       if (!currentUser) {
         let savedAuth = null;
@@ -12295,9 +12631,126 @@
           } catch(e) {}
         }
       }
-      if (!currentUser) return Array.isArray(projectDatabase) ? projectDatabase : [];
-      // Sales dan Estimator dapat melihat seluruh database gambar proyek
-      return Array.isArray(projectDatabase) ? projectDatabase : [];
+      const list = Array.isArray(projectDatabase) ? projectDatabase : [];
+      return sortProjectsAscending(list);
+    }
+
+    // ==========================================================================
+    // SEARCHABLE AUTOCOMPLETE FILTER (NAMA CUSTOMER & NAMA PROYEK)
+    // ==========================================================================
+    function closeAllFilterComboDropdowns(exceptWrap) {
+      document.querySelectorAll('.filter-combo-dropdown.open').forEach(function(dd) {
+        if (exceptWrap && exceptWrap.contains(dd)) return;
+        dd.classList.remove('open');
+      });
+    }
+
+    if (!window.__filterComboOutsideBound) {
+      window.__filterComboOutsideBound = true;
+      document.addEventListener('click', function(ev) {
+        const wrap = ev.target && ev.target.closest ? ev.target.closest('.filter-combo-wrap') : null;
+        closeAllFilterComboDropdowns(wrap);
+      });
+    }
+
+    function getFilterSuggestionsList(menuType, fieldType) {
+      let data = getAccessibleDatabase();
+      if (currentUser && currentUser.role === 'sales' && currentUser.salesName) {
+        data = data.filter(d => isSalesNameMatch(d.salesName, currentUser.salesName));
+      }
+      if (menuType === 'rosa') {
+        data = data.filter(d => getStatusBucket(d.status) === 'desain_selesai');
+      }
+      const key = (fieldType === 'customer') ? 'customerName' : 'projectName';
+      const seen = new Map();
+      data.forEach(function(item) {
+        const raw = String((item && item[key]) || '').trim();
+        if (!raw || raw === '-') return;
+        const low = raw.toLowerCase();
+        if (!seen.has(low)) seen.set(low, raw);
+      });
+      return Array.from(seen.values()).sort(function(a, b) {
+        return a.localeCompare(b, 'id', { sensitivity: 'base' });
+      });
+    }
+
+    function openFilterComboDropdown(inputEl, menuType, fieldType) {
+      if (!inputEl) return;
+      const wrap = inputEl.closest('.filter-combo-wrap');
+      if (!wrap) return;
+      const dd = wrap.querySelector('.filter-combo-dropdown');
+      if (!dd) return;
+      closeAllFilterComboDropdowns(wrap);
+
+      const query = String(inputEl.value || '').trim().toLowerCase();
+      wrap.classList.toggle('has-value', query.length > 0);
+      const allItems = getFilterSuggestionsList(menuType, fieldType);
+      const matched = query ? allItems.filter(v => v.toLowerCase().includes(query)) : allItems;
+
+      if (matched.length === 0) {
+        dd.innerHTML = `<div class="filter-combo-empty">Belum ada data ${fieldType === 'customer' ? 'customer' : 'proyek'} yang cocok</div>`;
+      } else {
+        dd.innerHTML = matched.map(function(val) {
+          const safeDisplay = escapeHtml(val);
+          const safeAttr = val.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+          const isActive = (query && val.toLowerCase() === query) ? ' active' : '';
+          return `<div class="filter-combo-option${isActive}" onmousedown="event.preventDefault(); selectFilterComboOption('${inputEl.id}', '${safeAttr}', '${menuType}')">${safeDisplay}</div>`;
+        }).join('');
+      }
+      dd.classList.add('open');
+    }
+
+    function handleFilterComboInput(inputEl, menuType, fieldType) {
+      openFilterComboDropdown(inputEl, menuType, fieldType);
+      if (menuType === 'dashboard') {
+        applyDashboardUnifiedFilter();
+      } else {
+        renderAllTables();
+      }
+    }
+
+    function selectFilterComboOption(inputId, value, menuType) {
+      const inp = document.getElementById(inputId);
+      if (inp) {
+        inp.value = value;
+        const wrap = inp.closest('.filter-combo-wrap');
+        if (wrap) {
+          wrap.classList.toggle('has-value', Boolean(value && value.trim()));
+          const dd = wrap.querySelector('.filter-combo-dropdown');
+          if (dd) dd.classList.remove('open');
+        }
+      }
+      if (menuType === 'dashboard') {
+        applyDashboardUnifiedFilter();
+      } else {
+        renderAllTables();
+      }
+    }
+
+    function clearFilterCombo(inputId, menuType) {
+      const inp = document.getElementById(inputId);
+      if (inp) {
+        inp.value = '';
+        const wrap = inp.closest('.filter-combo-wrap');
+        if (wrap) {
+          wrap.classList.remove('has-value');
+          const dd = wrap.querySelector('.filter-combo-dropdown');
+          if (dd) dd.classList.remove('open');
+        }
+      }
+      if (menuType === 'dashboard') {
+        applyDashboardUnifiedFilter();
+      } else {
+        renderAllTables();
+      }
+    }
+
+    function matchesCustomerAndProjectFilter(item, customerQuery, projectQuery) {
+      const cq = String(customerQuery || '').trim().toLowerCase();
+      const pq = String(projectQuery || '').trim().toLowerCase();
+      if (cq && !String((item && item.customerName) || '').toLowerCase().includes(cq)) return false;
+      if (pq && !String((item && item.projectName) || '').toLowerCase().includes(pq)) return false;
+      return true;
     }
 
     // ==========================================================================
@@ -12344,17 +12797,22 @@
       const lockedSales = (isSalesUser && currentUser.salesName) ? currentUser.salesName : '';
       const fSales = lockedSales || (document.getElementById('recentFilterSales')?.value || currentDashboardSales || '');
       const fStatus = document.getElementById('recentFilterStatus')?.value || '';
+      const fCustomer = document.getElementById('recentFilterCustomer')?.value || '';
+      const fProject = document.getElementById('recentFilterProject')?.value || '';
 
       let filteredData = baseData;
       if (fSales && fSales.trim() !== '') {
         filteredData = filteredData.filter(d => isSalesNameMatch(d.salesName, fSales));
       }
 
-      // Filter Periode Tanggal Dashboard (Dari Tanggal s/d Sampai Tanggal)
-      const dStart = document.getElementById('dashFilterStartDate')?.value || '';
-      const dEnd = document.getElementById('dashFilterEndDate')?.value || '';
-      if (dStart || dEnd) {
-        filteredData = filteredData.filter(item => matchesDateRange(item, dStart, dEnd));
+      if (fCustomer.trim() || fProject.trim()) {
+        filteredData = filteredData.filter(item => matchesCustomerAndProjectFilter(item, fCustomer, fProject));
+      }
+
+      // Filter Pilih Tanggal Dashboard
+      const fDate = document.getElementById('dashFilterDate')?.value || '';
+      if (fDate) {
+        filteredData = filteredData.filter(item => matchesSingleDate(item, fDate));
       }
 
       // Filter Status Pengerjaan (Mengikuti filter di bawah Aktivitas Proyek agar data keseluruhan ikut terfilter)
@@ -12393,18 +12851,12 @@
       document.getElementById('descFinishSelesai').textContent = `Proyek berstatus Desain Selesai${salesSuffix}`;
       document.getElementById('descPenawaranTerbit').textContent = `Data Admin Kontrak diambil dari Desain Selesai${salesSuffix}`;
 
-      // Update Subtitle Aktivitas Terkini dengan Keterangan Periode Tanggal & Status
+      // Update Subtitle Aktivitas Terkini dengan Keterangan Tanggal, Customer, Proyek & Status
       let filterNote = '';
-      if (dStart && dEnd) {
-        filterNote += ` (Periode: ${dStart} s/d ${dEnd})`;
-      } else if (dStart) {
-        filterNote += ` (Mulai: ${dStart})`;
-      } else if (dEnd) {
-        filterNote += ` (Sampai: ${dEnd})`;
-      }
-      if (fStatus) {
-        filterNote += ` • Status: ${fStatus}`;
-      }
+      if (fCustomer.trim()) filterNote += ` • Customer: ${fCustomer.trim()}`;
+      if (fProject.trim()) filterNote += ` • Proyek: ${fProject.trim()}`;
+      if (fDate) filterNote += ` • Tanggal: ${formatDateDMY(fDate, fDate)}`;
+      if (fStatus) filterNote += ` • Status: ${fStatus}`;
 
       document.getElementById('recentProjectsTitle').innerHTML = `
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
@@ -12426,16 +12878,14 @@
       if (bRosa) bRosa.textContent = baseData.filter(d => getStatusBucket(d.status) === 'desain_selesai').length;
     }
 
-    // Handler Filter Periode Tanggal Dashboard
+    // Handler Filter Tanggal Dashboard
     function applyDashboardDateFilter() {
       applyDashboardUnifiedFilter();
     }
 
     function resetDashboardDateFilter() {
-      const s = document.getElementById('dashFilterStartDate');
-      const e = document.getElementById('dashFilterEndDate');
-      if (s) s.value = '';
-      if (e) e.value = '';
+      const d = document.getElementById('dashFilterDate');
+      if (d) d.value = '';
       syncFilterDatePlaceholderStates();
       applyDashboardUnifiedFilter();
     }
@@ -12448,6 +12898,13 @@
     }
 
     // Helper Pencocokan Tanggal Tunggal & Rentang Periode Tanggal
+    function matchesSingleDate(item, fDate) {
+      if (!fDate) return true;
+      const uDate = getItemDateYMD(item);
+      if (uDate) return uDate === fDate;
+      return matchesDate(item, fDate);
+    }
+
     function matchesDate(item, fDate) {
       if (!fDate) return true;
       const u = toInputDateYMD(item.uploadDateTime);
@@ -12471,32 +12928,38 @@
     }
 
     function resetRecentTableFilters() {
-      const s = document.getElementById('dashFilterStartDate');
-      const e = document.getElementById('dashFilterEndDate');
+      const d = document.getElementById('dashFilterDate');
       const salesEl = document.getElementById('recentFilterSales');
       const statEl = document.getElementById('recentFilterStatus');
-      if (s) s.value = '';
-      if (e) e.value = '';
+      const custEl = document.getElementById('recentFilterCustomer');
+      const projEl = document.getElementById('recentFilterProject');
+      if (d) d.value = '';
+      if (custEl) { custEl.value = ''; custEl.closest('.filter-combo-wrap')?.classList.remove('has-value'); }
+      if (projEl) { projEl.value = ''; projEl.closest('.filter-combo-wrap')?.classList.remove('has-value'); }
       if (salesEl) {
         salesEl.value = (currentUser && currentUser.role === 'sales') ? (currentUser.salesName || '') : '';
       }
       if (statEl) statEl.value = '';
       currentDashboardSales = (currentUser && currentUser.role === 'sales') ? (currentUser.salesName || '') : '';
+      closeAllFilterComboDropdowns();
       syncFilterDatePlaceholderStates();
       applyDashboardUnifiedFilter();
     }
 
     function resetSalesFilters() {
-      const sEl = document.getElementById('filterSalesStartDate');
-      const eEl = document.getElementById('filterSalesEndDate');
+      const dEl = document.getElementById('filterSalesDate');
       const salesEl = document.getElementById('filterSalesName');
       const statEl = document.getElementById('filterStatusSales');
-      if (sEl) sEl.value = '';
-      if (eEl) eEl.value = '';
+      const custEl = document.getElementById('filterSalesCustomer');
+      const projEl = document.getElementById('filterSalesProject');
+      if (dEl) dEl.value = '';
+      if (custEl) { custEl.value = ''; custEl.closest('.filter-combo-wrap')?.classList.remove('has-value'); }
+      if (projEl) { projEl.value = ''; projEl.closest('.filter-combo-wrap')?.classList.remove('has-value'); }
       if (salesEl) {
         salesEl.value = (currentUser && currentUser.role === 'sales') ? (currentUser.salesName || '') : '';
       }
       if (statEl) statEl.value = '';
+      closeAllFilterComboDropdowns();
       syncFilterDatePlaceholderStates();
       renderAllTables();
     }
@@ -12504,16 +12967,19 @@
     function resetEstimatorFilters() {
       const estEl = document.getElementById('filterEstimatorName');
       const salesEl = document.getElementById('filterEstimatorSales');
-      const sEl = document.getElementById('filterEstimatorStartDate');
-      const eEl = document.getElementById('filterEstimatorEndDate');
+      const dEl = document.getElementById('filterEstimatorDate');
       const statEl = document.getElementById('filterEstimatorStatus');
+      const custEl = document.getElementById('filterEstimatorCustomer');
+      const projEl = document.getElementById('filterEstimatorProject');
       if (estEl) estEl.value = '';
       if (salesEl) {
         salesEl.value = (currentUser && currentUser.role === 'sales') ? (currentUser.salesName || '') : '';
       }
-      if (sEl) sEl.value = '';
-      if (eEl) eEl.value = '';
+      if (dEl) dEl.value = '';
+      if (custEl) { custEl.value = ''; custEl.closest('.filter-combo-wrap')?.classList.remove('has-value'); }
+      if (projEl) { projEl.value = ''; projEl.closest('.filter-combo-wrap')?.classList.remove('has-value'); }
       if (statEl) statEl.value = '';
+      closeAllFilterComboDropdowns();
       syncFilterDatePlaceholderStates();
       renderAllTables();
     }
@@ -12521,8 +12987,9 @@
     function resetRosaFilters() {
       const statEl = document.getElementById('filterStatusRosa');
       const salesEl = document.getElementById('filterRosaSales');
-      const sEl = document.getElementById('filterRosaStartDate');
-      const eEl = document.getElementById('filterRosaEndDate');
+      const dEl = document.getElementById('filterRosaDate');
+      const custEl = document.getElementById('filterRosaCustomer');
+      const projEl = document.getElementById('filterRosaProject');
       if (statEl) statEl.value = '';
       if (salesEl) {
         if (currentUser && currentUser.role === 'sales') {
@@ -12531,8 +12998,10 @@
           salesEl.value = '';
         }
       }
-      if (sEl) sEl.value = '';
-      if (eEl) eEl.value = '';
+      if (dEl) dEl.value = '';
+      if (custEl) { custEl.value = ''; custEl.closest('.filter-combo-wrap')?.classList.remove('has-value'); }
+      if (projEl) { projEl.value = ''; projEl.closest('.filter-combo-wrap')?.classList.remove('has-value'); }
+      closeAllFilterComboDropdowns();
       syncFilterDatePlaceholderStates();
       renderAllTables();
     }
@@ -14347,7 +14816,7 @@
         }).join('');
 
         let slotsHtml = '';
-        for (let i = 1; i <= 8; i++) {
+        for (let i = 0; i <= 8; i++) {
           const curName = item['revGambar' + i] || '';
           slotsHtml += `
             <div class="chat-tautkan-slot-card">
@@ -14355,7 +14824,7 @@
               <input type="text" class="chat-tautkan-slot-name" id="chatTautkanRevText${i}" value="${escapeHtml(curName)}" placeholder="Belum ada file">
               <label class="chat-tautkan-file-btn">
                 <span>Pilih File</span>
-                <input type="file" id="chatTautkanRevFile${i}" accept=".pdf,.dwg,.dxf,.png,.jpg,.jpeg" style="display:none;" onchange="handleChatTautkanFilePick(this, 'rev_${i}', { revIndex: ${i}, slotIndex: ${i}, fieldKey: 'revGambar${i}' }, 'chatTautkanRevText${i}')">
+                <input type="file" id="chatTautkanRevFile${i}" accept=".pdf,.xls,.xlsx,.csv,.dwg,.dxf,.doc,.docx,.png,.jpg,.jpeg" style="display:none;" onchange="handleChatTautkanFilePick(this, 'rev_${i}', { revIndex: ${i}, slotIndex: ${i}, fieldKey: 'revGambar${i}' }, 'chatTautkanRevText${i}')">
               </label>
             </div>
           `;
@@ -14552,7 +15021,7 @@
           summaryLines.push('Status Desain: ' + newSt);
           hasChanges = true;
         }
-        for (let i = 1; i <= 8; i++) {
+        for (let i = 0; i <= 8; i++) {
           const inp = document.getElementById('chatTautkanRevText' + i);
           const v = inp ? inp.value.trim() : '';
           if (inp && v !== String(item['revGambar' + i] || '').trim()) {
@@ -14877,7 +15346,7 @@
         if (tautkanPayload.role === 'admin') {
           if (u.estimatorName !== undefined) item.estimatorName = u.estimatorName;
           if (u.status) item.status = normalizeEstimatorStatusValue(u.status);
-          for (let i = 1; i <= 8; i++) {
+          for (let i = 0; i <= 8; i++) {
             if (u['revGambar' + i] !== undefined) item['revGambar' + i] = u['revGambar' + i];
           }
           revFilesList = Array.isArray(tautkanPayload.files) ? tautkanPayload.files : [];
@@ -15096,7 +15565,7 @@
         html += detailRow('Pilih Estimator', row.estimatorName ? `<strong>${row.estimatorName}</strong>` : '-');
         html += detailRow('Tanggal Estimasi Pengerjaan', formatDateDMY(row.estimateStartDate, '-'));
         html += detailRow('Tanggal Pengerjaan Selesai', row.estimateEndDate ? formatDateDMY(row.estimateEndDate) : '<em style="color:#94a3b8">Proses...</em>');
-        for (let i = 1; i <= 8; i++) {
+        for (let i = 0; i <= 8; i++) {
           html += detailRow(`Revisi Desain (${i})`, renderRevisionBadge(row['revGambar' + i], i, row.id, 'revGambar'));
         }
         html += detailRow('Catatan Desain Estimator', unwrapTdHtml(renderNotesHistoryCell(row, 'estimator')));
@@ -15147,7 +15616,7 @@
           html += detailRow('Pilih Estimator', row.estimatorName ? `<strong>${row.estimatorName}</strong>` : '-');
           html += detailRow('Tanggal Mulai Estimasi', formatDateDMY(row.estimateStartDate, '-'));
           html += detailRow('Tanggal Pengerjaan Selesai (Estimator)', row.estimateEndDate ? formatDateDMY(row.estimateEndDate) : '<em style="color:#94a3b8">Proses...</em>');
-          for (let i = 1; i <= 8; i++) {
+          for (let i = 0; i <= 8; i++) {
             html += detailRow(`Revisi Desain ${i}`, renderRevisionBadge(row['revGambar' + i], i, row.id, 'revGambar'));
           }
           html += detailRow('Catatan Desain Estimator', unwrapTdHtml(renderNotesHistoryCell(row, 'estimator')));
@@ -15168,13 +15637,13 @@
       openModal('modalProjectDetail');
     }
 
-    // Render Tabel Aktivitas Proyek & Antrian Gambar Terkini (33 Kolom Lengkap)
+    // Render Tabel Aktivitas Proyek & Antrian Gambar Terkini (34 Kolom Lengkap)
     function renderDashboardRecentTable(dataList) {
       const tbody = document.getElementById('dashboardRecentTbody');
       tbody.innerHTML = '';
 
       if (dataList.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="33" style="text-align:center; padding: 2rem; color: #94a3b8;">Belum ada aktivitas proyek pada antrian ini</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="34" style="text-align:center; padding: 2rem; color: #94a3b8;">Belum ada aktivitas proyek pada antrian ini</td></tr>`;
         applyFreezeColumnOffsets();
         return;
       }
@@ -15210,6 +15679,7 @@
             <td>${row.estimatorName ? `<strong>${row.estimatorName}</strong>` : ''}</td>
             <td>${formatDateDMY(row.estimateStartDate, '-')}</td>
             <td>${row.estimateEndDate ? formatDateDMY(row.estimateEndDate) : '<em style="color:#94a3b8">Proses...</em>'}</td>
+            <td>${renderRevisionBadge(row.revGambar0, 0, row.id, 'revGambar')}</td>
             <td>${renderRevisionBadge(row.revGambar1, 1, row.id, 'revGambar')}</td>
             <td>${renderRevisionBadge(row.revGambar2, 2, row.id, 'revGambar')}</td>
             <td>${renderRevisionBadge(row.revGambar3, 3, row.id, 'revGambar')}</td>
@@ -15332,25 +15802,28 @@
       const lockedSalesName = (isSalesUser && currentUser.salesName) ? currentUser.salesName : '';
 
       // 1. Data untuk GAMBAR SALES
-      const fSalesStart = document.getElementById('filterSalesStartDate')?.value || '';
-      const fSalesEnd = document.getElementById('filterSalesEndDate')?.value || '';
+      const fSalesDate = document.getElementById('filterSalesDate')?.value || '';
       const fSalesName = lockedSalesName || (document.getElementById('filterSalesName')?.value || '');
       const fSalesStatus = document.getElementById('filterStatusSales')?.value || '';
+      const fSalesCustomer = document.getElementById('filterSalesCustomer')?.value || '';
+      const fSalesProject = document.getElementById('filterSalesProject')?.value || '';
 
       const salesList = baseData.filter(item => {
         const mSearch = matchesSearch(item);
         const mSales = !fSalesName || isSalesNameMatch(item.salesName, fSalesName);
         const mStatus = !fSalesStatus || (getStatusBucket(item.status) === getStatusBucket(fSalesStatus));
-        const mDate = matchesDateRange(item, fSalesStart, fSalesEnd);
-        return mSearch && mSales && mStatus && mDate;
+        const mDate = matchesSingleDate(item, fSalesDate);
+        const mCustProj = matchesCustomerAndProjectFilter(item, fSalesCustomer, fSalesProject);
+        return mSearch && mSales && mStatus && mDate && mCustProj;
       });
 
       // 2. Data untuk BAGAN ESTIMATOR
       const fEstName = document.getElementById('filterEstimatorName')?.value || '';
       const fEstSales = lockedSalesName || (document.getElementById('filterEstimatorSales')?.value || '');
-      const fEstStart = document.getElementById('filterEstimatorStartDate')?.value || '';
-      const fEstEnd = document.getElementById('filterEstimatorEndDate')?.value || '';
+      const fEstDate = document.getElementById('filterEstimatorDate')?.value || '';
       const fEstStatus = document.getElementById('filterEstimatorStatus')?.value || '';
+      const fEstCustomer = document.getElementById('filterEstimatorCustomer')?.value || '';
+      const fEstProject = document.getElementById('filterEstimatorProject')?.value || '';
 
       const estimatorList = baseData.filter(item => {
         const mSearch = matchesSearch(item);
@@ -15359,24 +15832,27 @@
           (fEstName.includes('Setiawan') && item.estimatorName.includes('Setiawan'))
         ));
         const mSales = !fEstSales || isSalesNameMatch(item.salesName, fEstSales);
-        const mDate = matchesDateRange(item, fEstStart, fEstEnd);
+        const mDate = matchesSingleDate(item, fEstDate);
         const mStatus = !fEstStatus || (getStatusBucket(item.status) === getStatusBucket(fEstStatus));
-        return mSearch && mEst && mSales && mDate && mStatus;
+        const mCustProj = matchesCustomerAndProjectFilter(item, fEstCustomer, fEstProject);
+        return mSearch && mEst && mSales && mDate && mStatus && mCustProj;
       });
 
       // 3. Data untuk BAGAN ADMIN KONTRAK (Hanya menampilkan data berstatus Desain Selesai)
       const fRosaStatus = document.getElementById('filterStatusRosa')?.value || '';
       const fRosaSales = lockedSalesName || (document.getElementById('filterRosaSales')?.value || '');
-      const fRosaStart = document.getElementById('filterRosaStartDate')?.value || '';
-      const fRosaEnd = document.getElementById('filterRosaEndDate')?.value || '';
+      const fRosaDate = document.getElementById('filterRosaDate')?.value || '';
+      const fRosaCustomer = document.getElementById('filterRosaCustomer')?.value || '';
+      const fRosaProject = document.getElementById('filterRosaProject')?.value || '';
 
       const rosaList = baseData.filter(item => {
         if (getStatusBucket(item.status) !== 'desain_selesai') return false;
         const mSearch = matchesSearch(item);
         const mStatus = !fRosaStatus || item.quoteStatus === fRosaStatus;
         const mSales = !fRosaSales || isSalesNameMatch(item.salesName, fRosaSales);
-        const mDate = matchesDateRange(item, fRosaStart, fRosaEnd);
-        return mSearch && mStatus && mSales && mDate;
+        const mDate = matchesSingleDate(item, fRosaDate);
+        const mCustProj = matchesCustomerAndProjectFilter(item, fRosaCustomer, fRosaProject);
+        return mSearch && mStatus && mSales && mDate && mCustProj;
       });
 
       const canEditSales = Boolean(currentUser && currentUser.role === 'sales');
@@ -15425,7 +15901,7 @@
               <td>
                 <div style="display: flex; gap: 0.4rem;">
                   <button class="btn btn-secondary btn-sm" onclick="editSalesData('${row.id}')" title="Edit Perubahan (Undo & Redo)">Edit</button>
-                  <button class="btn btn-secondary btn-sm" onclick="promptDeleteProject('${row.id}')" style="color:var(--danger);" title="Hapus Data (Perlu Kode 123456)">Hapus</button>
+                  <button class="btn btn-secondary btn-sm" onclick="promptDeleteProject('${row.id}')" style="color:var(--danger);" title="Hapus Data">Hapus</button>
                 </div>
               </td>
             ` : ''}
@@ -15434,11 +15910,11 @@
         });
       }
 
-      // 2. Render Tabel BAGAN ESTIMATOR (Dengan Skop Pengerjaan Material, Project Material & Chat Terhubung)
+      // 2. Render Tabel BAGAN ESTIMATOR (Dengan Revisi Desain 0 s/d 8, Skop Material, Project Material & Chat Terhubung)
       const estTbody = document.getElementById('estimatorTableTbody');
       estTbody.innerHTML = '';
       if (estimatorList.length === 0) {
-        estTbody.innerHTML = `<tr><td colspan="${canManageEstimator ? 21 : 20}" style="text-align:center; padding: 2.5rem; color: #94a3b8; font-weight:600;">Belum ada data antrian pada bagan estimator</td></tr>`;
+        estTbody.innerHTML = `<tr><td colspan="${canManageEstimator ? 22 : 21}" style="text-align:center; padding: 2.5rem; color: #94a3b8; font-weight:600;">Belum ada data antrian pada bagan estimator</td></tr>`;
       } else {
         estimatorList.forEach(row => {
           estTbody.innerHTML += `
@@ -15453,6 +15929,7 @@
             <td>${row.estimatorName ? `<strong>${row.estimatorName}</strong>` : ''}</td>
             <td>${formatDateDMY(row.estimateStartDate, '-')}</td>
             <td>${row.estimateEndDate ? formatDateDMY(row.estimateEndDate) : '<em style="color:#94a3b8">Proses...</em>'}</td>
+            <td>${renderRevisionBadge(row.revGambar0, 0, row.id, 'revGambar')}</td>
             <td>${renderRevisionBadge(row.revGambar1, 1, row.id, 'revGambar')}</td>
             <td>${renderRevisionBadge(row.revGambar2, 2, row.id, 'revGambar')}</td>
             <td>${renderRevisionBadge(row.revGambar3, 3, row.id, 'revGambar')}</td>
@@ -15543,25 +16020,149 @@
       return '<span style="color:#94a3b8; font-size:0.64rem;">(Otomatis Drive)</span>';
     }
 
-    function renderExtraImgPill(val, idx, rowId) {
-      if (val && String(val).trim() !== '') {
-        return `<span class="extra-img-pill has-file" onclick="viewExtraImage('${rowId}', ${idx})" title="${escapeXML(val)}">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
-          Gbr-(${idx})
-        </span>`;
+    // --- MULTI-FILE SLOT PARSER & FORMAT BADGE HELPERS (PDF di atas, Excel di bawah, dst) ---
+    function inferFileNameFromDocUrl(url) {
+      const s = String(url || '').trim();
+      if (!s) return '';
+      try {
+        const mApi = s.match(/[?&]f=([^&]+)/i);
+        if (mApi && mApi[1]) return decodeURIComponent(mApi[1]);
+        const clean = s.split('?')[0].split('#')[0];
+        const seg = clean.split('/').pop() || '';
+        if (seg && seg.includes('.') && seg.length < 140) return decodeURIComponent(seg);
+      } catch (e) {}
+      return '';
+    }
+
+    function getDocTypeBadgeMeta(name, url) {
+      const combined = (String(name || '') + ' ' + String(inferFileNameFromDocUrl(url) || '')).toLowerCase();
+      if (/\.pdf(\b|$|\?)/.test(combined)) {
+        return { type: 'pdf', label: 'PDF', icon: '📄', cls: 'doc-pill-pdf', order: 1 };
       }
-      return `<span class="extra-img-pill empty">-</span>`;
+      if (/\.(png|jpe?g|webp|gif|bmp|svg)(\b|$|\?)/.test(combined)) {
+        return { type: 'image', label: 'Gambar', icon: '🖼️', cls: 'doc-pill-img', order: 2 };
+      }
+      if (/\.(dwg|dxf)(\b|$|\?)/.test(combined)) {
+        return { type: 'cad', label: 'CAD', icon: '📐', cls: 'doc-pill-cad', order: 3 };
+      }
+      if (/\.(docx?|rtf)(\b|$|\?)/.test(combined)) {
+        return { type: 'word', label: 'Word', icon: '📝', cls: 'doc-pill-word', order: 4 };
+      }
+      if (/\.(xlsx?|csv)(\b|$|\?)/.test(combined)) {
+        return { type: 'excel', label: 'Excel', icon: '📊', cls: 'doc-pill-excel', order: 5 };
+      }
+      if (/\.(zip|rar|7z)(\b|$|\?)/.test(combined)) {
+        return { type: 'archive', label: 'ZIP', icon: '🗜️', cls: 'doc-pill-file', order: 6 };
+      }
+      return { type: 'file', label: '', icon: '📎', cls: 'doc-pill-file', order: 7 };
+    }
+
+    function parseSlotDocEntries(rawVal) {
+      if (!rawVal) return [];
+      const lines = String(rawVal).split(/\r?\n/);
+      const entries = [];
+      lines.forEach(function(rawLine) {
+        const line = rawLine.trim();
+        if (!line || line === '-') return;
+        let name = '';
+        let url = '';
+        const pipeIdx = line.indexOf('|http');
+        if (pipeIdx > 0) {
+          name = line.slice(0, pipeIdx).trim();
+          url = line.slice(pipeIdx + 1).trim();
+        } else if (/^https?:\/\//i.test(line)) {
+          url = line;
+          name = inferFileNameFromDocUrl(line);
+        } else {
+          const urlMatch = line.match(/https?:\/\/[^\s\|\)\;]+/);
+          if (urlMatch) {
+            url = urlMatch[0];
+            name = line.replace(url, '').replace(/\|/g, '').trim() || inferFileNameFromDocUrl(url);
+          } else {
+            name = line;
+            url = '';
+          }
+        }
+        const meta = getDocTypeBadgeMeta(name, url);
+        entries.push({ raw: line, name: name, url: url, meta: meta });
+      });
+      // Urutkan stabil berdasarkan tipe format: PDF di atas, lalu Gambar/CAD/Word, lalu Excel di bawah
+      return entries
+        .map(function(e, i) { return { e: e, i: i }; })
+        .sort(function(a, b) {
+          if (a.e.meta.order !== b.e.meta.order) return a.e.meta.order - b.e.meta.order;
+          return a.i - b.i;
+        })
+        .map(function(x) { return x.e; });
+    }
+
+    function mergeSlotDocStrings(existingStr, newEntryStr) {
+      const lines = [];
+      const seen = new Set();
+      const addLine = function(raw) {
+        const t = String(raw || '').trim();
+        if (!t || t === '-') return;
+        const urlMatch = t.match(/https?:\/\/[^\s\|\)\;]+/);
+        const key = urlMatch ? urlMatch[0] : t.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        lines.push(t);
+      };
+      if (existingStr) {
+        String(existingStr).split(/\r?\n/).forEach(addLine);
+      }
+      if (Array.isArray(newEntryStr)) {
+        newEntryStr.forEach(addLine);
+      } else if (newEntryStr) {
+        String(newEntryStr).split(/\r?\n/).forEach(addLine);
+      }
+      return lines.join('\n');
+    }
+
+    function formatDocPillDisplayText(entry, fallbackPrefix, countInSlot, entryIdx) {
+      const meta = entry.meta || getDocTypeBadgeMeta(entry.name, entry.url);
+      if (meta.label) {
+        const shortName = entry.name ? entry.name.replace(/\.[^.]+$/, '') : '';
+        const clipped = shortName.length > 14 ? (shortName.slice(0, 12) + '…') : shortName;
+        if (countInSlot > 1 || clipped) {
+          return `${meta.icon} ${meta.label}${clipped ? ' · ' + clipped : ''}`;
+        }
+        return `${meta.icon} ${meta.label} (${fallbackPrefix})`;
+      }
+      if (entry.name && !/^https?:\/\//i.test(entry.name)) {
+        const clipped = entry.name.length > 16 ? (entry.name.slice(0, 14) + '…') : entry.name;
+        return `${meta.icon} ${clipped}`;
+      }
+      return countInSlot > 1 ? `${fallbackPrefix} #${entryIdx + 1}` : fallbackPrefix;
+    }
+
+    function renderExtraImgPill(val, idx, rowId) {
+      const entries = parseSlotDocEntries(val);
+      if (entries.length === 0) {
+        return `<span class="extra-img-pill empty">-</span>`;
+      }
+      const pills = entries.map(function(entry, eIdx) {
+        const meta = entry.meta;
+        const label = formatDocPillDisplayText(entry, `Gbr-(${idx})`, entries.length, eIdx);
+        const tip = escapeXML(entry.name || entry.url || `Gbr-(${idx})`);
+        return `<span class="extra-img-pill has-file ${meta.cls}" onclick="viewExtraImage('${rowId}', ${idx}, ${eIdx})" title="Klik untuk pratinjau & unduh: ${tip}">${escapeHtml(label)}</span>`;
+      }).join('');
+      return `<div class="multi-doc-cell-stack">${pills}</div>`;
     }
 
     function renderRevisionBadge(val, idx, rowId, fieldPrefix = 'revGambar') {
-      if (val && String(val).trim() !== '') {
-        const clickAttr = rowId ? `onclick="viewRevisionDoc('${rowId}', ${idx}, '${fieldPrefix}')" style="cursor:pointer;"` : '';
-        return `<span class="extra-img-pill has-file" ${clickAttr} title="Klik untuk pratinjau & unduh: ${escapeXML(val)}">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          Rev-${idx}
-        </span>`;
+      const entries = parseSlotDocEntries(val);
+      if (entries.length === 0) {
+        return `<span class="extra-img-pill empty">-</span>`;
       }
-      return `<span class="extra-img-pill empty">-</span>`;
+      const pills = entries.map(function(entry, eIdx) {
+        const meta = entry.meta;
+        const label = formatDocPillDisplayText(entry, `Rev-${idx}`, entries.length, eIdx);
+        const tip = escapeXML(entry.name || entry.url || `Rev-${idx}`);
+        const clickAttr = rowId ? `onclick="viewRevisionDoc('${rowId}', ${idx}, '${fieldPrefix}', ${eIdx})" style="cursor:pointer;"` : '';
+        return `<span class="extra-img-pill has-file ${meta.cls}" ${clickAttr} title="Klik untuk pratinjau & unduh: ${tip}">${escapeHtml(label)}</span>`;
+      }).join('');
+      return `<div class="multi-doc-cell-stack">${pills}</div>`;
     }
 
     function renderFinalQuoteBadge(val, rowId) {
@@ -16211,19 +16812,34 @@
         if (recordOrId.id) keys.push(recordOrId.id);
         if (recordOrId.queueCode) keys.push(recordOrId.queueCode);
       }
+      const fNameKey = fileObj.name ? (fieldKey + '::' + String(fileObj.name).trim().toLowerCase()) : '';
       keys.forEach(k => {
         if (!localPreviewFilesMap[k]) localPreviewFilesMap[k] = {};
-        localPreviewFilesMap[k][fieldKey] = fileObj;
+        if (!localPreviewFilesMap[k][fieldKey]) {
+          localPreviewFilesMap[k][fieldKey] = fileObj;
+        }
+        if (fNameKey) {
+          localPreviewFilesMap[k][fNameKey] = fileObj;
+        }
       });
     }
 
-    function getLocalPreviewFile(project, fieldKey) {
+    function getLocalPreviewFile(project, fieldKey, entryName) {
       if (!project || !fieldKey) return null;
-      if (project.id && localPreviewFilesMap[project.id] && localPreviewFilesMap[project.id][fieldKey]) {
-        return localPreviewFilesMap[project.id][fieldKey];
+      const tryKeys = [];
+      if (project.id) tryKeys.push(project.id);
+      if (project.queueCode) tryKeys.push(project.queueCode);
+      const exactSub = entryName ? (fieldKey + '::' + String(entryName).trim().toLowerCase()) : '';
+      for (let i = 0; i < tryKeys.length; i++) {
+        const bucket = localPreviewFilesMap[tryKeys[i]];
+        if (!bucket) continue;
+        if (exactSub && bucket[exactSub]) return bucket[exactSub];
       }
-      if (project.queueCode && localPreviewFilesMap[project.queueCode] && localPreviewFilesMap[project.queueCode][fieldKey]) {
-        return localPreviewFilesMap[project.queueCode][fieldKey];
+      if (!entryName) {
+        for (let i = 0; i < tryKeys.length; i++) {
+          const bucket = localPreviewFilesMap[tryKeys[i]];
+          if (bucket && bucket[fieldKey]) return bucket[fieldKey];
+        }
       }
       return null;
     }
@@ -16269,11 +16885,11 @@
     function extractUrlFromValue(rawVal) {
       if (!rawVal) return '';
       const s = String(rawVal).trim();
-      const match = s.match(/https?:\/\/[^\s\)\;]+/);
+      const match = s.match(/https?:\/\/[^\s\|\)\;]+/);
       return match ? match[0] : '';
     }
 
-    function openInAppDriveViewer(type, projectId, fileIdx, fileName, fieldKeyOverride) {
+    function openInAppDriveViewer(type, projectId, fileIdx, fileName, fieldKeyOverride, entryIdx) {
       const p = projectDatabase.find(x => x.id === projectId);
       if (!p) return;
 
@@ -16286,16 +16902,24 @@
         fieldKey = 'extraImg' + fileIdx;
       }
 
-      const rawVal = (fieldKey && p[fieldKey]) ? p[fieldKey] : (fileName || '');
-      const localFile = fieldKey ? getLocalPreviewFile(p, fieldKey) : null;
-      const detectedUrl = extractUrlFromValue(rawVal) || (p.driveLink && !fieldKey ? extractUrlFromValue(p.driveLink) : '');
+      const fullRawVal = (fieldKey && p[fieldKey]) ? p[fieldKey] : (fileName || '');
+      const parsedEntries = parseSlotDocEntries(fullRawVal);
+      const targetEntry = (parsedEntries.length > 0)
+        ? (parsedEntries[Number(entryIdx) || 0] || parsedEntries[0])
+        : null;
+
+      const entryName = (targetEntry && targetEntry.name) ? targetEntry.name : (fileName || '');
+      const rawVal = (targetEntry && targetEntry.raw) ? targetEntry.raw : fullRawVal;
+      const localFile = fieldKey ? (getLocalPreviewFile(p, fieldKey, entryName) || (parsedEntries.length <= 1 ? getLocalPreviewFile(p, fieldKey) : null)) : null;
+      const detectedUrl = (targetEntry && targetEntry.url) || extractUrlFromValue(rawVal) || (p.driveLink && !fieldKey ? extractUrlFromValue(p.driveLink) : '');
       const driveId = extractGoogleDriveFileId(detectedUrl);
 
       activeInAppViewerState = {
         project: p,
         fieldKey: fieldKey,
         fileIdx: fileIdx,
-        rawVal: rawVal || fileName || 'Dokumen-Proyek.pdf',
+        entryIdx: Number(entryIdx) || 0,
+        rawVal: entryName || rawVal || fileName || 'Dokumen-Proyek.pdf',
         url: detectedUrl,
         driveId: driveId,
         localFile: localFile
@@ -16309,12 +16933,12 @@
       if (titleEl) titleEl.textContent = `${p.queueCode} - ${p.projectName}`;
       if (subEl) subEl.textContent = `Customer: ${p.customerName} | Sales: ${p.salesName} | Status: ${p.status}`;
       if (badgeEl) badgeEl.textContent = p.queueCode || 'PROYEK';
-      if (metaEl) metaEl.textContent = (localFile && localFile.name) || rawVal || fileName || 'Dokumen Proyek';
+      if (metaEl) metaEl.textContent = (localFile && localFile.name) || entryName || rawVal || fileName || 'Dokumen Proyek';
 
       const panePdf = document.getElementById('inAppPanePdf');
       if (panePdf) panePdf.style.display = 'block';
 
-      renderInAppPdf(p, fileIdx, rawVal, fieldKey);
+      renderInAppPdf(p, fileIdx, entryName || rawVal, fieldKey);
       resetInAppViewerZoom();
       openModal('modalDriveInAppViewer');
     }
@@ -16329,10 +16953,11 @@
       if (!container) return;
 
       const state = activeInAppViewerState || {};
-      const localFile = state.localFile || (fieldKey ? getLocalPreviewFile(p, fieldKey) : null);
+      const localFile = state.localFile || (fieldKey ? getLocalPreviewFile(p, fieldKey, rawVal) : null);
       const url = state.url || extractUrlFromValue(rawVal);
       const driveId = state.driveId || extractGoogleDriveFileId(url);
-      const displayName = (localFile && localFile.name) || rawVal || 'Dokumen.pdf';
+      const displayName = (localFile && localFile.name) || state.rawVal || rawVal || 'Dokumen.pdf';
+      const meta = getDocTypeBadgeMeta(displayName, url);
 
       if (localFile && localFile.base64) {
         const mime = (localFile.mimeType || '').toLowerCase();
@@ -16362,9 +16987,9 @@
         const anyBlobUrl = dataUrlToBlobUrl(localFile.base64, localFile.mimeType);
         container.innerHTML = `
           <div class="in-app-preview-stage" style="width:100%; min-height:420px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1rem; padding:2rem; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; text-align:center;">
-            <div style="font-size:3rem;">📄</div>
+            <div style="font-size:3rem;">${meta.icon || '📄'}</div>
             <div style="font-size:1.05rem; font-weight:800; color:#0f172a;">${escapeHtml(displayName)}</div>
-            <div style="font-size:0.84rem; color:#475569;">Berkas siap diunduh langsung ke perangkat Anda. Klik tombol <strong>Unduh Berkas</strong> di bawah.</div>
+            <div style="font-size:0.84rem; color:#475569;">Berkas ${escapeHtml(meta.label || 'dokumen')} siap diunduh langsung ke perangkat Anda. Klik tombol <strong>Unduh Berkas</strong> di bawah.</div>
             <a href="${anyBlobUrl}" download="${escapeHtml(displayName)}" class="btn btn-success btn-sm">Unduh ${escapeHtml(displayName)}</a>
           </div>
         `;
@@ -16382,11 +17007,24 @@
       }
 
       if (url) {
-        const lowerUrl = url.toLowerCase();
-        if (/\.(png|jpe?g|gif|webp|bmp|svg)(\?|$)/.test(lowerUrl)) {
+        const lowerCheck = (url + ' ' + displayName).toLowerCase();
+        if (/\.(png|jpe?g|gif|webp|bmp|svg)(\?|&|$|\s)/.test(lowerCheck)) {
           container.innerHTML = `
             <div class="in-app-preview-stage" style="width:100%; height:100%; min-height:520px; display:flex; align-items:center; justify-content:center; padding:1rem; background:#0f172a; border-radius:10px; overflow:auto;">
               <img id="inAppActiveImage" src="${escapeHtml(url)}" alt="${escapeHtml(displayName)}" style="max-width:100%; max-height:68vh; object-fit:contain; border-radius:6px; transform:scale(${inAppViewerZoom}); transform-origin:center; transition:transform 0.15s ease;">
+            </div>
+          `;
+        } else if (/\.(xlsx?|csv|docx?|dwg|dxf|zip|rar)(\?|&|$|\s)/.test(lowerCheck)) {
+          const dlHref = url + (url.includes('?') ? '&dl=1' : '?dl=1');
+          container.innerHTML = `
+            <div class="in-app-preview-stage" style="width:100%; min-height:420px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1rem; padding:2rem; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; text-align:center;">
+              <div style="font-size:3rem;">${meta.icon || '📊'}</div>
+              <div style="font-size:1.05rem; font-weight:800; color:#0f172a;">${escapeHtml(displayName)}</div>
+              <div style="font-size:0.84rem; color:#475569; max-width:460px;">Berkas format <strong>${escapeHtml(meta.label || 'Dokumen')}</strong> tersimpan di server &amp; siap diunduh / dibuka di aplikasi perangkat Anda.</div>
+              <div style="display:flex; gap:0.6rem; flex-wrap:wrap; justify-content:center;">
+                <a href="${escapeHtml(dlHref)}" download="${escapeHtml(displayName)}" class="btn btn-success btn-sm">⬇️ Unduh ${escapeHtml(displayName)}</a>
+                <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Buka Tab Baru</a>
+              </div>
             </div>
           `;
         } else {
@@ -16410,10 +17048,10 @@
 
       container.innerHTML = `
         <div class="in-app-preview-stage" style="width:100%; min-height:420px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.85rem; padding:2rem; background:#f8fafc; border:1px dashed #94a3b8; border-radius:12px; text-align:center;">
-          <div style="font-size:2.6rem;">📄</div>
+          <div style="font-size:2.6rem;">${meta.icon || '📄'}</div>
           <div style="font-size:1rem; font-weight:800; color:#0f172a;">${escapeHtml(displayName)}</div>
           <div style="font-size:0.83rem; color:#475569; max-width:520px; line-height:1.5;">
-            Pratinjau dokumen langsung membutuhkan tautan Google Drive yang valid atau file PDF/Gambar yang diunggah di sesi ini. Anda dapat mengunduh ringkasan berkas melalui tombol <strong>Unduh Berkas</strong> atau menyinkronkan Spreadsheet setelah upload selesai.
+            Pratinjau dokumen langsung membutuhkan tautan Google Drive yang valid atau file yang diunggah di sesi ini. Anda dapat menyinkronkan ulang atau mengunduh berkas setelah upload selesai.
           </div>
         </div>
       `;
@@ -16736,15 +17374,17 @@
       
       for (let i = 1; i <= 8; i++) {
         const val = snap['extraImg' + i] || '';
-        document.getElementById('extraImg' + i).value = val;
-        const statusEl = document.getElementById('slotStatus' + i);
-        const infoEl = document.getElementById('slotFileInfo' + i);
-        if (val) {
-          if (statusEl) { statusEl.textContent = 'Dokumen Tersedia'; statusEl.classList.add('has-file'); }
-          if (infoEl) infoEl.innerHTML = `<span title="${val}">📄 ${val}</span> <button type="button" class="upload-slot-remove-btn" onclick="removeSlotFile(${i})">&times;</button>`;
+        if (typeof slotExistingEntries !== 'undefined') {
+          slotExistingEntries[i] = parseSlotDocEntries(val).map(e => e.raw);
+        }
+        if (typeof slotPendingFiles !== 'undefined') {
+          slotPendingFiles[i] = [];
+        }
+        if (typeof renderSalesSlotUI === 'function') {
+          renderSalesSlotUI(i);
         } else {
-          if (statusEl) { statusEl.textContent = 'Belum ada dokumen'; statusEl.classList.remove('has-file'); }
-          if (infoEl) infoEl.innerHTML = '';
+          const hid = document.getElementById('extraImg' + i);
+          if (hid) hid.value = val;
         }
       }
       isApplyingHistory = false;
@@ -16816,30 +17456,38 @@
 
     // ==========================================================================
     // FORM SALES LOGIC & HELPER FUNCTIONS
-    // Format Kode Antrian: APS-RN20270001 (Rini), APS-PU20270001 (Priyo), APS-SM20270001 (Samuel)
+    // Format Kode Antrian Baru: P270001 (Priyo Utomo), R270001 (Rini Eldiarty), S270001 (Samuel)
     // Sesuai siapa cepat mengisi formulir gambar
     // ==========================================================================
     function getSalesQueuePrefix(salesName) {
       const s = (salesName || '').trim().toLowerCase();
-      if (s.includes('rini')) return 'APS-RN2027';
-      if (s.includes('priyo')) return 'APS-PU2027';
-      if (s.includes('samuel')) return 'APS-SM2027';
-      return 'APS-SL2027';
+      if (s.includes('rini')) return 'R27';
+      if (s.includes('priyo')) return 'P27';
+      if (s.includes('samuel')) return 'S27';
+      return 'L27';
     }
 
     function normalizeQueueCodeTo2027(codeStr, salesName) {
       const str = String(codeStr || '').trim();
       if (!str || str === '-') return str;
-      if (/^APS-(?:RN|PU|SM|SL|GN)20\d{2}\d{4,}$/i.test(str)) {
-        return str.toUpperCase();
+      const newMatch = str.match(/^([PRSLG])27(\d{1,6})$/i);
+      if (newMatch) {
+        return newMatch[1].toUpperCase() + '27' + String(parseInt(newMatch[2], 10) || 1).padStart(4, '0');
       }
-      const legacy = str.match(/^(APS-(?:RN|PU|SM|SL|GN))(\d{1,6})$/i);
+      const mapTagToPrefix = function(tag) {
+        const t = String(tag || '').toUpperCase();
+        if (t === 'RN') return 'R27';
+        if (t === 'PU') return 'P27';
+        if (t === 'SM') return 'S27';
+        return 'L27';
+      };
+      const legacy2027 = str.match(/^APS-(RN|PU|SM|SL|GN)20\d{2}(\d{1,6})$/i);
+      if (legacy2027) {
+        return mapTagToPrefix(legacy2027[1]) + String(parseInt(legacy2027[2], 10) || 1).padStart(4, '0');
+      }
+      const legacy = str.match(/^APS-(RN|PU|SM|SL|GN)-?(\d{1,6})$/i);
       if (legacy) {
-        return legacy[1].toUpperCase() + '2027' + String(parseInt(legacy[2], 10)).padStart(4, '0');
-      }
-      const dashed = str.match(/^(APS-(?:RN|PU|SM|SL|GN))-(\d{1,6})$/i);
-      if (dashed) {
-        return dashed[1].toUpperCase() + '2027' + String(parseInt(dashed[2], 10)).padStart(4, '0');
+        return mapTagToPrefix(legacy[1]) + String(parseInt(legacy[2], 10) || 1).padStart(4, '0');
       }
       if (salesName && /^APS-\d{1,6}$/i.test(str)) {
         const seq = str.replace(/\D+/g, '');
@@ -16851,7 +17499,12 @@
     function extractQueueSeqNumber(codeStr) {
       const str = String(codeStr || '').trim();
       if (!str || str === '-') return 0;
-      const taggedMatch = str.match(/^[A-Za-z]+-[A-Za-z]+20\d{2}(\d+)$/);
+      const shortMatch = str.match(/^[A-Za-z]27(\d+)$/i);
+      if (shortMatch) {
+        const num = parseInt(shortMatch[1], 10);
+        return isNaN(num) ? 0 : num;
+      }
+      const taggedMatch = str.match(/^[A-Za-z]+-[A-Za-z]+20\d{2}(\d+)$/i);
       if (taggedMatch) {
         const num = parseInt(taggedMatch[1], 10);
         return isNaN(num) ? 0 : num;
@@ -16885,7 +17538,7 @@
       let nextNum = getNextQueueNumber();
       let candidate = `${prefix}${String(nextNum).padStart(4, '0')}`;
       if (Array.isArray(projectDatabase)) {
-        const usedSet = new Set(projectDatabase.map(p => String((p && p.queueCode) || '').trim()).filter(Boolean));
+        const usedSet = new Set(projectDatabase.map(p => normalizeQueueCodeTo2027((p && p.queueCode) || '', p && p.salesName).trim()).filter(Boolean));
         while (usedSet.has(candidate)) {
           nextNum++;
           candidate = `${prefix}${String(nextNum).padStart(4, '0')}`;
@@ -16904,8 +17557,9 @@
       }
     }
 
-    // --- UPLOAD DOKUMEN GAMBAR 1 S/D 8 SLOTS (MENDUKUNG MULTI-FILE PDF/GAMBAR) ---
-    let slotFilesData = {};
+    // --- UPLOAD DOKUMEN GAMBAR 1 S/D 8 SLOTS (MULTI-FILE PER SLOT, TIDAK PINDAH KE SLOT LAIN) ---
+    let slotExistingEntries = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] };
+    let slotPendingFiles = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] };
     const pendingSlotReadPromises = new Set();
 
     function waitForPendingSlotFileReads() {
@@ -16962,61 +17616,117 @@
       });
     }
 
-    function assignSingleFileToSlot(file, targetIdx) {
-      const statusEl = document.getElementById('slotStatus' + targetIdx);
-      const infoEl = document.getElementById('slotFileInfo' + targetIdx);
-      const hiddenEl = document.getElementById('extraImg' + targetIdx);
+    function syncSalesSlotHiddenInput(idx) {
+      const hiddenEl = document.getElementById('extraImg' + idx);
+      if (!hiddenEl) return;
+      const existing = Array.isArray(slotExistingEntries[idx]) ? slotExistingEntries[idx] : [];
+      const pending = Array.isArray(slotPendingFiles[idx]) ? slotPendingFiles[idx] : [];
+      const combined = existing.concat(pending.map(f => f.name)).filter(Boolean);
+      hiddenEl.value = combined.join('\n');
+    }
 
-      if (hiddenEl) hiddenEl.value = file.name;
+    function renderSalesSlotUI(idx) {
+      const statusEl = document.getElementById('slotStatus' + idx);
+      const infoEl = document.getElementById('slotFileInfo' + idx);
+      const existing = Array.isArray(slotExistingEntries[idx]) ? slotExistingEntries[idx] : [];
+      const pending = Array.isArray(slotPendingFiles[idx]) ? slotPendingFiles[idx] : [];
+      const total = existing.length + pending.length;
+
+      syncSalesSlotHiddenInput(idx);
+
       if (statusEl) {
-        statusEl.textContent = 'Memproses berkas...';
-        statusEl.classList.add('has-file');
-      }
-      if (infoEl) {
-        infoEl.innerHTML = `
-          <span title="${file.name}">📄 ${file.name} (${(file.size / 1024).toFixed(1)} KB)</span>
-          <button type="button" class="upload-slot-remove-btn" onclick="removeSlotFile(${targetIdx})" title="Hapus berkas">&times;</button>
-        `;
+        if (total > 0) {
+          const isProcessing = pending.some(f => f.loading);
+          statusEl.textContent = isProcessing ? `Memproses (${total} berkas)...` : `${total} Dokumen Terpilih`;
+          statusEl.classList.add('has-file');
+        } else {
+          statusEl.textContent = 'Belum ada dokumen';
+          statusEl.classList.remove('has-file');
+        }
       }
 
-      const p = readSlotFileAsDataUrl(file).then(res => {
-        const finalName = (res.mimeType === 'image/jpeg' && !/\.(jpe?g)$/i.test(file.name))
-          ? file.name.replace(/\.[^.]+$/, '') + '.jpg'
-          : file.name;
-        if (hiddenEl) hiddenEl.value = finalName;
-        if (statusEl) {
-          statusEl.textContent = 'Dokumen Terpilih';
-          statusEl.classList.add('has-file');
-        }
-        if (infoEl) {
-          infoEl.innerHTML = `
-            <span title="${finalName}">📄 ${finalName} (${(res.size / 1024).toFixed(1)} KB)</span>
-            <button type="button" class="upload-slot-remove-btn" onclick="removeSlotFile(${targetIdx})" title="Hapus berkas">&times;</button>
-          `;
-        }
-        const fileDataObj = {
-          slotIndex: targetIdx,
-          name: finalName,
-          mimeType: res.mimeType || 'application/octet-stream',
-          size: res.size,
-          base64: res.base64
-        };
-        slotFilesData[targetIdx] = fileDataObj;
-        const activeEditId = document.getElementById('editSalesId')?.value || '';
-        const activeQCode = document.getElementById('salesInputQueue')?.value || '';
-        if (activeEditId) saveLocalPreviewFile(activeEditId, 'extraImg' + targetIdx, fileDataObj);
-        if (activeQCode) saveLocalPreviewFile(activeQCode, 'extraImg' + targetIdx, fileDataObj);
-        if (targetIdx === 1) {
-          currentUploadedBase64 = res.base64;
-        }
-        recordFormChange();
-      }).catch(err => {
-        console.warn('Gagal membaca berkas slot ' + targetIdx, err);
-        if (statusEl) statusEl.textContent = 'Gagal baca berkas';
-      }).finally(() => {
-        pendingSlotReadPromises.delete(p);
+      if (!infoEl) return;
+      if (total === 0) {
+        infoEl.innerHTML = '';
+        return;
+      }
+
+      const rowsHtml = [];
+      existing.forEach(function(rawLine, eIdx) {
+        const parsed = parseSlotDocEntries(rawLine)[0];
+        const dispName = (parsed && parsed.name) ? parsed.name : rawLine;
+        const meta = (parsed && parsed.meta) ? parsed.meta : getDocTypeBadgeMeta(dispName, '');
+        const badgeTxt = meta.label ? `[${meta.label}] ` : '';
+        rowsHtml.push(`
+          <div class="slot-file-item-row">
+            <span title="${escapeXML(dispName)}">${meta.icon} ${escapeHtml(badgeTxt + dispName)}</span>
+            <button type="button" class="upload-slot-remove-btn" onclick="removeSlotEntry(${idx}, 'existing', ${eIdx})" title="Hapus berkas ini">&times;</button>
+          </div>
+        `);
       });
-      pendingSlotReadPromises.add(p);
+
+      pending.forEach(function(fObj, pIdx) {
+        const meta = getDocTypeBadgeMeta(fObj.name, '');
+        const badgeTxt = meta.label ? `[${meta.label}] ` : '';
+        const sizeLabel = fObj.loading ? ' (memproses...)' : (fObj.size ? ` (${(fObj.size / 1024).toFixed(1)} KB)` : '');
+        rowsHtml.push(`
+          <div class="slot-file-item-row">
+            <span title="${escapeXML(fObj.name)}">${meta.icon} ${escapeHtml(badgeTxt + fObj.name + sizeLabel)}</span>
+            <button type="button" class="upload-slot-remove-btn" onclick="removeSlotEntry(${idx}, 'pending', ${pIdx})" title="Hapus berkas ini">&times;</button>
+          </div>
+        `);
+      });
+
+      infoEl.innerHTML = rowsHtml.join('');
+    }
+
+    function appendFilesToSalesSlot(fileList, targetIdx) {
+      if (!Array.isArray(slotPendingFiles[targetIdx])) slotPendingFiles[targetIdx] = [];
+      const filesArr = Array.from(fileList || []);
+      if (filesArr.length === 0) return;
+
+      filesArr.forEach(function(file) {
+        const pendingEntry = {
+          slotIndex: targetIdx,
+          name: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          size: file.size || 0,
+          base64: '',
+          loading: true
+        };
+        slotPendingFiles[targetIdx].push(pendingEntry);
+        renderSalesSlotUI(targetIdx);
+
+        const p = readSlotFileAsDataUrl(file).then(res => {
+          const finalName = (res.mimeType === 'image/jpeg' && !/\.(jpe?g)$/i.test(file.name))
+            ? file.name.replace(/\.[^.]+$/, '') + '.jpg'
+            : file.name;
+          pendingEntry.name = finalName;
+          pendingEntry.mimeType = res.mimeType || 'application/octet-stream';
+          pendingEntry.size = res.size;
+          pendingEntry.base64 = res.base64;
+          pendingEntry.loading = false;
+
+          const activeEditId = document.getElementById('editSalesId')?.value || '';
+          const activeQCode = document.getElementById('salesInputQueue')?.value || '';
+          if (activeEditId) saveLocalPreviewFile(activeEditId, 'extraImg' + targetIdx, pendingEntry);
+          if (activeQCode) saveLocalPreviewFile(activeQCode, 'extraImg' + targetIdx, pendingEntry);
+          if (targetIdx === 1 && !currentUploadedBase64) {
+            currentUploadedBase64 = res.base64;
+          }
+          renderSalesSlotUI(targetIdx);
+          recordFormChange();
+        }).catch(err => {
+          console.warn('Gagal membaca berkas slot ' + targetIdx, err);
+          pendingEntry.loading = false;
+          const idxPos = slotPendingFiles[targetIdx].indexOf(pendingEntry);
+          if (idxPos !== -1) slotPendingFiles[targetIdx].splice(idxPos, 1);
+          renderSalesSlotUI(targetIdx);
+        }).finally(() => {
+          pendingSlotReadPromises.delete(p);
+        });
+        pendingSlotReadPromises.add(p);
+      });
     }
 
     function triggerSlotUpload(idx) {
@@ -17026,63 +17736,40 @@
 
     function handleSlotFilePicked(input, idx) {
       if (!input || !input.files || input.files.length === 0) return;
-      const pickedFiles = Array.from(input.files);
-
-      // File pertama masuk ke slot yang diklik (idx)
-      assignSingleFileToSlot(pickedFiles[0], idx);
-
-      // Jika memilih lebih dari 1 file (misal beberapa PDF/gambar sekaligus), distribusikan ke slot kosong 1..8
-      if (pickedFiles.length > 1) {
-        const availableSlots = [];
-        for (let s = idx + 1; s <= 8; s++) {
-          const val = document.getElementById('extraImg' + s)?.value || '';
-          if (!val && !slotFilesData[s]) availableSlots.push(s);
-        }
-        for (let s = 1; s < idx; s++) {
-          const val = document.getElementById('extraImg' + s)?.value || '';
-          if (!val && !slotFilesData[s]) availableSlots.push(s);
-        }
-        let overflowCount = 0;
-        for (let f = 1; f < pickedFiles.length; f++) {
-          if (availableSlots.length > 0) {
-            const nextSlot = availableSlots.shift();
-            assignSingleFileToSlot(pickedFiles[f], nextSlot);
-          } else {
-            overflowCount++;
-          }
-        }
-        if (overflowCount > 0) {
-          alert(`Maksimal 8 dokumen per antrian gambar. ${overflowCount} file tambahan tidak dapat dimasukkan karena seluruh slot (1 s/d 8) sudah terisi.`);
-        }
-      }
+      // Semua file yang dipilih (1 file, multi-file, atau beberapa blok pilihan) tetap masuk ke slot idx ini saja
+      appendFilesToSalesSlot(input.files, idx);
       input.value = '';
+    }
+
+    function removeSlotEntry(idx, kind, itemIdx) {
+      if (kind === 'existing' && Array.isArray(slotExistingEntries[idx])) {
+        slotExistingEntries[idx].splice(itemIdx, 1);
+      } else if (kind === 'pending' && Array.isArray(slotPendingFiles[idx])) {
+        slotPendingFiles[idx].splice(itemIdx, 1);
+      }
+      renderSalesSlotUI(idx);
+      recordFormChange();
     }
 
     function removeSlotFile(idx) {
       const inp = document.getElementById('fileSlot' + idx);
       if (inp) inp.value = '';
-      const statusEl = document.getElementById('slotStatus' + idx);
-      const infoEl = document.getElementById('slotFileInfo' + idx);
-      const hiddenEl = document.getElementById('extraImg' + idx);
-
-      if (hiddenEl) hiddenEl.value = '';
-      if (statusEl) {
-        statusEl.textContent = 'Belum ada dokumen';
-        statusEl.classList.remove('has-file');
-      }
-      if (infoEl) infoEl.innerHTML = '';
-      if (slotFilesData[idx]) {
-        delete slotFilesData[idx];
-      }
+      slotExistingEntries[idx] = [];
+      slotPendingFiles[idx] = [];
       if (idx === 1) currentUploadedBase64 = null;
+      renderSalesSlotUI(idx);
       recordFormChange();
     }
 
     function resetUploadSlots() {
-      slotFilesData = {};
       for (let i = 1; i <= 8; i++) {
-        removeSlotFile(i);
+        const inp = document.getElementById('fileSlot' + i);
+        if (inp) inp.value = '';
+        slotExistingEntries[i] = [];
+        slotPendingFiles[i] = [];
+        renderSalesSlotUI(i);
       }
+      currentUploadedBase64 = null;
     }
 
     // --- KETERANGAN SUMBER GAMBAR (IC, Principle, Personal, PK, Lainnya) ---
@@ -17501,37 +18188,17 @@
       if (chkMatOnly) chkMatOnly.checked = pmVal.indexOf('Material Only') !== -1;
       if (hidProjectMat) hidProjectMat.value = pmVal;
 
-      // Populate 8 Slot Upload Dokumen
+      // Populate 8 Slot Upload Dokumen (mendukung multi-file per slot)
       currentUploadedBase64 = item.imageFile || null;
       window.__salesInitialExtraSlots = {};
       for (let i = 1; i <= 8; i++) {
         const val = item['extraImg' + i] || '';
         window.__salesInitialExtraSlots[i] = val;
-        const statusEl = document.getElementById('slotStatus' + i);
-        const infoEl = document.getElementById('slotFileInfo' + i);
-        const hiddenEl = document.getElementById('extraImg' + i);
         const fileInp = document.getElementById('fileSlot' + i);
         if (fileInp) fileInp.value = '';
-
-        if (hiddenEl) hiddenEl.value = val;
-        if (val && val.trim() !== '') {
-          if (statusEl) {
-            statusEl.textContent = 'Dokumen Tersedia';
-            statusEl.classList.add('has-file');
-          }
-          if (infoEl) {
-            infoEl.innerHTML = `
-              <span title="${val}">📄 ${val}</span>
-              <button type="button" class="upload-slot-remove-btn" onclick="removeSlotFile(${i})" title="Hapus berkas">&times;</button>
-            `;
-          }
-        } else {
-          if (statusEl) {
-            statusEl.textContent = 'Belum ada dokumen';
-            statusEl.classList.remove('has-file');
-          }
-          if (infoEl) infoEl.innerHTML = '';
-        }
+        slotExistingEntries[i] = parseSlotDocEntries(val).map(e => e.raw);
+        slotPendingFiles[i] = [];
+        renderSalesSlotUI(i);
       }
 
       // Populate Catatan Dari Sales & Tombol History
@@ -17628,14 +18295,32 @@
           finalImg = generateBlueprintSVG(queueCode, project, scope);
         }
 
-        const extra1 = document.getElementById('extraImg1') ? document.getElementById('extraImg1').value : '';
-        const extra2 = document.getElementById('extraImg2') ? document.getElementById('extraImg2').value : '';
-        const extra3 = document.getElementById('extraImg3') ? document.getElementById('extraImg3').value : '';
-        const extra4 = document.getElementById('extraImg4') ? document.getElementById('extraImg4').value : '';
-        const extra5 = document.getElementById('extraImg5') ? document.getElementById('extraImg5').value : '';
-        const extra6 = document.getElementById('extraImg6') ? document.getElementById('extraImg6').value : '';
-        const extra7 = document.getElementById('extraImg7') ? document.getElementById('extraImg7').value : '';
-        const extra8 = document.getElementById('extraImg8') ? document.getElementById('extraImg8').value : '';
+        const keptExtraSlotsMap = {};
+        const localExtraVals = {};
+        const filesToSend = [];
+        for (let s = 1; s <= 8; s++) {
+          const existingList = Array.isArray(slotExistingEntries[s]) ? slotExistingEntries[s].filter(Boolean) : [];
+          const pendingList = Array.isArray(slotPendingFiles[s]) ? slotPendingFiles[s].filter(f => f && f.base64) : [];
+          keptExtraSlotsMap[s] = existingList.join('\n');
+          localExtraVals[s] = existingList.concat(pendingList.map(f => f.name)).filter(Boolean).join('\n');
+          pendingList.forEach(fObj => {
+            filesToSend.push({
+              slotIndex: s,
+              name: fObj.name,
+              mimeType: fObj.mimeType || 'application/octet-stream',
+              size: fObj.size || 0,
+              base64: fObj.base64
+            });
+          });
+        }
+        const extra1 = localExtraVals[1] || '';
+        const extra2 = localExtraVals[2] || '';
+        const extra3 = localExtraVals[3] || '';
+        const extra4 = localExtraVals[4] || '';
+        const extra5 = localExtraVals[5] || '';
+        const extra6 = localExtraVals[6] || '';
+        const extra7 = localExtraVals[7] || '';
+        const extra8 = localExtraVals[8] || '';
         const salesNotes = (document.getElementById('salesInputNotes') ? document.getElementById('salesInputNotes').value.trim() : '');
         const salesAuthorName = (currentUser && currentUser.name) ? currentUser.name : (salesName || 'Sales');
         const notifyEventType = editId ? 'sales_form_edit' : 'sales_form_new';
@@ -17691,14 +18376,14 @@
             });
             const clearedSet = new Set(Array.isArray(targetSavedRecord._pendingClearedExtraSlots) ? targetSavedRecord._pendingClearedExtraSlots : []);
             const prevSlots = (window.__salesInitialExtraSlots && typeof window.__salesInitialExtraSlots === 'object') ? window.__salesInitialExtraSlots : {};
-            [extra1, extra2, extra3, extra4, extra5, extra6, extra7, extra8].forEach(function(slotVal, slotPos) {
-              const sNum = slotPos + 1;
-              if (slotVal && String(slotVal).trim() !== '') {
+            for (let sNum = 1; sNum <= 8; sNum++) {
+              const keptVal = String(keptExtraSlotsMap[sNum] || '').trim();
+              if (keptVal !== '') {
                 clearedSet.delete(sNum);
               } else if (prevSlots[sNum] && String(prevSlots[sNum]).trim() !== '') {
                 clearedSet.add(sNum);
               }
-            });
+            }
             if (clearedSet.size > 0) {
               targetSavedRecord._pendingClearedExtraSlots = Array.from(clearedSet);
             } else {
@@ -17734,6 +18419,7 @@
             estimatorName: '',
             estimateStartDate: '',
             estimateEndDate: '',
+            revGambar0: '',
             revGambar1: '',
             revGambar2: '',
             revGambar3: '',
@@ -17760,7 +18446,7 @@
             quoteNotesHistory: [],
             quoteStatus: 'Draft'
           };
-          projectDatabase.unshift(newRecord);
+          projectDatabase.push(newRecord);
           targetSavedRecord = newRecord;
         }
 
@@ -17769,8 +18455,8 @@
           targetSavedRecord._dirtyOnline = true;
           targetSavedRecord._syncedToSheet = false;
           targetSavedRecord._isNewInsert = !editId;
-          Object.entries(slotFilesData).forEach(([slotIdx, fileObj]) => {
-            saveLocalPreviewFile(targetSavedRecord, 'extraImg' + slotIdx, fileObj);
+          filesToSend.forEach(fileObj => {
+            saveLocalPreviewFile(targetSavedRecord, 'extraImg' + fileObj.slotIndex, fileObj);
           });
         }
 
@@ -17804,18 +18490,20 @@
 
         // Otomatis kirim data formulir sales ke Google Spreadsheet & Google Drive Customer Folder
         if (targetSavedRecord) {
-          const filesToSend = Object.values(slotFilesData);
           const clearedForDispatch = Array.isArray(targetSavedRecord._pendingClearedExtraSlots)
             ? targetSavedRecord._pendingClearedExtraSlots.slice()
             : [];
-          slotFilesData = {};
+          for (let s = 1; s <= 8; s++) {
+            slotPendingFiles[s] = [];
+          }
           const dispatchSaveToCloud = function() {
             sendRecordToGoogleSpreadsheet(targetSavedRecord, false, filesToSend, [], [], {
               isNewInsert: !editId,
               updatedBy: !editId ? 'sales_new' : 'sales',
               clientEventId: clientEventId,
               notifyEventType: notifyEventType,
-              clearedExtraSlots: clearedForDispatch
+              clearedExtraSlots: clearedForDispatch,
+              keptExtraSlotsMap: keptExtraSlotsMap
             });
           };
           if (!getGoogleScriptUrl() && typeof shouldProbePhpCloudApi === 'function' && shouldProbePhpCloudApi() && typeof ensureCloudApiDetected === 'function') {
@@ -17920,9 +18608,62 @@
     }
 
     // ==========================================================================
-    // BAGAN ESTIMATOR LOGIC (TOMBOL KELOLA ESTIMASI & UPLOAD DOKUMEN REVISI)
+    // BAGAN ESTIMATOR LOGIC (TOMBOL KELOLA ESTIMASI & UPLOAD DOKUMEN REVISI 0..8)
     // ==========================================================================
-    let revFilesData = {};
+    let revExistingEntries = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] };
+    let revPendingFiles = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] };
+    const pendingRevReadPromises = new Set();
+    let isSubmittingEstimatorForm = false;
+
+    function waitForPendingRevFileReads() {
+      if (pendingRevReadPromises.size === 0) return Promise.resolve();
+      return Promise.all(Array.from(pendingRevReadPromises)).catch(() => {});
+    }
+
+    function renderEstRevSlotUI(revIndex) {
+      const listEl = document.getElementById('estRevFilesList' + revIndex);
+      if (!listEl) return;
+      const existing = Array.isArray(revExistingEntries[revIndex]) ? revExistingEntries[revIndex] : [];
+      const pending = Array.isArray(revPendingFiles[revIndex]) ? revPendingFiles[revIndex] : [];
+      if (existing.length === 0 && pending.length === 0) {
+        listEl.innerHTML = '';
+        return;
+      }
+      const rows = [];
+      existing.forEach(function(rawLine, eIdx) {
+        const parsed = parseSlotDocEntries(rawLine)[0];
+        const dispName = (parsed && parsed.name) ? parsed.name : rawLine;
+        const meta = (parsed && parsed.meta) ? parsed.meta : getDocTypeBadgeMeta(dispName, '');
+        const badgeTxt = meta.label ? `[${meta.label}] ` : '';
+        rows.push(`
+          <div class="rev-file-item-row">
+            <span title="${escapeXML(dispName)}">${meta.icon} ${escapeHtml(badgeTxt + dispName)}</span>
+            <button type="button" class="upload-slot-remove-btn" onclick="removeEstRevEntry(${revIndex}, 'existing', ${eIdx})" title="Hapus berkas ini">&times;</button>
+          </div>
+        `);
+      });
+      pending.forEach(function(fObj, pIdx) {
+        const meta = getDocTypeBadgeMeta(fObj.name, '');
+        const badgeTxt = meta.label ? `[${meta.label}] ` : '';
+        const sizeLabel = fObj.loading ? ' (memproses...)' : (fObj.size ? ` (${(fObj.size / 1024).toFixed(1)} KB)` : '');
+        rows.push(`
+          <div class="rev-file-item-row">
+            <span title="${escapeXML(fObj.name)}">${meta.icon} ${escapeHtml(badgeTxt + fObj.name + sizeLabel)}</span>
+            <button type="button" class="upload-slot-remove-btn" onclick="removeEstRevEntry(${revIndex}, 'pending', ${pIdx})" title="Hapus berkas ini">&times;</button>
+          </div>
+        `);
+      });
+      listEl.innerHTML = rows.join('');
+    }
+
+    function removeEstRevEntry(revIndex, kind, itemIdx) {
+      if (kind === 'existing' && Array.isArray(revExistingEntries[revIndex])) {
+        revExistingEntries[revIndex].splice(itemIdx, 1);
+      } else if (kind === 'pending' && Array.isArray(revPendingFiles[revIndex])) {
+        revPendingFiles[revIndex].splice(itemIdx, 1);
+      }
+      renderEstRevSlotUI(revIndex);
+    }
 
     function openEstimatorModal(id) {
       if (!currentUser || currentUser.role !== 'admin') {
@@ -17935,7 +18676,7 @@
       }
       if (!item) return;
 
-      revFilesData = {};
+      isSubmittingEstimatorForm = false;
       document.querySelectorAll('#modalEstimatorEdit input[type="file"]').forEach(inp => { inp.value = ''; });
 
       document.getElementById('editEstimatorRowId').value = item.id || '';
@@ -17949,9 +18690,15 @@
       document.getElementById('estInputStartDate').value = toInputDateYMD(item.estimateStartDate);
       document.getElementById('estInputEndDate').value = toInputDateYMD(item.estimateEndDate);
 
-      for (let i = 1; i <= 8; i++) {
+      window.__estInitialRevSlots = {};
+      for (let i = 0; i <= 8; i++) {
+        const val = item['revGambar' + i] || '';
+        window.__estInitialRevSlots[i] = val;
+        revExistingEntries[i] = parseSlotDocEntries(val).map(e => e.raw);
+        revPendingFiles[i] = [];
         const revEl = document.getElementById('estInputRev' + i);
-        if (revEl) revEl.value = item['revGambar' + i] || '';
+        if (revEl) revEl.value = '';
+        renderEstRevSlotUI(i);
       }
 
       document.getElementById('estInputNotes').value = item.estimatorNotes || '';
@@ -17973,123 +18720,186 @@
       openModal('modalEstimatorEdit');
     }
 
-    // Handler Upload Dokumen Revisi Desain (Baca Base64 untuk Preview & Upload Drive)
+    // Handler Upload Multi-File Dokumen Revisi Desain (0..8) — Semua file tetap masuk ke slot revIndex ini saja
     function handleRevDocUpload(inputElem, revIndex) {
-      if (inputElem.files && inputElem.files[0]) {
-        const file = inputElem.files[0];
-        const inputTarget = document.getElementById(`estInputRev${revIndex}`);
-        if (inputTarget) inputTarget.value = file.name;
+      if (!inputElem || !inputElem.files || inputElem.files.length === 0) return;
+      if (!Array.isArray(revPendingFiles[revIndex])) revPendingFiles[revIndex] = [];
 
-        const activeRowId = document.getElementById('editEstimatorRowId')?.value || '';
-        const activeQCode = document.getElementById('editEstimatorQueueCode')?.value || '';
+      const activeRowId = document.getElementById('editEstimatorRowId')?.value || '';
+      const activeQCode = document.getElementById('editEstimatorQueueCode')?.value || '';
+      const filesArr = Array.from(inputElem.files);
 
-        const reader = new FileReader();
-        reader.onload = function(ev) {
-          const fileObj = {
-            revIndex: revIndex,
-            slotIndex: revIndex,
-            fieldKey: 'revGambar' + revIndex,
-            name: file.name,
-            mimeType: file.type || 'application/octet-stream',
-            size: file.size,
-            base64: ev.target.result
-          };
-          revFilesData[revIndex] = fileObj;
-          if (activeRowId) saveLocalPreviewFile(activeRowId, 'revGambar' + revIndex, fileObj);
-          if (activeQCode) saveLocalPreviewFile(activeQCode, 'revGambar' + revIndex, fileObj);
+      filesArr.forEach(function(file) {
+        const pendingEntry = {
+          revIndex: revIndex,
+          slotIndex: revIndex,
+          fieldKey: 'revGambar' + revIndex,
+          name: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          size: file.size || 0,
+          base64: '',
+          loading: true
         };
-        reader.readAsDataURL(file);
-      }
+        revPendingFiles[revIndex].push(pendingEntry);
+        renderEstRevSlotUI(revIndex);
+
+        const p = readSlotFileAsDataUrl(file).then(res => {
+          const finalName = (res.mimeType === 'image/jpeg' && !/\.(jpe?g)$/i.test(file.name))
+            ? file.name.replace(/\.[^.]+$/, '') + '.jpg'
+            : file.name;
+          pendingEntry.name = finalName;
+          pendingEntry.mimeType = res.mimeType || 'application/octet-stream';
+          pendingEntry.size = res.size;
+          pendingEntry.base64 = res.base64;
+          pendingEntry.loading = false;
+
+          if (activeRowId) saveLocalPreviewFile(activeRowId, 'revGambar' + revIndex, pendingEntry);
+          if (activeQCode) saveLocalPreviewFile(activeQCode, 'revGambar' + revIndex, pendingEntry);
+          renderEstRevSlotUI(revIndex);
+        }).catch(err => {
+          console.warn('Gagal membaca berkas Revisi Desain ' + revIndex, err);
+          pendingEntry.loading = false;
+          const pos = revPendingFiles[revIndex].indexOf(pendingEntry);
+          if (pos !== -1) revPendingFiles[revIndex].splice(pos, 1);
+          renderEstRevSlotUI(revIndex);
+        }).finally(() => {
+          pendingRevReadPromises.delete(p);
+        });
+        pendingRevReadPromises.add(p);
+      });
+
+      // Reset input agar bisa pilih blok/batch file berikutnya ke slot yang sama
+      inputElem.value = '';
     }
 
-    function handleEstimatorSubmit(e) {
+    async function handleEstimatorSubmit(e) {
       if (e && e.preventDefault) e.preventDefault();
       if (!currentUser || currentUser.role !== 'admin') return;
+      if (isSubmittingEstimatorForm) return;
+      isSubmittingEstimatorForm = true;
+      setTimeout(() => { isSubmittingEstimatorForm = false; }, 1200);
 
-      const id = document.getElementById('editEstimatorRowId')?.value || '';
-      const queueCode = document.getElementById('editEstimatorQueueCode')?.value || '';
-      
-      let idx = -1;
-      if (id) idx = projectDatabase.findIndex(x => x.id === id);
-      if (idx === -1 && queueCode) {
-        idx = projectDatabase.findIndex(x => x.queueCode === queueCode);
-      }
-      if (idx === -1) {
-        alert('Data antrian proyek tidak ditemukan!');
-        return;
-      }
+      try {
+        await waitForPendingRevFileReads();
 
-      const rawStart = document.getElementById('estInputStartDate')?.value || '';
-      const rawEnd = document.getElementById('estInputEndDate')?.value || '';
-
-      projectDatabase[idx].estimatorName = document.getElementById('estInputAssignee')?.value || 'Pak Setiawan';
-      projectDatabase[idx].estimateStartDate = formatDateDMY(rawStart || new Date());
-      projectDatabase[idx].estimateEndDate = formatDateDMY(rawEnd, '');
-      for (let i = 1; i <= 8; i++) {
-        const revEl = document.getElementById('estInputRev' + i);
-        if (revEl) {
-          projectDatabase[idx]['revGambar' + i] = revEl.value || '';
+        const id = document.getElementById('editEstimatorRowId')?.value || '';
+        const queueCode = document.getElementById('editEstimatorQueueCode')?.value || '';
+        
+        let idx = -1;
+        if (id) idx = projectDatabase.findIndex(x => x.id === id);
+        if (idx === -1 && queueCode) {
+          idx = projectDatabase.findIndex(x => x.queueCode === queueCode);
         }
+        if (idx === -1) {
+          alert('Data antrian proyek tidak ditemukan!');
+          isSubmittingEstimatorForm = false;
+          return;
+        }
+
+        const rawStart = document.getElementById('estInputStartDate')?.value || '';
+        const rawEnd = document.getElementById('estInputEndDate')?.value || '';
+
+        projectDatabase[idx].estimatorName = document.getElementById('estInputAssignee')?.value || 'Pak Setiawan';
+        projectDatabase[idx].estimateStartDate = formatDateDMY(rawStart || new Date());
+        projectDatabase[idx].estimateEndDate = formatDateDMY(rawEnd, '');
+
+        const keptRevSlotsMap = {};
+        const clearedRevSlots = [];
+        const revFilesToSend = [];
+        const prevRevSlots = (window.__estInitialRevSlots && typeof window.__estInitialRevSlots === 'object') ? window.__estInitialRevSlots : {};
+
+        for (let i = 0; i <= 8; i++) {
+          const existingList = Array.isArray(revExistingEntries[i]) ? revExistingEntries[i].filter(Boolean) : [];
+          const manualText = (document.getElementById('estInputRev' + i)?.value || '').trim();
+          const keptLines = existingList.slice();
+          if (manualText && keptLines.indexOf(manualText) === -1) {
+            keptLines.push(manualText);
+          }
+          keptRevSlotsMap[i] = keptLines.join('\n');
+
+          const pendingList = Array.isArray(revPendingFiles[i]) ? revPendingFiles[i].filter(f => f && f.base64) : [];
+          projectDatabase[idx]['revGambar' + i] = keptLines.concat(pendingList.map(f => f.name)).filter(Boolean).join('\n');
+
+          if (keptRevSlotsMap[i] === '' && prevRevSlots[i] && String(prevRevSlots[i]).trim() !== '') {
+            clearedRevSlots.push(i);
+          }
+
+          pendingList.forEach(fileObj => {
+            const payloadFile = {
+              revIndex: i,
+              slotIndex: i,
+              fieldKey: 'revGambar' + i,
+              name: fileObj.name,
+              mimeType: fileObj.mimeType || 'application/octet-stream',
+              size: fileObj.size || 0,
+              base64: fileObj.base64
+            };
+            revFilesToSend.push(payloadFile);
+            saveLocalPreviewFile(projectDatabase[idx], 'revGambar' + i, payloadFile);
+          });
+          revPendingFiles[i] = [];
+        }
+        window.__estInitialRevSlots = {};
+
+        const prevEstNote = String(projectDatabase[idx].estimatorNotes || '').trim();
+        const estNoteVal = (document.getElementById('estInputNotes')?.value || '').trim() || '-';
+        const estAuthor = (currentUser && currentUser.name) ? currentUser.name : (projectDatabase[idx].estimatorName || 'Estimator');
+        projectDatabase[idx].estimatorNotes = estNoteVal;
+        if (estNoteVal && estNoteVal !== '-' && estNoteVal !== prevEstNote) {
+          const estNoteId = 'MSG-NOTE-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+          projectDatabase[idx].estimatorNotesHistory = appendNoteToHistoryClient(projectDatabase[idx].estimatorNotesHistory, estNoteVal, estAuthor, { id: estNoteId, role: 'admin', roleLabel: 'Estimator', sourceMenu: 'Catatan Desain Estimator' });
+          projectDatabase[idx].unifiedChatHistory = appendNoteToHistoryClient(projectDatabase[idx].unifiedChatHistory, estNoteVal, estAuthor, { id: estNoteId, role: 'admin', roleLabel: 'Estimator', sourceMenu: 'Catatan Desain Estimator' });
+        }
+        appendEditAuditChatMessage(projectDatabase[idx], {
+          role: 'admin',
+          roleLabel: 'Estimator',
+          sourceMenu: 'Catatan Desain Estimator',
+          historyField: 'estimatorNotesHistory',
+          author: estAuthor,
+          text: 'Telah Melakukan Edit Data Estimator'
+        });
+        
+        // Update status pengerjaan desain: Masih Antrian Gambar, Cek Kelengkapan Desain, Sedang Desain, Revisi Desain, atau Desain Selesai
+        projectDatabase[idx].status = normalizeEstimatorStatusValue(document.getElementById('estInputStatus')?.value || 'Masih Antrian Gambar');
+        projectDatabase[idx]._dirtyOnline = true;
+        projectDatabase[idx]._syncedToSheet = false;
+
+        saveDatabase();
+        populateFilters();
+        renderAllTables();
+        updateDashboardView();
+        applyRecentTableFilters();
+        if (typeof renderOnlineHistoryContainers === 'function') renderOnlineHistoryContainers();
+        closeModal('modalEstimatorEdit');
+        openModal('modalEstimatorSaveSuccess');
+
+        const clientEventId = 'EVT-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+        if (typeof emitRealtimeNotification === 'function') {
+          emitRealtimeNotification({
+            id: clientEventId,
+            eventType: 'estimator_edit',
+            title: 'Pembaruan Kelola Estimasi Estimator',
+            message: `${estAuthor} (Estimator): Telah Melakukan Edit Data Estimator (${projectDatabase[idx].status}) — ${projectDatabase[idx].queueCode} - ${projectDatabase[idx].customerName} (${projectDatabase[idx].projectName})`,
+            actor: estAuthor,
+            queueCode: projectDatabase[idx].queueCode,
+            customerName: projectDatabase[idx].customerName,
+            projectName: projectDatabase[idx].projectName,
+            status: projectDatabase[idx].status
+          }, { fromLocalAction: true });
+        }
+
+        // Sinkronkan pembaruan Estimator ke Google Spreadsheet & Google Drive
+        sendRecordToGoogleSpreadsheet(projectDatabase[idx], false, [], revFilesToSend, [], {
+          updatedBy: 'estimator',
+          clientEventId: clientEventId,
+          notifyEventType: 'estimator_edit',
+          clearedRevSlots: clearedRevSlots,
+          keptRevSlotsMap: keptRevSlotsMap
+        });
+      } catch (err) {
+        console.error('Error during handleEstimatorSubmit:', err);
+        isSubmittingEstimatorForm = false;
       }
-      const prevEstNote = String(projectDatabase[idx].estimatorNotes || '').trim();
-      const estNoteVal = (document.getElementById('estInputNotes')?.value || '').trim() || '-';
-      const estAuthor = (currentUser && currentUser.name) ? currentUser.name : (projectDatabase[idx].estimatorName || 'Estimator');
-      projectDatabase[idx].estimatorNotes = estNoteVal;
-      if (estNoteVal && estNoteVal !== '-' && estNoteVal !== prevEstNote) {
-        const estNoteId = 'MSG-NOTE-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-        projectDatabase[idx].estimatorNotesHistory = appendNoteToHistoryClient(projectDatabase[idx].estimatorNotesHistory, estNoteVal, estAuthor, { id: estNoteId, role: 'admin', roleLabel: 'Estimator', sourceMenu: 'Catatan Desain Estimator' });
-        projectDatabase[idx].unifiedChatHistory = appendNoteToHistoryClient(projectDatabase[idx].unifiedChatHistory, estNoteVal, estAuthor, { id: estNoteId, role: 'admin', roleLabel: 'Estimator', sourceMenu: 'Catatan Desain Estimator' });
-      }
-      appendEditAuditChatMessage(projectDatabase[idx], {
-        role: 'admin',
-        roleLabel: 'Estimator',
-        sourceMenu: 'Catatan Desain Estimator',
-        historyField: 'estimatorNotesHistory',
-        author: estAuthor,
-        text: 'Telah Melakukan Edit Data Estimator'
-      });
-      
-      // Update status pengerjaan desain: Masih Antrian Gambar, Cek Kelengkapan Desain, Sedang Desain, Revisi Desain, atau Desain Selesai
-      projectDatabase[idx].status = normalizeEstimatorStatusValue(document.getElementById('estInputStatus')?.value || 'Masih Antrian Gambar');
-      projectDatabase[idx]._dirtyOnline = true;
-      projectDatabase[idx]._syncedToSheet = false;
-
-      Object.entries(revFilesData).forEach(([revNum, fileObj]) => {
-        saveLocalPreviewFile(projectDatabase[idx], 'revGambar' + revNum, fileObj);
-      });
-      const revFilesToSend = Object.values(revFilesData);
-      revFilesData = {};
-
-      saveDatabase();
-      populateFilters();
-      renderAllTables();
-      updateDashboardView();
-      applyRecentTableFilters();
-      if (typeof renderOnlineHistoryContainers === 'function') renderOnlineHistoryContainers();
-      closeModal('modalEstimatorEdit');
-      openModal('modalEstimatorSaveSuccess');
-
-      const clientEventId = 'EVT-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
-      if (typeof emitRealtimeNotification === 'function') {
-        emitRealtimeNotification({
-          id: clientEventId,
-          eventType: 'estimator_edit',
-          title: 'Pembaruan Kelola Estimasi Estimator',
-          message: `${estAuthor} (Estimator): Telah Melakukan Edit Data Estimator (${projectDatabase[idx].status}) — ${projectDatabase[idx].queueCode} - ${projectDatabase[idx].customerName} (${projectDatabase[idx].projectName})`,
-          actor: estAuthor,
-          queueCode: projectDatabase[idx].queueCode,
-          customerName: projectDatabase[idx].customerName,
-          projectName: projectDatabase[idx].projectName,
-          status: projectDatabase[idx].status
-        }, { fromLocalAction: true });
-      }
-
-      // Sinkronkan pembaruan Estimator ke Google Spreadsheet & Google Drive
-      sendRecordToGoogleSpreadsheet(projectDatabase[idx], false, [], revFilesToSend, [], {
-        updatedBy: 'estimator',
-        clientEventId: clientEventId,
-        notifyEventType: 'estimator_edit'
-      });
     }
 
     // ==========================================================================
@@ -18274,23 +19084,23 @@
       openInAppDriveViewer('pdf', id, null, 'Blueprint Desain CAD Utama', '');
     }
 
-    function viewExtraImage(rowId, idx) {
+    function viewExtraImage(rowId, idx, entryIdx = 0) {
       const item = projectDatabase.find(x => x.id === rowId);
       if (!item) return;
       const extraVal = item['extraImg' + idx];
       if (!extraVal) return;
 
-      openInAppDriveViewer('pdf', rowId, idx, extraVal, 'extraImg' + idx);
+      openInAppDriveViewer('pdf', rowId, idx, extraVal, 'extraImg' + idx, entryIdx);
     }
 
-    function viewRevisionDoc(rowId, idx, fieldPrefix = 'revGambar') {
+    function viewRevisionDoc(rowId, idx, fieldPrefix = 'revGambar', entryIdx = 0) {
       const item = projectDatabase.find(x => x.id === rowId);
       if (!item) return;
       const fieldKey = (fieldPrefix === 'quoteFinalDoc') ? 'quoteFinalDoc' : (fieldPrefix + idx);
       const docVal = item[fieldKey];
       if (!docVal) return;
 
-      openInAppDriveViewer('pdf', rowId, idx, docVal, fieldKey);
+      openInAppDriveViewer('pdf', rowId, idx, docVal, fieldKey, entryIdx);
     }
 
     document.getElementById('viewerDownloadBtn').addEventListener('click', () => {
@@ -18818,9 +19628,34 @@
         return;
       }
 
+      const keptExtraMap = (extraMeta && extraMeta.keptExtraSlotsMap && typeof extraMeta.keptExtraSlotsMap === 'object') ? extraMeta.keptExtraSlotsMap : null;
+      const keptRevMap = (extraMeta && extraMeta.keptRevSlotsMap && typeof extraMeta.keptRevSlotsMap === 'object') ? extraMeta.keptRevSlotsMap : null;
+      const getInitExtra = function(idx) {
+        if (keptExtraMap && Object.prototype.hasOwnProperty.call(keptExtraMap, idx)) {
+          return keptExtraMap[idx] || '';
+        }
+        return record['extraImg' + idx] || '';
+      };
+      const getInitRev = function(idx) {
+        if (keptRevMap && Object.prototype.hasOwnProperty.call(keptRevMap, idx)) {
+          return keptRevMap[idx] || '';
+        }
+        return record['revGambar' + idx] || '';
+      };
+
+      const pendingQuoteKeys = new Set(
+        Array.isArray(quoteFilesList) ? quoteFilesList.map(q => q && q.fieldKey).filter(Boolean) : []
+      );
+      const getInitQuote = function(fk) {
+        const raw = record[fk] || '';
+        if (pendingQuoteKeys.has(fk) && !/https?:\/\//i.test(raw)) return '';
+        return raw;
+      };
+
       let docs = [];
       for (let i = 1; i <= 8; i++) {
-        if (record['extraImg' + i]) docs.push(`Gbr-${i}: ${record['extraImg' + i]}`);
+        const v = getInitExtra(i);
+        if (v) docs.push(`Gbr-${i}: ${v}`);
       }
       if (docs.length === 0 && record.imageFile) docs.push('Berkas Proyek');
       const docsText = docs.length > 0 ? docs.join('; ') : (record.driveLink || '-');
@@ -18851,26 +19686,27 @@
         estimateStartDate: fmtEstStart,
         estimateEndDate: fmtEstEnd,
         status: record.status || 'Masih Antrian Gambar',
-        revGambar1: record.revGambar1 || '',
-        revGambar2: record.revGambar2 || '',
-        revGambar3: record.revGambar3 || '',
-        revGambar4: record.revGambar4 || '',
-        revGambar5: record.revGambar5 || '',
-        revGambar6: record.revGambar6 || '',
-        revGambar7: record.revGambar7 || '',
-        revGambar8: record.revGambar8 || '',
+        revGambar0: getInitRev(0),
+        revGambar1: getInitRev(1),
+        revGambar2: getInitRev(2),
+        revGambar3: getInitRev(3),
+        revGambar4: getInitRev(4),
+        revGambar5: getInitRev(5),
+        revGambar6: getInitRev(6),
+        revGambar7: getInitRev(7),
+        revGambar8: getInitRev(8),
         quoteNumber: record.quoteNumber || '-',
         quoteStatus: record.quoteStatus || 'Draft',
         quoteNotes: record.quoteNotes || record.rosaNotes || '-',
-        quoteRev1: record.quoteRev1 || '',
-        quoteRev2: record.quoteRev2 || '',
-        quoteRev3: record.quoteRev3 || '',
-        quoteRev4: record.quoteRev4 || '',
-        quoteRev5: record.quoteRev5 || '',
-        quoteRev6: record.quoteRev6 || '',
-        quoteRev7: record.quoteRev7 || '',
-        quoteRev8: record.quoteRev8 || '',
-        quoteFinalDoc: record.quoteFinalDoc || '',
+        quoteRev1: getInitQuote('quoteRev1'),
+        quoteRev2: getInitQuote('quoteRev2'),
+        quoteRev3: getInitQuote('quoteRev3'),
+        quoteRev4: getInitQuote('quoteRev4'),
+        quoteRev5: getInitQuote('quoteRev5'),
+        quoteRev6: getInitQuote('quoteRev6'),
+        quoteRev7: getInitQuote('quoteRev7'),
+        quoteRev8: getInitQuote('quoteRev8'),
+        quoteFinalDoc: getInitQuote('quoteFinalDoc'),
         docsText: docsText,
         salesNotes: record.salesNotes || '',
         salesNotesHistory: Array.isArray(record.salesNotesHistory) ? record.salesNotesHistory : [],
@@ -18880,22 +19716,24 @@
         unifiedChatHistory: getUnifiedChatForRecord(record),
         clientEventId: (extraMeta && extraMeta.clientEventId) ? extraMeta.clientEventId : '',
         notifyEventType: (extraMeta && extraMeta.notifyEventType) ? extraMeta.notifyEventType : '',
-        extraImg1: record.extraImg1 || '',
-        extraImg2: record.extraImg2 || '',
-        extraImg3: record.extraImg3 || '',
-        extraImg4: record.extraImg4 || '',
-        extraImg5: record.extraImg5 || '',
-        extraImg6: record.extraImg6 || '',
-        extraImg7: record.extraImg7 || '',
-        extraImg8: record.extraImg8 || '',
+        extraImg1: getInitExtra(1),
+        extraImg2: getInitExtra(2),
+        extraImg3: getInitExtra(3),
+        extraImg4: getInitExtra(4),
+        extraImg5: getInitExtra(5),
+        extraImg6: getInitExtra(6),
+        extraImg7: getInitExtra(7),
+        extraImg8: getInitExtra(8),
         clearedExtraSlots: (extraMeta && Array.isArray(extraMeta.clearedExtraSlots))
           ? extraMeta.clearedExtraSlots
           : (Array.isArray(record._pendingClearedExtraSlots)
             ? record._pendingClearedExtraSlots.slice()
             : (Array.isArray(record._clearedExtraSlots) ? record._clearedExtraSlots.slice() : [])),
-        files: (uploadedFilesList && Array.isArray(uploadedFilesList) && uploadedFilesList.length <= 1) ? uploadedFilesList : [],
-        revFiles: (revFilesList && Array.isArray(revFilesList) && revFilesList.length <= 1) ? revFilesList : [],
-        quoteFiles: (quoteFilesList && Array.isArray(quoteFilesList) && quoteFilesList.length <= 1) ? quoteFilesList : [],
+        clearedRevSlots: (extraMeta && Array.isArray(extraMeta.clearedRevSlots)) ? extraMeta.clearedRevSlots.slice() : [],
+        // Kirim metadata terlebih dahulu agar cepat & bebas timeout; semua berkas dikirim 1-per-1 dengan appendSlotFile: true
+        files: [],
+        revFiles: [],
+        quoteFiles: [],
         // Format bahasa Indonesia alternatif
         noAntrian: record.queueCode || '-',
         tanggalUpload: fmtUploadDT,
@@ -18911,9 +19749,9 @@
       };
       if (record._clearedExtraSlots) delete record._clearedExtraSlots;
 
-      const deferredFiles = (uploadedFilesList && Array.isArray(uploadedFilesList) && uploadedFilesList.length > 1) ? uploadedFilesList.slice() : [];
-      const deferredRevFiles = (revFilesList && Array.isArray(revFilesList) && revFilesList.length > 1) ? revFilesList.slice() : [];
-      const deferredQuoteFiles = (quoteFilesList && Array.isArray(quoteFilesList) && quoteFilesList.length > 1) ? quoteFilesList.slice() : [];
+      const deferredFiles = (uploadedFilesList && Array.isArray(uploadedFilesList)) ? uploadedFilesList.slice() : [];
+      const deferredRevFiles = (revFilesList && Array.isArray(revFilesList)) ? revFilesList.slice() : [];
+      const deferredQuoteFiles = (quoteFilesList && Array.isArray(quoteFilesList)) ? quoteFilesList.slice() : [];
 
       const qCodeTrim = (record.queueCode || '').trim();
       if (qCodeTrim) {
@@ -18949,6 +19787,39 @@
         return parsedRes;
       };
 
+      const applyUploadedEntryToLocalSlot = function(currentVal, entryStr, fileName) {
+        const cleanEntry = String(entryStr || '').trim();
+        if (!cleanEntry) return currentVal || '';
+        const targetNameLower = String(fileName || '').trim().toLowerCase();
+        const urlMatch = cleanEntry.match(/https?:\/\/[^\s\|\)\;]+/);
+        const entryUrl = urlMatch ? urlMatch[0] : '';
+        const existingLines = String(currentVal || '').split(/\r?\n/).map(s => s.trim()).filter(s => s && s !== '-');
+        const nextLines = [];
+        let inserted = false;
+        existingLines.forEach(function(line) {
+          const lineHasUrl = /https?:\/\//i.test(line);
+          if (entryUrl && line.indexOf(entryUrl) !== -1) {
+            if (!inserted) {
+              nextLines.push(cleanEntry);
+              inserted = true;
+            }
+            return;
+          }
+          if (!lineHasUrl && targetNameLower && line.toLowerCase() === targetNameLower) {
+            if (!inserted) {
+              nextLines.push(cleanEntry);
+              inserted = true;
+            }
+            return;
+          }
+          nextLines.push(line);
+        });
+        if (!inserted) {
+          nextLines.push(cleanEntry);
+        }
+        return nextLines.join('\n');
+      };
+
       const applyParsedUploadUrls = function(targetRec, pRes) {
         if (!targetRec || !pRes) return;
         if (pRes.customerFolderUrl) {
@@ -18956,17 +19827,26 @@
         }
         if (Array.isArray(pRes.filesUploaded)) {
           pRes.filesUploaded.forEach(function(uf) {
-            if (uf && uf.slot && uf.url) targetRec['extraImg' + uf.slot] = uf.url;
+            if (uf && uf.slot !== undefined && uf.slot !== null && uf.url) {
+              const entryStr = uf.entry || (uf.name ? `${uf.name}|${uf.url}` : uf.url);
+              targetRec['extraImg' + uf.slot] = applyUploadedEntryToLocalSlot(targetRec['extraImg' + uf.slot], entryStr, uf.name || '');
+            }
           });
         }
         if (Array.isArray(pRes.revFilesUploaded)) {
           pRes.revFilesUploaded.forEach(function(rf) {
-            if (rf && rf.slot && rf.url) targetRec['revGambar' + rf.slot] = rf.url;
+            if (rf && rf.slot !== undefined && rf.slot !== null && rf.url) {
+              const entryStr = rf.entry || (rf.name ? `${rf.name}|${rf.url}` : rf.url);
+              targetRec['revGambar' + rf.slot] = applyUploadedEntryToLocalSlot(targetRec['revGambar' + rf.slot], entryStr, rf.name || '');
+            }
           });
         }
         if (Array.isArray(pRes.quoteFilesUploaded)) {
           pRes.quoteFilesUploaded.forEach(function(qf) {
-            if (qf && qf.fieldKey && qf.url) targetRec[qf.fieldKey] = qf.url;
+            if (qf && qf.fieldKey && qf.url) {
+              const entryStr = qf.entry || (qf.name ? `${qf.name}|${qf.url}` : qf.url);
+              targetRec[qf.fieldKey] = applyUploadedEntryToLocalSlot(targetRec[qf.fieldKey], entryStr, qf.name || '');
+            }
           });
         }
       };
@@ -19017,10 +19897,14 @@
               if (noticeText) {
                 noticeText.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Mengupload dokumen ${uploadedSeq} dari ${totalDeferred} ke Google Drive...`;
               }
+              const appendRoleTag = (entry.kind === 'revFiles')
+                ? 'estimator_file_append'
+                : ((entry.kind === 'quoteFiles') ? 'contract_file_append' : 'sales_file_append');
               const chunkPayload = {
                 action: 'save_row',
                 isNewInsert: false,
-                updatedBy: 'sales_file_append',
+                appendSlotFile: true,
+                updatedBy: appendRoleTag,
                 actorUsername: payload.actorUsername,
                 actorUserKey: payload.actorUserKey,
                 device: payload.device,
@@ -19054,6 +19938,7 @@
                 salesNotes: payload.salesNotes,
                 estimatorNotes: payload.estimatorNotes,
                 clearedExtraSlots: [],
+                clearedRevSlots: [],
                 files: entry.kind === 'files' ? [entry.item] : [],
                 revFiles: entry.kind === 'revFiles' ? [entry.item] : [],
                 quoteFiles: entry.kind === 'quoteFiles' ? [entry.item] : [],
@@ -19158,6 +20043,17 @@
 
     function parseGvizTableToRecords(table) {
       if (!table || !Array.isArray(table.rows)) return [];
+      let hasRev0 = false;
+      if (Array.isArray(table.cols) && table.cols[24]) {
+        const lbl24 = String(table.cols[24].label || '').trim().toLowerCase();
+        if (lbl24.includes('revisi desain 0') || lbl24.includes('revisi desain (0)')) {
+          hasRev0 = true;
+        }
+      }
+      if (!hasRev0 && Array.isArray(table.cols) && table.cols.length >= 51) {
+        hasRev0 = true;
+      }
+      const off = hasRev0 ? 1 : 0;
       const parsed = [];
       for (let i = 0; i < table.rows.length; i++) {
         const row = table.rows[i];
@@ -19165,12 +20061,13 @@
         const col = function(idx) { return parseGvizCellString(cells[idx]); };
         const qCode = col(1);
         if (!qCode || qCode === '-' || qCode.toLowerCase() === 'no antrian') continue;
-        const qNo = (col(33) && col(33) !== '-') ? col(33) : (col(36) && col(36) !== '-' ? col(36) : '');
+        const salesNm = col(3) || 'Sales';
+        const qNo = (col(33 + off) && col(33 + off) !== '-') ? col(33 + off) : (col(36 + off) && col(36 + off) !== '-' ? col(36 + off) : '');
         parsed.push({
           id: 'GVIZ-' + (i + 1),
           uploadDateTime: formatDateTimeDMY(col(2) || col(0) || '', ''),
-          queueCode: qCode,
-          salesName: col(3) || 'Sales',
+          queueCode: normalizeQueueCodeTo2027(qCode, salesNm),
+          salesName: salesNm,
           customerName: col(4) || 'Customer',
           projectName: col(5) || 'Proyek',
           scopeOfWork: col(6) || '',
@@ -19191,31 +20088,32 @@
           estimatorName: col(21) || '',
           estimateStartDate: formatDateDMY(col(22), ''),
           estimateEndDate: formatDateDMY(col(23), ''),
-          revGambar1: col(24) || '',
-          revGambar2: col(25) || '',
-          revGambar3: col(26) || '',
-          revGambar4: col(27) || '',
-          revGambar5: col(28) || '',
-          revGambar6: col(29) || '',
-          revGambar7: col(30) || '',
-          revGambar8: col(31) || '',
-          estimatorNotes: col(32) || '',
+          revGambar0: hasRev0 ? (col(24) || '') : '',
+          revGambar1: col(24 + off) || '',
+          revGambar2: col(25 + off) || '',
+          revGambar3: col(26 + off) || '',
+          revGambar4: col(27 + off) || '',
+          revGambar5: col(28 + off) || '',
+          revGambar6: col(29 + off) || '',
+          revGambar7: col(30 + off) || '',
+          revGambar8: col(31 + off) || '',
+          estimatorNotes: col(32 + off) || '',
           quoteNumber: qNo,
-          quoteStatus: col(34) || 'Draft',
-          quoteNotes: col(35) || '',
-          quoteRev1: col(37) || '',
-          quoteRev2: col(38) || '',
-          quoteRev3: col(39) || '',
-          quoteRev4: col(40) || '',
-          quoteRev5: col(41) || '',
-          quoteRev6: col(42) || '',
-          quoteRev7: col(43) || '',
-          quoteRev8: col(44) || '',
-          quoteFinalDoc: col(45) || '',
-          salesNotes: col(46) || '',
-          salesNotesHistory: (function() { try { const v = col(47); return v ? JSON.parse(v) : []; } catch (e) { return []; } })(),
-          estimatorNotesHistory: (function() { try { const v = col(48); return v ? JSON.parse(v) : []; } catch (e) { return []; } })(),
-          unifiedChatHistory: (function() { try { const v = col(49); return v ? JSON.parse(v) : []; } catch (e) { return []; } })()
+          quoteStatus: col(34 + off) || 'Draft',
+          quoteNotes: col(35 + off) || '',
+          quoteRev1: col(37 + off) || '',
+          quoteRev2: col(38 + off) || '',
+          quoteRev3: col(39 + off) || '',
+          quoteRev4: col(40 + off) || '',
+          quoteRev5: col(41 + off) || '',
+          quoteRev6: col(42 + off) || '',
+          quoteRev7: col(43 + off) || '',
+          quoteRev8: col(44 + off) || '',
+          quoteFinalDoc: col(45 + off) || '',
+          salesNotes: col(46 + off) || '',
+          salesNotesHistory: (function() { try { const v = col(47 + off); return v ? JSON.parse(v) : []; } catch (e) { return []; } })(),
+          estimatorNotesHistory: (function() { try { const v = col(48 + off); return v ? JSON.parse(v) : []; } catch (e) { return []; } })(),
+          unifiedChatHistory: (function() { try { const v = col(49 + off); return v ? JSON.parse(v) : []; } catch (e) { return []; } })()
         });
       }
       return parsed;
@@ -19400,6 +20298,7 @@
           estimatorName: record.estimatorName || '(Belum dipilih)',
           estimateStartDate: formatDateDMY(record.estimateStartDate, '-') || '-',
           estimateEndDate: formatDateDMY(record.estimateEndDate, '-') || '-',
+          revGambar0: record.revGambar0 || '',
           revGambar1: record.revGambar1 || '',
           revGambar2: record.revGambar2 || '',
           revGambar3: record.revGambar3 || '',
