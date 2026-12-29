@@ -3090,7 +3090,7 @@
       padding: 0.34rem 0.55rem;
     }
 
-    /* Ukuran Kolom Bagan Admin Kontrak (18 Kolom) */
+    /* Ukuran Kolom Bagan Admin Kontrak (29 Kolom) */
     .custom-table.table-contract th:nth-child(1),
     .custom-table.table-contract td:nth-child(1):not([colspan]) { min-width: 132px; } /* Tanggal & Waktu Upload */
     .custom-table.table-contract th:nth-child(2),
@@ -3102,31 +3102,21 @@
     .custom-table.table-contract th:nth-child(5),
     .custom-table.table-contract td:nth-child(5):not([colspan]) { min-width: 155px; } /* Proyek */
     .custom-table.table-contract th:nth-child(6),
-    .custom-table.table-contract td:nth-child(6) { min-width: 165px; } /* Nomor SPH */
-    .custom-table.table-contract th:nth-child(7),
-    .custom-table.table-contract td:nth-child(7),
-    .custom-table.table-contract th:nth-child(8),
-    .custom-table.table-contract td:nth-child(8),
-    .custom-table.table-contract th:nth-child(9),
-    .custom-table.table-contract td:nth-child(9),
-    .custom-table.table-contract th:nth-child(10),
-    .custom-table.table-contract td:nth-child(10),
-    .custom-table.table-contract th:nth-child(11),
-    .custom-table.table-contract td:nth-child(11),
-    .custom-table.table-contract th:nth-child(12),
-    .custom-table.table-contract td:nth-child(12),
-    .custom-table.table-contract th:nth-child(13),
-    .custom-table.table-contract td:nth-child(13),
-    .custom-table.table-contract th:nth-child(14),
-    .custom-table.table-contract td:nth-child(14) { min-width: 128px; text-align: center; } /* Revisi Penawaran (1)-(8) */
-    .custom-table.table-contract th:nth-child(15),
-    .custom-table.table-contract td:nth-child(15) { min-width: 165px; text-align: center; } /* Penawaran Final/Selesai */
+    .custom-table.table-contract td:nth-child(6) { min-width: 120px; } /* Pilih Estimator */
+    .custom-table.table-contract th:nth-child(n+7):nth-child(-n+15),
+    .custom-table.table-contract td:nth-child(n+7):nth-child(-n+15) { min-width: 128px; text-align: center; } /* Revisi Desain (0)-(8) */
     .custom-table.table-contract th:nth-child(16),
-    .custom-table.table-contract td:nth-child(16) { min-width: 230px; } /* Catatan Penawaran */
-    .custom-table.table-contract th:nth-child(17),
-    .custom-table.table-contract td:nth-child(17) { min-width: 140px; text-align: center; } /* Status Penawaran */
-    .custom-table.table-contract th:nth-child(18),
-    .custom-table.table-contract td:nth-child(18) { min-width: 135px; text-align: center; } /* Aksi Kontrak */
+    .custom-table.table-contract td:nth-child(16) { min-width: 165px; } /* Nomor SPH */
+    .custom-table.table-contract th:nth-child(n+17):nth-child(-n+25),
+    .custom-table.table-contract td:nth-child(n+17):nth-child(-n+25) { min-width: 130px; text-align: center; } /* Revisi Penawaran (0)-(8) */
+    .custom-table.table-contract th:nth-child(26),
+    .custom-table.table-contract td:nth-child(26) { min-width: 165px; text-align: center; } /* Penawaran Final/Selesai */
+    .custom-table.table-contract th:nth-child(27),
+    .custom-table.table-contract td:nth-child(27) { min-width: 230px; } /* Catatan Penawaran */
+    .custom-table.table-contract th:nth-child(28),
+    .custom-table.table-contract td:nth-child(28) { min-width: 155px; text-align: center; } /* Status Penawaran */
+    .custom-table.table-contract th:nth-child(29),
+    .custom-table.table-contract td:nth-child(29) { min-width: 145px; text-align: center; } /* Aksi Kontrak */
 
     .custom-table th {
       background-color: #20409a !important;
@@ -3143,6 +3133,57 @@
       position: sticky;
       top: 0;
       z-index: 20;
+      vertical-align: top;
+    }
+
+    /* Tanda Aktivitas Terakhir Upload (Hijau Muda, Ikon Centang) di Bawah Judul Kolom & Di Dalam Sel */
+    .col-last-upload-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      margin: 0.24rem auto 0;
+      padding: 0.08rem 0.38rem;
+      border-radius: 999px;
+      background: rgba(134, 239, 172, 0.16);
+      border: 1px solid rgba(134, 239, 172, 0.55);
+      color: #86efac !important;
+      font-size: 0.5rem;
+      font-weight: 700;
+      text-transform: none !important;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+      white-space: nowrap;
+      width: fit-content;
+    }
+    .col-last-upload-badge svg {
+      width: 9px;
+      height: 9px;
+      flex-shrink: 0;
+      stroke: #86efac;
+    }
+    .cell-last-upload-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.18rem;
+      margin-top: 0.18rem;
+      padding: 0.06rem 0.34rem;
+      border-radius: 999px;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #16a34a;
+      font-size: 0.51rem;
+      font-weight: 700;
+      letter-spacing: 0.005em;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .cell-last-upload-badge svg {
+      width: 9px;
+      height: 9px;
+      flex-shrink: 0;
+      stroke: #16a34a;
     }
 
     .custom-table td {
@@ -8731,28 +8772,28 @@
                     <th>Waktu Pengerjaan Selesai</th>
                     <th>Lihat Gambar</th>
                     <th>Keterangan Sumber Gambar</th>
-                    <th>Gambar Tambahan (1)</th>
-                    <th>Gambar Tambahan (2)</th>
-                    <th>Gambar Tambahan (3)</th>
-                    <th>Gambar Tambahan (4)</th>
-                    <th>Gambar Tambahan (5)</th>
-                    <th>Gambar Tambahan (6)</th>
-                    <th>Gambar Tambahan (7)</th>
-                    <th>Gambar Tambahan (8)</th>
+                    <th data-upload-slot="extraImg1">Gambar Tambahan (1)</th>
+                    <th data-upload-slot="extraImg2">Gambar Tambahan (2)</th>
+                    <th data-upload-slot="extraImg3">Gambar Tambahan (3)</th>
+                    <th data-upload-slot="extraImg4">Gambar Tambahan (4)</th>
+                    <th data-upload-slot="extraImg5">Gambar Tambahan (5)</th>
+                    <th data-upload-slot="extraImg6">Gambar Tambahan (6)</th>
+                    <th data-upload-slot="extraImg7">Gambar Tambahan (7)</th>
+                    <th data-upload-slot="extraImg8">Gambar Tambahan (8)</th>
                     <th>Catatan Dari Sales</th>
                     <th>Status Pengerjaan Gambar</th>
                     <th>Pilih Estimator</th>
                     <th>Tanggal Mulai Estimasi</th>
                     <th>Tanggal Pengerjaan Selesai</th>
-                    <th>Revisi Desain 0</th>
-                    <th>Revisi Desain 1</th>
-                    <th>Revisi Desain 2</th>
-                    <th>Revisi Desain 3</th>
-                    <th>Revisi Desain 4</th>
-                    <th>Revisi Desain 5</th>
-                    <th>Revisi Desain 6</th>
-                    <th>Revisi Desain 7</th>
-                    <th>Revisi Desain 8</th>
+                    <th data-upload-slot="revGambar0">Revisi Desain 0</th>
+                    <th data-upload-slot="revGambar1">Revisi Desain 1</th>
+                    <th data-upload-slot="revGambar2">Revisi Desain 2</th>
+                    <th data-upload-slot="revGambar3">Revisi Desain 3</th>
+                    <th data-upload-slot="revGambar4">Revisi Desain 4</th>
+                    <th data-upload-slot="revGambar5">Revisi Desain 5</th>
+                    <th data-upload-slot="revGambar6">Revisi Desain 6</th>
+                    <th data-upload-slot="revGambar7">Revisi Desain 7</th>
+                    <th data-upload-slot="revGambar8">Revisi Desain 8</th>
                     <th>Catatan Desain Estimator</th>
                     <th>Status Pengerjaan Desain</th>
                   </tr>
@@ -8870,14 +8911,14 @@
                   <th>Waktu Pengerjaan Selesai</th>
                   <th>Folder Drive Customer</th>
                   <th>Keterangan Sumber Gambar</th>
-                  <th>Gambar Tambahan (1)</th>
-                  <th>Gambar Tambahan (2)</th>
-                  <th>Gambar Tambahan (3)</th>
-                  <th>Gambar Tambahan (4)</th>
-                  <th>Gambar Tambahan (5)</th>
-                  <th>Gambar Tambahan (6)</th>
-                  <th>Gambar Tambahan (7)</th>
-                  <th>Gambar Tambahan (8)</th>
+                  <th data-upload-slot="extraImg1">Gambar Tambahan (1)</th>
+                  <th data-upload-slot="extraImg2">Gambar Tambahan (2)</th>
+                  <th data-upload-slot="extraImg3">Gambar Tambahan (3)</th>
+                  <th data-upload-slot="extraImg4">Gambar Tambahan (4)</th>
+                  <th data-upload-slot="extraImg5">Gambar Tambahan (5)</th>
+                  <th data-upload-slot="extraImg6">Gambar Tambahan (6)</th>
+                  <th data-upload-slot="extraImg7">Gambar Tambahan (7)</th>
+                  <th data-upload-slot="extraImg8">Gambar Tambahan (8)</th>
                   <th>Catatan Dari Sales</th>
                   <th>Status Pengerjaan Gambar</th>
                   <th id="thEditPerubahan">Edit Perubahan</th>
@@ -9081,15 +9122,15 @@
                   <th>Pilih Estimator</th>
                   <th>Tanggal Estimasi Pengerjaan</th>
                   <th>Tanggal Pengerjaan Selesai</th>
-                  <th>Revisi Desain (0)</th>
-                  <th>Revisi Desain (1)</th>
-                  <th>Revisi Desain (2)</th>
-                  <th>Revisi Desain (3)</th>
-                  <th>Revisi Desain (4)</th>
-                  <th>Revisi Desain (5)</th>
-                  <th>Revisi Desain (6)</th>
-                  <th>Revisi Desain (7)</th>
-                  <th>Revisi Desain (8)</th>
+                  <th data-upload-slot="revGambar0">Revisi Desain (0)</th>
+                  <th data-upload-slot="revGambar1">Revisi Desain (1)</th>
+                  <th data-upload-slot="revGambar2">Revisi Desain (2)</th>
+                  <th data-upload-slot="revGambar3">Revisi Desain (3)</th>
+                  <th data-upload-slot="revGambar4">Revisi Desain (4)</th>
+                  <th data-upload-slot="revGambar5">Revisi Desain (5)</th>
+                  <th data-upload-slot="revGambar6">Revisi Desain (6)</th>
+                  <th data-upload-slot="revGambar7">Revisi Desain (7)</th>
+                  <th data-upload-slot="revGambar8">Revisi Desain (8)</th>
                   <th>Catatan Desain Estimator</th>
                   <th>Status Pengerjaan Desain</th>
                   <th id="thAksiEstimator">Aksi Estimator</th>
@@ -9250,26 +9291,26 @@
                   <th>Nama Customer</th>
                   <th>Nama Proyek</th>
                   <th>Pilih Estimator</th>
-                  <th>Revisi Desain (0)</th>
-                  <th>Revisi Desain (1)</th>
-                  <th>Revisi Desain (2)</th>
-                  <th>Revisi Desain (3)</th>
-                  <th>Revisi Desain (4)</th>
-                  <th>Revisi Desain (5)</th>
-                  <th>Revisi Desain (6)</th>
-                  <th>Revisi Desain (7)</th>
-                  <th>Revisi Desain (8)</th>
+                  <th data-upload-slot="revGambar0">Revisi Desain (0)</th>
+                  <th data-upload-slot="revGambar1">Revisi Desain (1)</th>
+                  <th data-upload-slot="revGambar2">Revisi Desain (2)</th>
+                  <th data-upload-slot="revGambar3">Revisi Desain (3)</th>
+                  <th data-upload-slot="revGambar4">Revisi Desain (4)</th>
+                  <th data-upload-slot="revGambar5">Revisi Desain (5)</th>
+                  <th data-upload-slot="revGambar6">Revisi Desain (6)</th>
+                  <th data-upload-slot="revGambar7">Revisi Desain (7)</th>
+                  <th data-upload-slot="revGambar8">Revisi Desain (8)</th>
                   <th>Nomor Penawaran (SPH)</th>
-                  <th>Revisi Penawaran (0)</th>
-                  <th>Revisi Penawaran (1)</th>
-                  <th>Revisi Penawaran (2)</th>
-                  <th>Revisi Penawaran (3)</th>
-                  <th>Revisi Penawaran (4)</th>
-                  <th>Revisi Penawaran (5)</th>
-                  <th>Revisi Penawaran (6)</th>
-                  <th>Revisi Penawaran (7)</th>
-                  <th>Revisi Penawaran (8)</th>
-                  <th>Penawaran Final/Selesai</th>
+                  <th data-upload-slot="quoteRev0">Revisi Penawaran (0)</th>
+                  <th data-upload-slot="quoteRev1">Revisi Penawaran (1)</th>
+                  <th data-upload-slot="quoteRev2">Revisi Penawaran (2)</th>
+                  <th data-upload-slot="quoteRev3">Revisi Penawaran (3)</th>
+                  <th data-upload-slot="quoteRev4">Revisi Penawaran (4)</th>
+                  <th data-upload-slot="quoteRev5">Revisi Penawaran (5)</th>
+                  <th data-upload-slot="quoteRev6">Revisi Penawaran (6)</th>
+                  <th data-upload-slot="quoteRev7">Revisi Penawaran (7)</th>
+                  <th data-upload-slot="quoteRev8">Revisi Penawaran (8)</th>
+                  <th data-upload-slot="quoteFinalDoc">Penawaran Final/Selesai</th>
                   <th>Catatan Penawaran</th>
                   <th>Status Penawaran</th>
                   <th id="thAksiKontrak">Aksi Kontrak</th>
@@ -12058,6 +12099,14 @@
           if (remoteItem.quoteSphDraft && typeof remoteItem.quoteSphDraft === 'object') {
             target.quoteSphDraft = remoteItem.quoteSphDraft;
           }
+          if (remoteItem.slotUploadTimes && typeof remoteItem.slotUploadTimes === 'object') {
+            const mergedTimes = Object.assign({}, (target.slotUploadTimes && typeof target.slotUploadTimes === 'object') ? target.slotUploadTimes : {});
+            Object.entries(remoteItem.slotUploadTimes).forEach(function([k, v]) {
+              const num = Number(v) || 0;
+              if (num > (Number(mergedTimes[k]) || 0)) mergedTimes[k] = num;
+            });
+            target.slotUploadTimes = mergedTimes;
+          }
           if (Array.isArray(remoteItem.quoteNotesHistory)) {
             target.quoteNotesHistory = mergeNotesHistoryClient(target.quoteNotesHistory, remoteItem.quoteNotesHistory, { role: 'contract', roleLabel: 'Admin Kontrak', sourceMenu: 'Catatan Penawaran' });
           }
@@ -12148,6 +12197,7 @@
             quoteStatus: normalizeQuoteStatusValue(remoteItem.quoteStatus),
             quoteNotes: remoteItem.quoteNotes || '',
             quoteSphDraft: (remoteItem.quoteSphDraft && typeof remoteItem.quoteSphDraft === 'object') ? remoteItem.quoteSphDraft : null,
+            slotUploadTimes: (remoteItem.slotUploadTimes && typeof remoteItem.slotUploadTimes === 'object') ? Object.assign({}, remoteItem.slotUploadTimes) : {},
             quoteNotesHistory: mergeNotesHistoryClient([], remoteItem.quoteNotesHistory, { role: 'contract', roleLabel: 'Admin Kontrak', sourceMenu: 'Catatan Penawaran' }),
             unifiedChatHistory: mergeNotesHistoryClient([], remoteItem.unifiedChatHistory),
             quoteRev0: remoteItem.quoteRev0 || '',
@@ -16817,35 +16867,66 @@
           if (u.estimatorName !== undefined) item.estimatorName = u.estimatorName;
           if (u.status) item.status = normalizeEstimatorStatusValue(u.status);
           for (let i = 0; i <= 8; i++) {
-            if (u['revGambar' + i] !== undefined) item['revGambar' + i] = u['revGambar' + i];
+            const rk = 'revGambar' + i;
+            if (u[rk] !== undefined) {
+              const prevV = String(item[rk] || '').trim();
+              item[rk] = u[rk];
+              if (String(u[rk] || '').trim() && String(u[rk] || '').trim() !== prevV) stampSlotUploadTime(item, rk, nowMs);
+            }
           }
           revFilesList = Array.isArray(tautkanPayload.files) ? tautkanPayload.files : [];
           revFilesList.forEach(function(fObj) {
-            if (fObj && fObj.fieldKey) saveLocalPreviewFile(item, fObj.fieldKey, fObj);
+            if (fObj && fObj.fieldKey) {
+              saveLocalPreviewFile(item, fObj.fieldKey, fObj);
+              stampSlotUploadTime(item, fObj.fieldKey, nowMs);
+            }
           });
+          cleanSlotUploadTimes(item);
           updatedByCloud = 'estimator';
           dataNotifyType = 'estimator_edit';
         } else if (tautkanPayload.role === 'sales') {
           if (u.scopeOfWork !== undefined) item.scopeOfWork = u.scopeOfWork;
           for (let i = 1; i <= 8; i++) {
-            if (u['extraImg' + i] !== undefined) item['extraImg' + i] = u['extraImg' + i];
+            const sk = 'extraImg' + i;
+            if (u[sk] !== undefined) {
+              const prevV = String(item[sk] || '').trim();
+              item[sk] = u[sk];
+              if (String(u[sk] || '').trim() && String(u[sk] || '').trim() !== prevV) stampSlotUploadTime(item, sk, nowMs);
+            }
           }
           uploadedFilesList = Array.isArray(tautkanPayload.files) ? tautkanPayload.files : [];
           uploadedFilesList.forEach(function(fObj) {
-            if (fObj && fObj.slotIndex) saveLocalPreviewFile(item, 'extraImg' + fObj.slotIndex, fObj);
+            if (fObj && fObj.slotIndex) {
+              saveLocalPreviewFile(item, 'extraImg' + fObj.slotIndex, fObj);
+              stampSlotUploadTime(item, 'extraImg' + fObj.slotIndex, nowMs);
+            }
           });
+          cleanSlotUploadTimes(item);
           updatedByCloud = 'sales';
           dataNotifyType = 'sales_form_edit';
         } else if (tautkanPayload.role === 'contract') {
           if (u.quoteNumber !== undefined) item.quoteNumber = u.quoteNumber;
-          for (let i = 1; i <= 8; i++) {
-            if (u['quoteRev' + i] !== undefined) item['quoteRev' + i] = u['quoteRev' + i];
+          for (let i = 0; i <= 8; i++) {
+            const qk = 'quoteRev' + i;
+            if (u[qk] !== undefined) {
+              const prevV = String(item[qk] || '').trim();
+              item[qk] = u[qk];
+              if (String(u[qk] || '').trim() && String(u[qk] || '').trim() !== prevV) stampSlotUploadTime(item, qk, nowMs);
+            }
           }
-          if (u.quoteFinalDoc !== undefined) item.quoteFinalDoc = u.quoteFinalDoc;
+          if (u.quoteFinalDoc !== undefined) {
+            const prevF = String(item.quoteFinalDoc || '').trim();
+            item.quoteFinalDoc = u.quoteFinalDoc;
+            if (String(u.quoteFinalDoc || '').trim() && String(u.quoteFinalDoc || '').trim() !== prevF) stampSlotUploadTime(item, 'quoteFinalDoc', nowMs);
+          }
           quoteFilesList = Array.isArray(tautkanPayload.files) ? tautkanPayload.files : [];
           quoteFilesList.forEach(function(fObj) {
-            if (fObj && fObj.fieldKey) saveLocalPreviewFile(item, fObj.fieldKey, fObj);
+            if (fObj && fObj.fieldKey) {
+              saveLocalPreviewFile(item, fObj.fieldKey, fObj);
+              stampSlotUploadTime(item, fObj.fieldKey, nowMs);
+            }
           });
+          cleanSlotUploadTimes(item);
           updatedByCloud = 'contract';
           dataNotifyType = 'contract_edit';
         }
@@ -17121,6 +17202,7 @@
 
       if (dataList.length === 0) {
         tbody.innerHTML = `<tr><td colspan="34" style="text-align:center; padding: 2rem; color: #94a3b8;">Belum ada aktivitas proyek pada antrian ini</td></tr>`;
+        updateTableHeaderLastUploadBadges('dashboardRecentTable', [], ['sales', 'estimator']);
         applyFreezeColumnOffsets();
         return;
       }
@@ -17170,6 +17252,7 @@
           </tr>
         `;
       });
+      updateTableHeaderLastUploadBadges('dashboardRecentTable', dataList, ['sales', 'estimator']);
       applyFreezeColumnOffsets();
       if (typeof scrollNotesChatStacksToBottom === 'function') scrollNotesChatStacksToBottom();
     }
@@ -17488,6 +17571,9 @@
         });
       }
 
+      updateTableHeaderLastUploadBadges('salesTable', salesList, ['sales']);
+      updateTableHeaderLastUploadBadges('estimatorTable', estimatorList, ['estimator']);
+      updateTableHeaderLastUploadBadges('rosaTable', rosaList, ['estimator', 'contract']);
       updateRosaSummaryCards(rosaBaseList, fRosaStatus);
       updateDashboardView();
       updateEstimatorCards();
@@ -17684,6 +17770,230 @@
       return '';
     }
 
+    // ==========================================================================
+    // PENANDA AKTIVITAS TERAKHIR UPLOAD PER KOLOM & PER PROYEK (SEMUA MENU)
+    // Format: ✓ Terakhir Upload | dd/mm/yy HH:mm (Hijau Muda)
+    // ==========================================================================
+    const SALES_UPLOAD_SLOT_KEYS = ['extraImg1', 'extraImg2', 'extraImg3', 'extraImg4', 'extraImg5', 'extraImg6', 'extraImg7', 'extraImg8'];
+    const ESTIMATOR_UPLOAD_SLOT_KEYS = ['revGambar0', 'revGambar1', 'revGambar2', 'revGambar3', 'revGambar4', 'revGambar5', 'revGambar6', 'revGambar7', 'revGambar8'];
+    const CONTRACT_UPLOAD_SLOT_KEYS = ['quoteRev0', 'quoteRev1', 'quoteRev2', 'quoteRev3', 'quoteRev4', 'quoteRev5', 'quoteRev6', 'quoteRev7', 'quoteRev8', 'quoteFinalDoc'];
+    const ALL_UPLOAD_SLOT_KEYS = [].concat(SALES_UPLOAD_SLOT_KEYS, ESTIMATOR_UPLOAD_SLOT_KEYS, CONTRACT_UPLOAD_SLOT_KEYS);
+
+    function getUploadGroupKeysByName(groupName) {
+      if (groupName === 'sales') return SALES_UPLOAD_SLOT_KEYS;
+      if (groupName === 'estimator') return ESTIMATOR_UPLOAD_SLOT_KEYS;
+      if (groupName === 'contract') return CONTRACT_UPLOAD_SLOT_KEYS;
+      return [];
+    }
+
+    function formatShortUploadDateTimeWIB(ms) {
+      const n = Number(ms);
+      if (!Number.isFinite(n) || n <= 0) return '';
+      try {
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Jakarta',
+          day: '2-digit',
+          month: '2-digit',
+          year: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).formatToParts(new Date(n));
+        const map = {};
+        parts.forEach(function(p) { map[p.type] = p.value; });
+        const hh = (map.hour === '24') ? '00' : (map.hour || '00');
+        if (map.day && map.month && map.year && map.minute) {
+          return `${map.day}/${map.month}/${map.year} ${hh}:${map.minute}`;
+        }
+      } catch (e) {}
+      const d = new Date(n + 7 * 3600000);
+      const pad2 = function(v) { return v < 10 ? ('0' + v) : String(v); };
+      const yy = String(d.getUTCFullYear()).slice(-2);
+      return `${pad2(d.getUTCDate())}/${pad2(d.getUTCMonth() + 1)}/${yy} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
+    }
+
+    function extractUploadMsFromSlotValue(rawVal) {
+      if (!rawVal) return 0;
+      const str = String(rawVal);
+      let maxMs = 0;
+      // Format nama berkas server hosting api.php: _YYYYMMDD_HHMMSS_ (WIB Asia/Jakarta +07:00)
+      const re = /_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})_/g;
+      let m;
+      while ((m = re.exec(str)) !== null) {
+        const iso = `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}+07:00`;
+        const parsed = Date.parse(iso);
+        if (Number.isFinite(parsed) && parsed > maxMs) {
+          maxMs = parsed;
+        }
+      }
+      return maxMs;
+    }
+
+    function parseDisplayDateTimeToMsWIB(val) {
+      const s = String(val || '').trim();
+      if (!s || s === '-') return 0;
+      // dd/mm/yyyy HH:mm(:ss)
+      let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:\s+(\d{1,2})\s*:\s*(\d{2})(?:\s*:\s*(\d{2}))?)?/);
+      if (m) {
+        const dd = String(m[1]).padStart(2, '0');
+        const mm = String(m[2]).padStart(2, '0');
+        const yr = m[3].length === 2 ? ('20' + m[3]) : m[3];
+        const hh = m[4] !== undefined ? String(m[4]).padStart(2, '0') : '00';
+        const mi = m[5] !== undefined ? String(m[5]).padStart(2, '0') : '00';
+        const ss = m[6] !== undefined ? String(m[6]).padStart(2, '0') : '00';
+        const p = Date.parse(`${yr}-${mm}-${dd}T${hh}:${mi}:${ss}+07:00`);
+        return Number.isFinite(p) ? p : 0;
+      }
+      // yyyy-mm-dd( HH:mm)
+      m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+      if (m) {
+        if (s.includes('Z') || /[+-]\d{2}:?\d{2}$/.test(s)) {
+          const pIso = Date.parse(s);
+          return Number.isFinite(pIso) ? pIso : 0;
+        }
+        const hh = m[4] || '00';
+        const mi = m[5] || '00';
+        const ss = m[6] || '00';
+        const p = Date.parse(`${m[1]}-${m[2]}-${m[3]}T${hh}:${mi}:${ss}+07:00`);
+        return Number.isFinite(p) ? p : 0;
+      }
+      const pFallback = Date.parse(s);
+      return Number.isFinite(pFallback) ? pFallback : 0;
+    }
+
+    function stampSlotUploadTime(rec, fieldKey, tsMs) {
+      if (!rec || !fieldKey) return;
+      if (!rec.slotUploadTimes || typeof rec.slotUploadTimes !== 'object') {
+        rec.slotUploadTimes = {};
+      }
+      rec.slotUploadTimes[fieldKey] = Number(tsMs) || Date.now();
+    }
+
+    function cleanSlotUploadTimes(rec) {
+      if (!rec || !rec.slotUploadTimes || typeof rec.slotUploadTimes !== 'object') return;
+      ALL_UPLOAD_SLOT_KEYS.forEach(function(k) {
+        const entries = parseSlotDocEntries(rec[k]);
+        if (entries.length === 0) {
+          delete rec.slotUploadTimes[k];
+        }
+      });
+    }
+
+    function getSlotEffectiveUploadInfo(row, fieldKey) {
+      if (!row || !fieldKey) return null;
+      const rawVal = row[fieldKey];
+      if (!rawVal || parseSlotDocEntries(rawVal).length === 0) return null;
+      const explicitMs = (row.slotUploadTimes && typeof row.slotUploadTimes === 'object')
+        ? (Number(row.slotUploadTimes[fieldKey]) || 0)
+        : 0;
+      const urlMs = extractUploadMsFromSlotValue(rawVal);
+      const exactMs = Math.max(explicitMs, urlMs);
+      if (exactMs > 0) {
+        return { fieldKey: fieldKey, ms: exactMs, exact: true, formatted: formatShortUploadDateTimeWIB(exactMs) };
+      }
+      let fallbackMs = 0;
+      if (fieldKey.startsWith('extraImg')) {
+        fallbackMs = parseDisplayDateTimeToMsWIB(row.uploadDateTime);
+      } else if (fieldKey.startsWith('revGambar')) {
+        fallbackMs = parseDisplayDateTimeToMsWIB(row.estimateEndDate) || parseDisplayDateTimeToMsWIB(row.estimateStartDate) || parseDisplayDateTimeToMsWIB(row.uploadDateTime);
+      } else {
+        fallbackMs = parseDisplayDateTimeToMsWIB(row.quoteSphDraft && row.quoteSphDraft.updatedAt) || parseDisplayDateTimeToMsWIB(row.uploadDateTime);
+      }
+      return {
+        fieldKey: fieldKey,
+        ms: fallbackMs,
+        exact: false,
+        formatted: fallbackMs > 0 ? formatShortUploadDateTimeWIB(fallbackMs) : ''
+      };
+    }
+
+    function getLatestUploadSlotForGroup(row, groupNameOrKeys) {
+      if (!row) return null;
+      const keys = Array.isArray(groupNameOrKeys) ? groupNameOrKeys : getUploadGroupKeysByName(groupNameOrKeys);
+      let winner = null;
+      let winnerIdx = -1;
+      keys.forEach(function(fk, idx) {
+        const info = getSlotEffectiveUploadInfo(row, fk);
+        if (!info) return;
+        if (!winner) {
+          winner = info;
+          winnerIdx = idx;
+          return;
+        }
+        if (info.exact && !winner.exact) {
+          winner = info;
+          winnerIdx = idx;
+          return;
+        }
+        if (!info.exact && winner.exact) return;
+        if (info.ms > winner.ms || (info.ms === winner.ms && idx >= winnerIdx)) {
+          winner = info;
+          winnerIdx = idx;
+        }
+      });
+      return winner;
+    }
+
+    function getProjectRowByIdSafe(rowId) {
+      if (!rowId || typeof projectDatabase === 'undefined' || !Array.isArray(projectDatabase)) return null;
+      return projectDatabase.find(x => x && (x.id === rowId || x.queueCode === rowId)) || null;
+    }
+
+    function renderCellLastUploadBadgeHtml(rowId, fieldKey, groupName) {
+      const row = getProjectRowByIdSafe(rowId);
+      if (!row) return '';
+      const winner = getLatestUploadSlotForGroup(row, groupName);
+      if (!winner || winner.fieldKey !== fieldKey) return '';
+      const timePart = winner.formatted ? ` | ${escapeHtml(winner.formatted)}` : '';
+      return `<span class="cell-last-upload-badge" title="Aktivitas upload terakhir pada kolom ini${winner.formatted ? ' (' + escapeXML(winner.formatted) + ')' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Terakhir Upload${timePart}</span></span>`;
+    }
+
+    function updateTableHeaderLastUploadBadges(tableId, dataList, groupNames) {
+      const table = document.getElementById(tableId);
+      if (!table) return;
+      const ths = table.querySelectorAll('thead th[data-upload-slot]');
+      ths.forEach(function(th) {
+        th.querySelectorAll('.col-last-upload-badge').forEach(el => el.remove());
+      });
+      const rows = Array.isArray(dataList) ? dataList : [];
+      if (rows.length === 0) return;
+
+      (groupNames || []).forEach(function(groupName) {
+        const keys = getUploadGroupKeysByName(groupName);
+        let best = null;
+        let bestSlotOrder = -1;
+        rows.forEach(function(row) {
+          const rowWinner = getLatestUploadSlotForGroup(row, keys);
+          if (!rowWinner) return;
+          const slotOrder = keys.indexOf(rowWinner.fieldKey);
+          if (!best) {
+            best = rowWinner;
+            bestSlotOrder = slotOrder;
+            return;
+          }
+          if (rowWinner.exact && !best.exact) {
+            best = rowWinner;
+            bestSlotOrder = slotOrder;
+            return;
+          }
+          if (!rowWinner.exact && best.exact) return;
+          if (rowWinner.ms > best.ms || (rowWinner.ms === best.ms && slotOrder >= bestSlotOrder)) {
+            best = rowWinner;
+            bestSlotOrder = slotOrder;
+          }
+        });
+        if (!best || !best.fieldKey) return;
+        const targetTh = table.querySelector(`thead th[data-upload-slot="${best.fieldKey}"]`);
+        if (!targetTh) return;
+        const badge = document.createElement('div');
+        badge.className = 'col-last-upload-badge';
+        const timeTxt = best.formatted ? ` | ${best.formatted}` : '';
+        badge.title = `Aktivitas terakhir upload pada kolom ini${best.formatted ? ' (' + best.formatted + ')' : ''}`;
+        badge.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Terakhir Upload${escapeHtml(timeTxt)}</span>`;
+        targetTh.appendChild(badge);
+      });
+    }
+
     function renderExtraImgPill(val, idx, rowId) {
       const entries = parseSlotDocEntries(val);
       if (entries.length === 0) {
@@ -17696,7 +18006,8 @@
         const tip = escapeXML(entry.name || folderFallback || entry.url || 'Dokumen');
         return `<span class="extra-img-pill has-file ${meta.cls}" onclick="viewExtraImage('${rowId}', ${idx}, ${eIdx})" title="Klik untuk pratinjau langsung di halaman ini: ${tip}">${escapeHtml(label)}</span>`;
       }).join('');
-      return `<div class="multi-doc-cell-stack">${pills}</div>`;
+      const lastTag = renderCellLastUploadBadgeHtml(rowId, 'extraImg' + idx, 'sales');
+      return `<div class="multi-doc-cell-stack">${pills}${lastTag}</div>`;
     }
 
     function renderRevisionBadge(val, idx, rowId, fieldPrefix = 'revGambar') {
@@ -17712,7 +18023,9 @@
         const clickAttr = rowId ? `onclick="viewRevisionDoc('${rowId}', ${idx}, '${fieldPrefix}', ${eIdx})" style="cursor:pointer;"` : '';
         return `<span class="extra-img-pill has-file ${meta.cls}" ${clickAttr} title="Klik untuk pratinjau langsung di halaman ini: ${tip}">${escapeHtml(label)}</span>`;
       }).join('');
-      return `<div class="multi-doc-cell-stack">${pills}</div>`;
+      const groupName = (fieldPrefix === 'quoteRev') ? 'contract' : 'estimator';
+      const lastTag = renderCellLastUploadBadgeHtml(rowId, fieldPrefix + idx, groupName);
+      return `<div class="multi-doc-cell-stack">${pills}${lastTag}</div>`;
     }
 
     function renderFinalQuoteBadge(val, rowId) {
@@ -17728,7 +18041,8 @@
         const clickAttr = rowId ? `onclick="viewRevisionDoc('${rowId}', 0, 'quoteFinalDoc', ${eIdx})" style="cursor:pointer;"` : '';
         return `<span class="extra-img-pill has-file ${meta.cls}" ${clickAttr} title="Klik untuk pratinjau langsung di halaman ini: ${tip}">${escapeHtml(label)}</span>`;
       }).join('');
-      return `<div class="multi-doc-cell-stack">${pills}</div>`;
+      const lastTag = renderCellLastUploadBadgeHtml(rowId, 'quoteFinalDoc', 'contract');
+      return `<div class="multi-doc-cell-stack">${pills}${lastTag}</div>`;
     }
 
     // ==========================================================================
@@ -21578,9 +21892,14 @@
             });
             const clearedSet = new Set(Array.isArray(targetSavedRecord._pendingClearedExtraSlots) ? targetSavedRecord._pendingClearedExtraSlots : []);
             const prevSlots = (window.__salesInitialExtraSlots && typeof window.__salesInitialExtraSlots === 'object') ? window.__salesInitialExtraSlots : {};
+            const salesUploadNowMs = Date.now();
             for (let sNum = 1; sNum <= 8; sNum++) {
               const keptVal = String(keptExtraSlotsMap[sNum] || '').trim();
               const hasNewForSlot = filesToSend.some(f => f && Number(f.slotIndex) === sNum);
+              const prevValTrim = String(prevSlots[sNum] || '').trim();
+              if (hasNewForSlot || (keptVal !== '' && keptVal !== prevValTrim && keptVal.length > prevValTrim.length)) {
+                stampSlotUploadTime(targetSavedRecord, 'extraImg' + sNum, salesUploadNowMs + sNum);
+              }
               if (keptVal !== '' || hasNewForSlot) {
                 clearedSet.delete(sNum);
               } else {
@@ -21590,6 +21909,7 @@
                 salesRemovedDocs = salesRemovedDocs.concat(computeRemovedSlotEntries(prevSlots[sNum], keptVal, 'extraImg' + sNum));
               }
             }
+            cleanSlotUploadTimes(targetSavedRecord);
             if (clearedSet.size > 0) {
               targetSavedRecord._pendingClearedExtraSlots = Array.from(clearedSet);
             } else {
@@ -21663,6 +21983,15 @@
           targetSavedRecord._dirtyOnline = true;
           targetSavedRecord._syncedToSheet = false;
           targetSavedRecord._isNewInsert = !editId;
+          if (!editId) {
+            const newSalesNowMs = Date.now();
+            for (let ns = 1; ns <= 8; ns++) {
+              if (targetSavedRecord['extraImg' + ns] && String(targetSavedRecord['extraImg' + ns]).trim() !== '') {
+                stampSlotUploadTime(targetSavedRecord, 'extraImg' + ns, newSalesNowMs + ns);
+              }
+            }
+            cleanSlotUploadTimes(targetSavedRecord);
+          }
           filesToSend.forEach(fileObj => {
             saveLocalPreviewFile(targetSavedRecord, 'extraImg' + fileObj.slotIndex, fileObj);
           });
@@ -22036,6 +22365,7 @@
         const prevRevSlots = (window.__estInitialRevSlots && typeof window.__estInitialRevSlots === 'object') ? window.__estInitialRevSlots : {};
         const revClearedSet = new Set(Array.isArray(projectDatabase[idx]._pendingClearedRevSlots) ? projectDatabase[idx]._pendingClearedRevSlots : []);
 
+        const estUploadNowMs = Date.now();
         for (let i = 0; i <= 8; i++) {
           const existingList = Array.isArray(revExistingEntries[i]) ? revExistingEntries[i].filter(Boolean) : [];
           const manualText = (document.getElementById('estInputRev' + i)?.value || '').trim();
@@ -22047,6 +22377,11 @@
 
           const pendingList = Array.isArray(revPendingFiles[i]) ? revPendingFiles[i].filter(f => f && (f.base64 || f.rawFile)) : [];
           projectDatabase[idx]['revGambar' + i] = keptLines.concat(pendingList.map(f => f.name)).filter(Boolean).join('\n');
+
+          const prevRevTrim = String(prevRevSlots[i] || '').trim();
+          if (pendingList.length > 0 || (manualText && manualText !== '-' && keptRevSlotsMap[i] !== prevRevTrim)) {
+            stampSlotUploadTime(projectDatabase[idx], 'revGambar' + i, estUploadNowMs + i);
+          }
 
           if (keptRevSlotsMap[i] !== '' || pendingList.length > 0) {
             revClearedSet.delete(i);
@@ -22077,6 +22412,7 @@
           });
           revPendingFiles[i] = [];
         }
+        cleanSlotUploadTimes(projectDatabase[idx]);
         if (revClearedSet.size > 0) {
           projectDatabase[idx]._pendingClearedRevSlots = Array.from(revClearedSet);
         } else {
@@ -22392,7 +22728,8 @@
         projectDatabase[idx].quoteNumber = quoteNoVal;
         projectDatabase[idx].quoteStatus = quoteStatusVal;
 
-        ROSA_SLOT_KEYS.forEach(function(fk) {
+        const rosaUploadNowMs = Date.now();
+        ROSA_SLOT_KEYS.forEach(function(fk, slotPos) {
           const existingLines = Array.isArray(rosaExistingEntries[fk]) ? rosaExistingEntries[fk].slice() : [];
           const manualTxt = document.getElementById(getRosaTextInputId(fk))?.value?.trim() || '';
           const pendingList = Array.isArray(rosaPendingFiles[fk]) ? rosaPendingFiles[fk].filter(f => f && (f.base64 || f.rawFile)) : [];
@@ -22419,6 +22756,11 @@
           const nextVal = mergeSlotDocStrings('', displayLines);
           projectDatabase[idx][fk] = nextVal;
 
+          const prevQTrim = String(prevQuoteSlots[fk] || '').trim();
+          if (pendingList.length > 0 || (manualTxt && manualTxt !== '-' && keptVal !== prevQTrim)) {
+            stampSlotUploadTime(projectDatabase[idx], fk, rosaUploadNowMs + slotPos);
+          }
+
           if (nextVal !== '' || pendingList.length > 0) {
             quoteClearedSet.delete(fk);
           } else {
@@ -22429,6 +22771,7 @@
             rosaRemovedDocs = rosaRemovedDocs.concat(computeRemovedSlotEntries(prevQuoteSlots[fk], keptVal, fk));
           }
         });
+        cleanSlotUploadTimes(projectDatabase[idx]);
 
         if (quoteClearedSet.size > 0) {
           projectDatabase[idx]._pendingClearedQuoteSlots = Array.from(quoteClearedSet);
@@ -23505,6 +23848,7 @@
         });
         const keptRev0Str = existingRev0Entries.map(e => e.raw).join('\n');
         rec.quoteRev0 = mergeSlotDocStrings(keptRev0Str, pdfObj.name);
+        stampSlotUploadTime(rec, 'quoteRev0', Date.now());
         rec._dirtyOnline = true;
         rec._syncedToSheet = false;
 
@@ -24360,6 +24704,7 @@
         quoteStatus: normalizeQuoteStatusValue(record.quoteStatus),
         quoteNotes: record.quoteNotes || record.rosaNotes || '-',
         quoteSphDraft: (record.quoteSphDraft && typeof record.quoteSphDraft === 'object') ? record.quoteSphDraft : null,
+        slotUploadTimes: (record.slotUploadTimes && typeof record.slotUploadTimes === 'object') ? record.slotUploadTimes : {},
         quoteRev0: getInitQuote('quoteRev0'),
         quoteRev1: getInitQuote('quoteRev1'),
         quoteRev2: getInitQuote('quoteRev2'),
@@ -25113,6 +25458,9 @@
               merged[qk] = (pRec[qk] !== undefined && pRec[qk] !== null) ? String(pRec[qk]) : '';
             }
             merged.quoteFinalDoc = (pRec.quoteFinalDoc !== undefined && pRec.quoteFinalDoc !== null) ? String(pRec.quoteFinalDoc) : '';
+            if (pRec.slotUploadTimes && typeof pRec.slotUploadTimes === 'object') {
+              merged.slotUploadTimes = Object.assign({}, pRec.slotUploadTimes);
+            }
             if (prevGas) {
               if ((!merged.customerFolderUrl || merged.customerFolderUrl === '-') && prevGas.customerFolderUrl) {
                 merged.customerFolderUrl = prevGas.customerFolderUrl;
@@ -25253,6 +25601,7 @@
           quoteStatus: normalizeQuoteStatusValue(record.quoteStatus),
           quoteNotes: record.quoteNotes || '-',
           quoteSphDraft: (record.quoteSphDraft && typeof record.quoteSphDraft === 'object') ? record.quoteSphDraft : null,
+          slotUploadTimes: (record.slotUploadTimes && typeof record.slotUploadTimes === 'object') ? record.slotUploadTimes : {},
           quoteRev0: record.quoteRev0 || '',
           quoteRev1: record.quoteRev1 || '',
           quoteRev2: record.quoteRev2 || '',

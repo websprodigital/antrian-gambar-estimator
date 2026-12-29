@@ -1970,17 +1970,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Mode append chunk file (1 file per request): tambahkan langsung ke slot terkait tanpa mengubah kolom lain atau mengirim notif ganda
             if ($isFileAppend && $existingIdx >= 0) {
                 $existingRec = $store['records'][$existingIdx];
+                if (!isset($existingRec['slotUploadTimes']) || !is_array($existingRec['slotUploadTimes'])) {
+                    $existingRec['slotUploadTimes'] = [];
+                }
+                $nowMsPhp = (int)round(microtime(true) * 1000);
                 foreach ($slotNewEntries as $sNum => $entries) {
                     $existingRec['extraImg' . $sNum] = mergeSlotDocEntriesPhp($existingRec['extraImg' . $sNum] ?? '', $entries);
+                    $existingRec['slotUploadTimes']['extraImg' . $sNum] = $nowMsPhp;
                     if ($sNum === 1 && !empty($existingRec['extraImg1'])) {
                         $existingRec['docsText'] = $existingRec['extraImg1'];
                     }
                 }
                 foreach ($revNewEntries as $rNum => $entries) {
                     $existingRec['revGambar' . $rNum] = mergeSlotDocEntriesPhp($existingRec['revGambar' . $rNum] ?? '', $entries);
+                    $existingRec['slotUploadTimes']['revGambar' . $rNum] = $nowMsPhp;
                 }
                 foreach ($quoteNewEntries as $fk => $entries) {
                     $existingRec[$fk] = mergeSlotDocEntriesPhp($existingRec[$fk] ?? '', $entries);
+                    $existingRec['slotUploadTimes'][$fk] = $nowMsPhp;
                 }
                 foreach ($filesUploaded as &$fu) {
                     $fu['slotValue'] = $existingRec['extraImg' . $fu['slot']] ?? $fu['entry'];
@@ -2002,6 +2009,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'operation' => 'file_appended',
                     'queueCode' => $existingRec['queueCode'] ?? $queueCode,
                     'customerFolderUrl' => $existingRec['customerFolderUrl'] ?? '',
+                    'slotUploadTimes' => $existingRec['slotUploadTimes'],
                     'filesUploaded' => $filesUploaded,
                     'revFilesUploaded' => $revFilesUploaded,
                     'quoteFilesUploaded' => $quoteFilesUploaded,
@@ -2049,24 +2057,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $record['quoteSphDraft'] = $existing['quoteSphDraft'];
             }
 
+            $mergedUploadTimes = is_array($existing['slotUploadTimes'] ?? null) ? $existing['slotUploadTimes'] : [];
+            if (isset($data['slotUploadTimes']) && is_array($data['slotUploadTimes'])) {
+                foreach ($data['slotUploadTimes'] as $stKey => $stVal) {
+                    $cleanKey = preg_replace('/[^a-zA-Z0-9_]/', '', (string)$stKey);
+                    $tsNum = is_numeric($stVal) ? (int)round((float)$stVal) : 0;
+                    if ($cleanKey !== '' && $tsNum > 0) {
+                        $prevTs = isset($mergedUploadTimes[$cleanKey]) ? (int)$mergedUploadTimes[$cleanKey] : 0;
+                        if ($tsNum > $prevTs) {
+                            $mergedUploadTimes[$cleanKey] = $tsNum;
+                        }
+                    }
+                }
+            }
+            $saveNowMsPhp = (int)round(microtime(true) * 1000);
+
             $clearedExtraSlots = ($isSalesSide && is_array($data['clearedExtraSlots'] ?? null))
                 ? array_map('intval', $data['clearedExtraSlots'])
                 : [];
             for ($s = 1; $s <= 8; $s++) {
-                $incomingVal = trim((string)($data['extraImg' . $s] ?? ''));
+                $sk = 'extraImg' . $s;
+                $incomingVal = trim((string)($data[$sk] ?? ''));
                 $newList = $slotNewEntries[$s] ?? [];
                 if (!empty($newList)) {
-                    $baseVal = $isSalesSide ? $incomingVal : ($existing['extraImg' . $s] ?? $incomingVal);
+                    $baseVal = $isSalesSide ? $incomingVal : ($existing[$sk] ?? $incomingVal);
                     $val = mergeSlotDocEntriesPhp($baseVal, $newList);
+                    $mergedUploadTimes[$sk] = $saveNowMsPhp;
                 } else {
                     $val = $incomingVal;
-                    if ($val === '' && !in_array($s, $clearedExtraSlots, true) && !empty($existing['extraImg' . $s])) {
-                        $val = $existing['extraImg' . $s];
-                    } elseif (!$isSalesSide && !empty($existing['extraImg' . $s])) {
-                        $val = $existing['extraImg' . $s];
+                    if ($val === '' && !in_array($s, $clearedExtraSlots, true) && !empty($existing[$sk])) {
+                        $val = $existing[$sk];
+                    } elseif (!$isSalesSide && !empty($existing[$sk])) {
+                        $val = $existing[$sk];
+                    }
+                    if ($val !== '' && $val !== '-' && $val !== trim((string)($existing[$sk] ?? '')) && !isset($mergedUploadTimes[$sk])) {
+                        $mergedUploadTimes[$sk] = $saveNowMsPhp;
                     }
                 }
-                $record['extraImg' . $s] = $val;
+                $record[$sk] = $val;
+                if ($val === '' || $val === '-') {
+                    unset($mergedUploadTimes[$sk]);
+                }
             }
             if (!empty($record['extraImg1'])) {
                 $record['docsText'] = $record['extraImg1'];
@@ -2078,20 +2109,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ? array_map('intval', $data['clearedRevSlots'])
                 : [];
             for ($r = 0; $r <= 8; $r++) {
-                $incomingRev = trim((string)($data['revGambar' . $r] ?? ''));
+                $rk = 'revGambar' . $r;
+                $incomingRev = trim((string)($data[$rk] ?? ''));
                 $newRevList = $revNewEntries[$r] ?? [];
                 if (!empty($newRevList)) {
-                    $baseRev = ($updatedBy === 'estimator') ? $incomingRev : ($existing['revGambar' . $r] ?? $incomingRev);
+                    $baseRev = ($updatedBy === 'estimator') ? $incomingRev : ($existing[$rk] ?? $incomingRev);
                     $val = mergeSlotDocEntriesPhp($baseRev, $newRevList);
+                    $mergedUploadTimes[$rk] = $saveNowMsPhp;
                 } else {
                     $val = $incomingRev;
                     if (($val === '' && !in_array($r, $clearedRevSlots, true)) || $isSalesSide || $updatedBy === 'contract') {
-                        if (!empty($existing['revGambar' . $r])) {
-                            $val = $existing['revGambar' . $r];
+                        if (!empty($existing[$rk])) {
+                            $val = $existing[$rk];
                         }
                     }
+                    if ($val !== '' && $val !== '-' && $val !== trim((string)($existing[$rk] ?? '')) && !isset($mergedUploadTimes[$rk])) {
+                        $mergedUploadTimes[$rk] = $saveNowMsPhp;
+                    }
                 }
-                $record['revGambar' . $r] = $val;
+                $record[$rk] = $val;
+                if ($val === '' || $val === '-') {
+                    unset($mergedUploadTimes[$rk]);
+                }
             }
 
             $clearedQuoteSlots = ($updatedBy === 'contract' && is_array($data['clearedQuoteSlots'] ?? null))
@@ -2104,26 +2143,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!empty($newQList)) {
                     $baseQ = ($updatedBy === 'contract') ? $incomingQ : ($existing[$k] ?? $incomingQ);
                     $val = mergeSlotDocEntriesPhp($baseQ, $newQList);
+                    $mergedUploadTimes[$k] = $saveNowMsPhp;
                 } else {
                     $val = $incomingQ;
                     if ((($val === '' && !in_array($k, $clearedQuoteSlots, true)) || $updatedBy !== 'contract') && !empty($existing[$k])) {
                         $val = $existing[$k];
                     }
+                    if ($val !== '' && $val !== '-' && $val !== trim((string)($existing[$k] ?? '')) && !isset($mergedUploadTimes[$k])) {
+                        $mergedUploadTimes[$k] = $saveNowMsPhp;
+                    }
                 }
                 $record[$k] = $val;
+                if ($val === '' || $val === '-') {
+                    unset($mergedUploadTimes[$k]);
+                }
             }
             $incomingFinal = trim((string)($data['quoteFinalDoc'] ?? ''));
             $newFinalList = $quoteNewEntries['quoteFinalDoc'] ?? [];
             if (!empty($newFinalList)) {
                 $baseFinal = ($updatedBy === 'contract') ? $incomingFinal : ($existing['quoteFinalDoc'] ?? $incomingFinal);
                 $finalDocVal = mergeSlotDocEntriesPhp($baseFinal, $newFinalList);
+                $mergedUploadTimes['quoteFinalDoc'] = $saveNowMsPhp;
             } else {
                 $finalDocVal = $incomingFinal;
                 if ((($finalDocVal === '' && !in_array('quoteFinalDoc', $clearedQuoteSlots, true)) || $updatedBy !== 'contract') && !empty($existing['quoteFinalDoc'])) {
                     $finalDocVal = $existing['quoteFinalDoc'];
                 }
+                if ($finalDocVal !== '' && $finalDocVal !== '-' && $finalDocVal !== trim((string)($existing['quoteFinalDoc'] ?? '')) && !isset($mergedUploadTimes['quoteFinalDoc'])) {
+                    $mergedUploadTimes['quoteFinalDoc'] = $saveNowMsPhp;
+                }
             }
             $record['quoteFinalDoc'] = $finalDocVal;
+            if ($finalDocVal === '' || $finalDocVal === '-') {
+                unset($mergedUploadTimes['quoteFinalDoc']);
+            }
+            $record['slotUploadTimes'] = !empty($mergedUploadTimes) ? $mergedUploadTimes : new stdClass();
 
             foreach ($filesUploaded as &$fu) {
                 $fu['slotValue'] = $record['extraImg' . $fu['slot']] ?? $fu['entry'];
