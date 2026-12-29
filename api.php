@@ -980,6 +980,31 @@ function extractHostingUploadFileNamesFromVal($rawVal) {
 }
 
 /**
+ * Normalisasi Status Surat Penawaran Harga (SPH) Admin Kontrak
+ */
+function normalizeQuoteStatusPhp($status) {
+    $raw = trim((string)$status);
+    if ($raw === '' || $raw === '-') return 'Draft SPH';
+    $low = strtolower($raw);
+    if (strpos($low, 'deal') !== false || strpos($low, 'kontrak') !== false || preg_match('/\bpo\b/', $low)) {
+        return 'SPH Deal / PO / Kontrak';
+    }
+    if (strpos($low, 'revisi') !== false) {
+        return 'Revisi SPH';
+    }
+    if (strpos($low, 'sales') !== false) {
+        return 'SPH Terkirim ke Sales';
+    }
+    if (strpos($low, 'customer') !== false || strpos($low, 'klien') !== false || strpos($low, 'terkirim') !== false) {
+        return 'SPH Terkirim ke Customer';
+    }
+    if (strpos($low, 'draft') !== false) {
+        return 'Draft SPH';
+    }
+    return $raw;
+}
+
+/**
  * Hapus berkas fisik di uploads_estimator/ yang sudah dihapus user & tidak dipakai lagi oleh baris proyek aktif mana pun
  */
 function cleanupUnreferencedHostingFilesPhp($uploadDir, $candidateFileNames, $activeRecords) {
@@ -990,7 +1015,7 @@ function cleanupUnreferencedHostingFilesPhp($uploadDir, $candidateFileNames, $ac
     $slotKeys = ['docsText'];
     for ($s = 1; $s <= 8; $s++) $slotKeys[] = 'extraImg' . $s;
     for ($r = 0; $r <= 8; $r++) $slotKeys[] = 'revGambar' . $r;
-    for ($q = 1; $q <= 8; $q++) $slotKeys[] = 'quoteRev' . $q;
+    for ($q = 0; $q <= 8; $q++) $slotKeys[] = 'quoteRev' . $q;
     $slotKeys[] = 'quoteFinalDoc';
 
     $stillUsed = [];
@@ -1620,7 +1645,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $slotKeys = ['docsText', 'quoteFinalDoc'];
             for ($s = 1; $s <= 8; $s++) $slotKeys[] = 'extraImg' . $s;
             for ($r = 0; $r <= 8; $r++) $slotKeys[] = 'revGambar' . $r;
-            for ($q = 1; $q <= 8; $q++) $slotKeys[] = 'quoteRev' . $q;
+            for ($q = 0; $q <= 8; $q++) $slotKeys[] = 'quoteRev' . $q;
             foreach ($slotKeys as $sk) {
                 if (!empty($oldRec[$sk]) && is_string($oldRec[$sk])) {
                     $delCandidates = array_merge($delCandidates, extractHostingUploadFileNamesFromVal($oldRec[$sk]));
@@ -1748,7 +1773,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'estimatorNotes' => '-',
                     'estimatorNotesHistory' => [],
                     'quoteNumber' => '-',
-                    'quoteStatus' => 'Draft',
+                    'quoteStatus' => 'Draft SPH',
                     'quoteNotes' => '-',
                     'quoteNotesHistory' => [],
                     'unifiedChatHistory' => []
@@ -2013,11 +2038,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'estimatorNotes' => trim((string)($data['estimatorNotes'] ?? ($existing['estimatorNotes'] ?? '-'))),
                 'estimatorNotesHistory' => mergeNotesHistoryArrays($existing['estimatorNotesHistory'] ?? [], $incomingEstNotesHist),
                 'quoteNumber' => trim((string)($data['quoteNumber'] ?? ($existing['quoteNumber'] ?? '-'))),
-                'quoteStatus' => trim((string)($data['quoteStatus'] ?? ($existing['quoteStatus'] ?? 'Draft'))),
+                'quoteStatus' => normalizeQuoteStatusPhp($data['quoteStatus'] ?? ($existing['quoteStatus'] ?? 'Draft SPH')),
                 'quoteNotes' => trim((string)($data['quoteNotes'] ?? ($existing['quoteNotes'] ?? '-'))),
                 'quoteNotesHistory' => mergeNotesHistoryArrays($existing['quoteNotesHistory'] ?? [], $incomingQuoteNotesHist),
                 'unifiedChatHistory' => mergeNotesHistoryArrays($existing['unifiedChatHistory'] ?? [], $incomingUnifiedChat)
             ];
+            if (isset($data['quoteSphDraft']) && is_array($data['quoteSphDraft'])) {
+                $record['quoteSphDraft'] = $data['quoteSphDraft'];
+            } elseif (isset($existing['quoteSphDraft']) && is_array($existing['quoteSphDraft'])) {
+                $record['quoteSphDraft'] = $existing['quoteSphDraft'];
+            }
 
             $clearedExtraSlots = ($isSalesSide && is_array($data['clearedExtraSlots'] ?? null))
                 ? array_map('intval', $data['clearedExtraSlots'])
@@ -2067,12 +2097,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $clearedQuoteSlots = ($updatedBy === 'contract' && is_array($data['clearedQuoteSlots'] ?? null))
                 ? array_map('strval', $data['clearedQuoteSlots'])
                 : [];
-            for ($qp = 1; $qp <= 8; $qp++) {
+            for ($qp = 0; $qp <= 8; $qp++) {
                 $k = 'quoteRev' . $qp;
                 $incomingQ = trim((string)($data[$k] ?? ''));
                 $newQList = $quoteNewEntries[$k] ?? [];
                 if (!empty($newQList)) {
-                    $val = mergeSlotDocEntriesPhp($incomingQ, $newQList);
+                    $baseQ = ($updatedBy === 'contract') ? $incomingQ : ($existing[$k] ?? $incomingQ);
+                    $val = mergeSlotDocEntriesPhp($baseQ, $newQList);
                 } else {
                     $val = $incomingQ;
                     if ((($val === '' && !in_array($k, $clearedQuoteSlots, true)) || $updatedBy !== 'contract') && !empty($existing[$k])) {
@@ -2084,7 +2115,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $incomingFinal = trim((string)($data['quoteFinalDoc'] ?? ''));
             $newFinalList = $quoteNewEntries['quoteFinalDoc'] ?? [];
             if (!empty($newFinalList)) {
-                $finalDocVal = mergeSlotDocEntriesPhp($incomingFinal, $newFinalList);
+                $baseFinal = ($updatedBy === 'contract') ? $incomingFinal : ($existing['quoteFinalDoc'] ?? $incomingFinal);
+                $finalDocVal = mergeSlotDocEntriesPhp($baseFinal, $newFinalList);
             } else {
                 $finalDocVal = $incomingFinal;
                 if ((($finalDocVal === '' && !in_array('quoteFinalDoc', $clearedQuoteSlots, true)) || $updatedBy !== 'contract') && !empty($existing['quoteFinalDoc'])) {
@@ -2130,8 +2162,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 if ($updatedBy !== 'contract') {
                     if (!empty($existing['quoteNumber']) && $existing['quoteNumber'] !== '-') $record['quoteNumber'] = $existing['quoteNumber'];
-                    if (!empty($existing['quoteStatus']) && $existing['quoteStatus'] !== 'Draft') $record['quoteStatus'] = $existing['quoteStatus'];
+                    $existingQNorm = normalizeQuoteStatusPhp($existing['quoteStatus'] ?? '');
+                    if (!empty($existing['quoteStatus']) && $existingQNorm !== 'Draft SPH') $record['quoteStatus'] = $existingQNorm;
                     if (!empty($existing['quoteNotes']) && $existing['quoteNotes'] !== '-') $record['quoteNotes'] = $existing['quoteNotes'];
+                    if (isset($existing['quoteSphDraft']) && is_array($existing['quoteSphDraft'])) {
+                        $record['quoteSphDraft'] = $existing['quoteSphDraft'];
+                    }
                 }
                 $store['records'][$existingIdx] = $record;
                 $operation = 'updated';
@@ -2146,7 +2182,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $allCheckSlotKeys = ['docsText', 'quoteFinalDoc'];
                 for ($cs = 1; $cs <= 8; $cs++) $allCheckSlotKeys[] = 'extraImg' . $cs;
                 for ($cr = 0; $cr <= 8; $cr++) $allCheckSlotKeys[] = 'revGambar' . $cr;
-                for ($cq = 1; $cq <= 8; $cq++) $allCheckSlotKeys[] = 'quoteRev' . $cq;
+                for ($cq = 0; $cq <= 8; $cq++) $allCheckSlotKeys[] = 'quoteRev' . $cq;
                 foreach ($allCheckSlotKeys as $chkK) {
                     if (!empty($existing[$chkK]) && is_string($existing[$chkK])) {
                         $oldFns = extractHostingUploadFileNamesFromVal($existing[$chkK]);

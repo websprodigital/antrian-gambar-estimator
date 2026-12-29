@@ -2752,6 +2752,73 @@
       }
     }
 
+    /* 6 Cards Grid (Rekap Khusus Bagan Admin Kontrak) */
+    .contract-stats-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 1.15rem;
+    }
+    @media (min-width: 768px) {
+      .contract-stats-grid-6 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.75rem;
+      }
+    }
+    @media (min-width: 1240px) {
+      .contract-stats-grid-6 {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 0.72rem;
+      }
+    }
+    .contract-stats-grid-6 .stat-card {
+      padding: 0.8rem 0.75rem;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .contract-stats-grid-6 .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .contract-stats-grid-6 .stat-card.active-filter-card {
+      border-color: #20409a;
+      box-shadow: 0 0 0 2px rgba(32, 64, 154, 0.22);
+    }
+    .contract-stats-grid-6 .stat-header {
+      margin-bottom: 0.5rem;
+      gap: 0.38rem;
+      min-height: 32px;
+      align-items: center;
+    }
+    .contract-stats-grid-6 .stat-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+    }
+    .contract-stats-grid-6 .stat-icon svg {
+      width: 15px;
+      height: 15px;
+    }
+    .contract-stats-grid-6 .stat-label-badge {
+      font-size: 0.54rem;
+      font-weight: 800;
+      padding: 0.18rem 0.38rem;
+      line-height: 1.22;
+      letter-spacing: 0.015em;
+      text-align: center;
+      flex: 1;
+      min-width: 0;
+    }
+    .contract-stats-grid-6 .stat-value {
+      font-size: 1.45rem;
+      line-height: 1.08;
+      margin-bottom: 0.25rem;
+    }
+    .contract-stats-grid-6 .stat-desc {
+      font-size: 0.65rem;
+      line-height: 1.3;
+    }
+
     /* 3 Cards Grid (Bagan Estimator) */
     .estimator-stats-grid-3 {
       display: grid;
@@ -3237,6 +3304,429 @@
       background: #ccfbf1;
       color: #0f766e;
       border: 1px solid #5eead4;
+    }
+    .badge-status.status-sph-draft {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+    .badge-status.status-sph-sales {
+      background: #ccfbf1;
+      color: #0f766e;
+      border: 1px solid #5eead4;
+    }
+    .badge-status.status-sph-customer {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+    }
+    .badge-status.status-sph-revisi {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+    }
+    .badge-status.status-sph-deal {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+
+    /* =====================================================================
+       KERTAS A4 ADMIN KONTRAK — SURAT PENAWARAN HARGA (SPH) OTOMATIS
+       ===================================================================== */
+    #modalA4SphGenerator {
+      z-index: 10055 !important;
+    }
+    #modalA4SphGenerator .modal-dialog {
+      max-width: 1060px;
+      width: 96vw;
+      max-height: 94vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sph-a4-toolbar {
+      background: #f8fafc;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 0.65rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+      justify-content: space-between;
+    }
+    .sph-a4-toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .sph-a4-toolbar select,
+    .sph-a4-toolbar input[type="text"] {
+      font-size: 0.76rem;
+      padding: 0.34rem 0.55rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #0f172a;
+      max-width: 240px;
+    }
+    .sph-a4-status-bar {
+      background: #eff6ff;
+      border-bottom: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 0.45rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .sph-a4-workspace {
+      flex: 1;
+      overflow: auto;
+      background: #334155;
+      padding: 1.25rem 1rem 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .sph-a4-paper {
+      width: 210mm;
+      min-width: 760px;
+      min-height: 297mm;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 14mm 14mm 16mm;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+      border-radius: 3px;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+      font-size: 11.5px;
+      line-height: 1.45;
+      box-sizing: border-box;
+      position: relative;
+    }
+    .sph-a4-letterhead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      border-bottom: 3px solid #1f3f9a;
+      padding-bottom: 0.7rem;
+      margin-bottom: 0.85rem;
+    }
+    .sph-a4-brand-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex: 1;
+    }
+    .sph-a4-logo-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      background: #1f3f9a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      padding: 4px;
+    }
+    .sph-a4-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .sph-a4-company-input {
+      font-size: 16px;
+      font-weight: 800;
+      color: #1f3f9a;
+      border: 1px dashed transparent;
+      background: transparent;
+      width: 100%;
+      padding: 1px 4px;
+      border-radius: 4px;
+      letter-spacing: 0.02em;
+    }
+    .sph-a4-company-sub {
+      font-size: 10px;
+      color: #475569;
+      border: 1px dashed transparent;
+      background: transparent;
+      width: 100%;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    .sph-a4-doc-badge {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .sph-a4-doc-title {
+      background: #1f3f9a;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12.5px;
+      letter-spacing: 0.06em;
+      padding: 0.35rem 0.75rem;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    .sph-a4-doc-sub {
+      font-size: 9.5px;
+      color: #64748b;
+      margin-top: 0.25rem;
+      font-weight: 600;
+    }
+    .sph-a4-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+      margin-bottom: 0.85rem;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0.65rem 0.8rem;
+    }
+    .sph-a4-meta-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .sph-a4-meta-table td {
+      padding: 2px 3px;
+      vertical-align: middle;
+      font-size: 10.8px;
+    }
+    .sph-a4-meta-table td.lbl {
+      width: 112px;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .sph-a4-inline-inp {
+      width: 100%;
+      border: 1px dashed #cbd5e1;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 3px;
+      padding: 2px 5px;
+      font-size: 10.8px;
+      font-family: inherit;
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .sph-a4-inline-inp:focus,
+    .sph-a4-company-input:focus,
+    .sph-a4-company-sub:focus,
+    .sph-a4-cell-inp:focus,
+    .sph-a4-notes-area:focus {
+      outline: none;
+      border-color: #20409a !important;
+      background: #eff6ff !important;
+    }
+    .sph-a4-intro {
+      font-size: 10.8px;
+      color: #334155;
+      margin-bottom: 0.65rem;
+    }
+    .sph-a4-items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 0.75rem;
+      table-layout: fixed;
+    }
+    .sph-a4-items-table th {
+      background: #1f3f9a;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 10px;
+      text-transform: uppercase;
+      padding: 6px 5px;
+      border: 1px solid #162e70;
+      text-align: center;
+    }
+    .sph-a4-items-table td {
+      border: 1px solid #cbd5e1;
+      padding: 4px 5px;
+      vertical-align: middle;
+      font-size: 10.5px;
+      word-wrap: break-word;
+    }
+    .sph-a4-items-table tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+    .sph-a4-cell-inp {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      font-family: inherit;
+      font-size: 10.5px;
+      color: #0f172a;
+      padding: 2px 3px;
+      border-radius: 3px;
+      box-sizing: border-box;
+    }
+    .sph-a4-cell-inp:hover {
+      border-color: #cbd5e1;
+      background: #ffffff;
+    }
+    .sph-a4-cell-inp.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+    .sph-a4-cell-inp.center {
+      text-align: center;
+    }
+    .sph-a4-row-del-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      border-radius: 4px;
+      width: 22px;
+      height: 22px;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sph-a4-row-del-btn:hover {
+      background: #dc2626;
+      color: #ffffff;
+    }
+    .sph-a4-summary-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 0.9rem;
+      align-items: start;
+      margin-bottom: 0.9rem;
+    }
+    .sph-a4-terbilang-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #1f3f9a;
+      border-radius: 5px;
+      padding: 0.55rem 0.7rem;
+      font-size: 10.5px;
+      margin-bottom: 0.65rem;
+    }
+    .sph-a4-terbilang-val {
+      font-style: italic;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-top: 2px;
+    }
+    .sph-a4-notes-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 0.55rem 0.7rem;
+      background: #ffffff;
+    }
+    .sph-a4-notes-area {
+      width: 100%;
+      min-height: 82px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-family: inherit;
+      font-size: 10.2px;
+      color: #334155;
+      line-height: 1.45;
+      resize: vertical;
+      margin-top: 4px;
+    }
+    .sph-a4-totals-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .sph-a4-totals-table td {
+      padding: 5px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 10.8px;
+    }
+    .sph-a4-totals-table td.t-lbl {
+      font-weight: 600;
+      color: #334155;
+      background: #f8fafc;
+    }
+    .sph-a4-totals-table td.t-val {
+      text-align: right;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+    .sph-a4-totals-table tr.grand-row td {
+      background: #1f3f9a;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12px;
+      border-bottom: none;
+      padding: 7px 8px;
+    }
+    .sph-a4-sign-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 1rem;
+      padding-top: 0.6rem;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .sph-a4-sign-col {
+      text-align: center;
+      font-size: 10.5px;
+    }
+    .sph-a4-sign-space {
+      height: 54px;
+    }
+    .sph-a4-sign-line {
+      border-top: 1px solid #334155;
+      padding-top: 4px;
+      margin: 0 24px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    /* Mode cetak/capture PDF: hilangkan border edit & tombol aksi */
+    .sph-a4-paper.sph-a4-capturing .sph-a4-no-print,
+    .sph-a4-paper.sph-a4-capturing .col-sph-aksi {
+      display: none !important;
+    }
+    .sph-a4-paper.sph-a4-capturing .sph-a4-inline-inp,
+    .sph-a4-paper.sph-a4-capturing .sph-a4-cell-inp,
+    .sph-a4-paper.sph-a4-capturing .sph-a4-company-input,
+    .sph-a4-paper.sph-a4-capturing .sph-a4-company-sub,
+    .sph-a4-paper.sph-a4-capturing .sph-a4-notes-area {
+      border-color: transparent !important;
+      background: transparent !important;
+      resize: none !important;
+    }
+    .sph-a4-quick-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 1.5px solid #93c5fd;
+      border-radius: 10px;
+      padding: 0.7rem 0.85rem;
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 768px) {
+      .sph-a4-workspace {
+        justify-content: flex-start;
+        padding: 0.75rem 0.5rem 1.5rem;
+      }
+      .sph-a4-toolbar {
+        padding: 0.5rem 0.65rem;
+      }
     }
 
     /* Multi-material stacked cell & expand toggle */
@@ -8617,8 +9107,83 @@
              PANE 4: BAGAN ADMIN KONTRAK
              ================================================================== -->
         <section class="page-tab-pane" id="pane-bagan-rosa">
+
+          <!-- DATA JUMLAH REKAP KHUSUS MENU BAGAN ADMIN KONTRAK (DI ATAS FILTER) -->
+          <div class="contract-stats-grid-6" id="rosaStatsGrid">
+            <!-- 1. Data Masuk Estimator (Diambil dari Jumlah Status Desain Selesai Estimator) -->
+            <div class="stat-card card-upload" id="rosaCardMasukEstimator" onclick="filterRosaBySummaryCard('')" title="Klik untuk menampilkan semua Data Masuk Estimator (Desain Selesai)">
+              <div class="stat-header">
+                <div class="stat-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                </div>
+                <span class="stat-label-badge badge-primary">Data Masuk Estimator</span>
+              </div>
+              <div class="stat-value" id="countRosaMasukEstimator">0</div>
+              <div class="stat-desc">Jumlah status Desain Selesai dari kolom Estimator</div>
+            </div>
+
+            <!-- 2. Draft SPH -->
+            <div class="stat-card card-belum-edit" id="rosaCardDraft" onclick="filterRosaBySummaryCard('Draft SPH')" title="Klik untuk filter Draft SPH">
+              <div class="stat-header">
+                <div class="stat-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line></svg>
+                </div>
+                <span class="stat-label-badge badge-slate">Draft SPH</span>
+              </div>
+              <div class="stat-value" id="countRosaDraft">0</div>
+              <div class="stat-desc">Penawaran tahap penyusunan draft SPH</div>
+            </div>
+
+            <!-- 3. SPH Terkirim ke Sales -->
+            <div class="stat-card card-cek-kelengkapan" id="rosaCardTerkirimSales" onclick="filterRosaBySummaryCard('SPH Terkirim ke Sales')" title="Klik untuk filter SPH Terkirim ke Sales">
+              <div class="stat-header">
+                <div class="stat-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                </div>
+                <span class="stat-label-badge badge-teal">SPH Terkirim ke Sales</span>
+              </div>
+              <div class="stat-value" id="countRosaTerkirimSales">0</div>
+              <div class="stat-desc">SPH sudah diteruskan ke tim sales</div>
+            </div>
+
+            <!-- 4. SPH Terkirim ke Customer -->
+            <div class="stat-card card-sedang-edit" id="rosaCardTerkirimCustomer" onclick="filterRosaBySummaryCard('SPH Terkirim ke Customer')" title="Klik untuk filter SPH Terkirim ke Customer">
+              <div class="stat-header">
+                <div class="stat-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                </div>
+                <span class="stat-label-badge badge-info">SPH Terkirim ke Customer</span>
+              </div>
+              <div class="stat-value" id="countRosaTerkirimCustomer">0</div>
+              <div class="stat-desc">SPH telah dikirimkan kepada customer</div>
+            </div>
+
+            <!-- 5. Revisi SPH -->
+            <div class="stat-card card-revision" id="rosaCardRevisi" onclick="filterRosaBySummaryCard('Revisi SPH')" title="Klik untuk filter Revisi SPH">
+              <div class="stat-header">
+                <div class="stat-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                </div>
+                <span class="stat-label-badge badge-warning">Revisi SPH</span>
+              </div>
+              <div class="stat-value" id="countRosaRevisi">0</div>
+              <div class="stat-desc">Penawaran dalam tahap revisi SPH</div>
+            </div>
+
+            <!-- 6. SPH Deal / PO / Kontrak -->
+            <div class="stat-card card-finish" id="rosaCardDeal" onclick="filterRosaBySummaryCard('SPH Deal / PO / Kontrak')" title="Klik untuk filter SPH Deal / PO / Kontrak">
+              <div class="stat-header">
+                <div class="stat-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                </div>
+                <span class="stat-label-badge badge-success">SPH Deal / PO / Kontrak</span>
+              </div>
+              <div class="stat-value" id="countRosaDeal">0</div>
+              <div class="stat-desc">SPH disetujui / PO / Kontrak berjalan</div>
+            </div>
+          </div>
           
-          <!-- FILTER BAGAN ADMIN KONTRAK: SALES, STATUS PENAWARAN, NAMA CUSTOMER, NAMA PROYEK, PILIH TANGGAL -->
+          <!-- FILTER BAGAN ADMIN KONTRAK: SALES, STATUS SPH, NAMA CUSTOMER, NAMA PROYEK, PILIH TANGGAL -->
           <div class="unified-filter-bar compact-filter-bar">
             <div class="compact-filter-grid">
               <div class="compact-filter-row-top">
@@ -8629,12 +9194,13 @@
                   <option value="Samuel">Samuel</option>
                 </select>
 
-                <select class="select-filter" id="filterStatusRosa" onchange="renderAllTables()" title="Status Gambar">
-                  <option value="">Status Gambar</option>
-                  <option value="Draft">Draft SPH</option>
-                  <option value="Terkirim">Terkirim ke Customer</option>
-                  <option value="Revisi Penawaran">Revisi Penawaran</option>
-                  <option value="Deal / Kontrak">Deal / Kontrak</option>
+                <select class="select-filter" id="filterStatusRosa" onchange="renderAllTables()" title="Status Surat Penawaran Harga (SPH)">
+                  <option value="">Status SPH (Semua)</option>
+                  <option value="Draft SPH">Draft SPH</option>
+                  <option value="SPH Terkirim ke Sales">SPH Terkirim ke Sales</option>
+                  <option value="SPH Terkirim ke Customer">SPH Terkirim ke Customer</option>
+                  <option value="Revisi SPH">Revisi SPH</option>
+                  <option value="SPH Deal / PO / Kontrak">SPH Deal / PO / Kontrak</option>
                 </select>
               </div>
 
@@ -8683,7 +9249,18 @@
                   <th>Nama Sales</th>
                   <th>Nama Customer</th>
                   <th>Nama Proyek</th>
+                  <th>Pilih Estimator</th>
+                  <th>Revisi Desain (0)</th>
+                  <th>Revisi Desain (1)</th>
+                  <th>Revisi Desain (2)</th>
+                  <th>Revisi Desain (3)</th>
+                  <th>Revisi Desain (4)</th>
+                  <th>Revisi Desain (5)</th>
+                  <th>Revisi Desain (6)</th>
+                  <th>Revisi Desain (7)</th>
+                  <th>Revisi Desain (8)</th>
                   <th>Nomor Penawaran (SPH)</th>
+                  <th>Revisi Penawaran (0)</th>
                   <th>Revisi Penawaran (1)</th>
                   <th>Revisi Penawaran (2)</th>
                   <th>Revisi Penawaran (3)</th>
@@ -9634,7 +10211,7 @@
         <input type="hidden" id="editRosaQueueCode" value="">
         <div class="modal-body">
           
-          <div style="background: #eef2ff; border: 1px solid #c7d2fe; border-radius: var(--radius-md); padding: 0.85rem 1.15rem; margin-bottom: 1.25rem;">
+          <div style="background: #eef2ff; border: 1px solid #c7d2fe; border-radius: var(--radius-md); padding: 0.85rem 1.15rem; margin-bottom: 1.1rem;">
             <div style="font-size: 0.75rem; font-weight: 700; color: #4338ca; text-transform: uppercase;">Informasi Antrian Proyek:</div>
             <div style="font-weight: 800; font-size: 0.95rem; color: var(--text-main);" id="rosaModalProjectInfo">-</div>
           </div>
@@ -9642,79 +10219,122 @@
           <div class="form-grid-2">
             <div class="form-group">
               <label class="form-label">Nomor Penawaran (SPH)</label>
-              <input type="text" class="form-control" id="rosaInputQuoteNo" placeholder="Contoh: SPH-2026/ROSA/0142" style="font-weight: 700;">
+              <input type="text" class="form-control" id="rosaInputQuoteNo" placeholder="Contoh: SPH/2027/APS/0142" style="font-weight: 700;">
             </div>
 
             <div class="form-group">
-              <label class="form-label">Status Penawaran</label>
+              <label class="form-label">Status Surat Penawaran Harga (SPH)</label>
               <select class="form-control" id="rosaInputStatus" style="font-weight: 700;">
-                <option value="">-- Pilih Status Penawaran --</option>
-                <option value="Draft">Draft SPH</option>
-                <option value="Terkirim">Terkirim ke Customer</option>
-                <option value="Revisi Penawaran">Revisi Penawaran</option>
-                <option value="Deal / Kontrak">Deal / PO / Kontrak</option>
+                <option value="">-- Pilih Status Surat Penawaran Harga (SPH) --</option>
+                <option value="Draft SPH">Draft SPH</option>
+                <option value="SPH Terkirim ke Sales">SPH Terkirim ke Sales</option>
+                <option value="SPH Terkirim ke Customer">SPH Terkirim ke Customer</option>
+                <option value="Revisi SPH">Revisi SPH</option>
+                <option value="SPH Deal / PO / Kontrak">SPH Deal / PO / Kontrak</option>
               </select>
             </div>
           </div>
 
+          <!-- BANNER KERTAS A4 SURAT PENAWARAN HARGA OTOMATIS KE REVISI PENAWARAN (0) -->
+          <div class="sph-a4-quick-banner">
+            <div style="flex: 1; min-width: 220px;">
+              <div style="font-size: 0.82rem; font-weight: 800; color: #1e3a8a; display: flex; align-items: center; gap: 0.4rem;">
+                📄 Kertas A4 Surat Penawaran Harga (SPH) Otomatis
+              </div>
+              <div style="font-size: 0.71rem; color: #334155; margin-top: 0.18rem;">
+                Tarik otomatis data material, qty, harga, &amp; diskon dari Excel yang diupload Estimator ke kertas A4, lalu simpan langsung ke <strong>Revisi Penawaran (0)</strong>.
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openA4SphModal(document.getElementById('editRosaRowId').value)" style="background: #1f3f9a; border-color: #162e70; font-weight: 700; white-space: nowrap; padding: 0.5rem 0.9rem;">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              Buat / Edit Kertas A4 SPH
+            </button>
+          </div>
+
           <div class="revision-box-container">
             <div style="font-size: 0.84rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.85rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem;">
-              <span>📁 Revisi Penawaran (1) sampai dengan Revisi Penawaran (8)</span>
-              <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 400;">Upload dokumen revisi penawaran (PDF/Word/Excel/Gambar) atau isi tautan</span>
+              <span>📁 Revisi Penawaran (0) sampai dengan Revisi Penawaran (8)</span>
+              <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 400;">Bisa pilih banyak file sekaligus per slot (PDF, Excel, Word, Gambar) &amp; tombol (×) merah untuk hapus</span>
             </div>
 
+            <!-- Revisi Penawaran (0) -->
+            <div class="revision-upload-row" style="border: 1.5px solid #c7d2fe; background: #f8faff;">
+              <strong style="font-size: 0.78rem; color: #1f3f9a;">Revisi Penawaran (0):</strong>
+              <input type="file" class="form-control" id="rosaFileRev0" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg,.webp,.zip,.rar" onchange="handleRosaDocUpload(this, 'quoteRev0')">
+              <input type="text" class="form-control" id="rosaInputRev0" placeholder="Link / Keterangan SPH Rev-00 (opsional)">
+              <div class="rev-slot-files-list" id="rosaFilesList_quoteRev0"></div>
+            </div>
+
+            <!-- Revisi Penawaran (1) -->
             <div class="revision-upload-row">
               <strong style="font-size: 0.78rem; color: var(--text-main);">Revisi Penawaran (1):</strong>
-              <input type="file" class="form-control" id="rosaFileRev1" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" onchange="handleRosaDocUpload(this, 'quoteRev1', 'rosaInputRev1')">
-              <input type="text" class="form-control" id="rosaInputRev1" placeholder="Nama Dokumen / Link SPH Rev-01">
+              <input type="file" class="form-control" id="rosaFileRev1" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg,.webp,.zip,.rar" onchange="handleRosaDocUpload(this, 'quoteRev1')">
+              <input type="text" class="form-control" id="rosaInputRev1" placeholder="Link / Keterangan SPH Rev-01 (opsional)">
+              <div class="rev-slot-files-list" id="rosaFilesList_quoteRev1"></div>
             </div>
 
+            <!-- Revisi Penawaran (2) -->
             <div class="revision-upload-row">
               <strong style="font-size: 0.78rem; color: var(--text-main);">Revisi Penawaran (2):</strong>
-              <input type="file" class="form-control" id="rosaFileRev2" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" onchange="handleRosaDocUpload(this, 'quoteRev2', 'rosaInputRev2')">
-              <input type="text" class="form-control" id="rosaInputRev2" placeholder="Nama Dokumen / Link SPH Rev-02">
+              <input type="file" class="form-control" id="rosaFileRev2" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg,.webp,.zip,.rar" onchange="handleRosaDocUpload(this, 'quoteRev2')">
+              <input type="text" class="form-control" id="rosaInputRev2" placeholder="Link / Keterangan SPH Rev-02 (opsional)">
+              <div class="rev-slot-files-list" id="rosaFilesList_quoteRev2"></div>
             </div>
 
+            <!-- Revisi Penawaran (3) -->
             <div class="revision-upload-row">
               <strong style="font-size: 0.78rem; color: var(--text-main);">Revisi Penawaran (3):</strong>
-              <input type="file" class="form-control" id="rosaFileRev3" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" onchange="handleRosaDocUpload(this, 'quoteRev3', 'rosaInputRev3')">
-              <input type="text" class="form-control" id="rosaInputRev3" placeholder="Nama Dokumen / Link SPH Rev-03">
+              <input type="file" class="form-control" id="rosaFileRev3" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg,.webp,.zip,.rar" onchange="handleRosaDocUpload(this, 'quoteRev3')">
+              <input type="text" class="form-control" id="rosaInputRev3" placeholder="Link / Keterangan SPH Rev-03 (opsional)">
+              <div class="rev-slot-files-list" id="rosaFilesList_quoteRev3"></div>
             </div>
 
+            <!-- Revisi Penawaran (4) -->
             <div class="revision-upload-row">
               <strong style="font-size: 0.78rem; color: var(--text-main);">Revisi Penawaran (4):</strong>
-              <input type="file" class="form-control" id="rosaFileRev4" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" onchange="handleRosaDocUpload(this, 'quoteRev4', 'rosaInputRev4')">
-              <input type="text" class="form-control" id="rosaInputRev4" placeholder="Nama Dokumen / Link SPH Rev-04">
+              <input type="file" class="form-control" id="rosaFileRev4" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg,.webp,.zip,.rar" onchange="handleRosaDocUpload(this, 'quoteRev4')">
+              <input type="text" class="form-control" id="rosaInputRev4" placeholder="Link / Keterangan SPH Rev-04 (opsional)">
+              <div class="rev-slot-files-list" id="rosaFilesList_quoteRev4"></div>
             </div>
 
+            <!-- Revisi Penawaran (5) -->
             <div class="revision-upload-row">
               <strong style="font-size: 0.78rem; color: var(--text-main);">Revisi Penawaran (5):</strong>
-              <input type="file" class="form-control" id="rosaFileRev5" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" onchange="handleRosaDocUpload(this, 'quoteRev5', 'rosaInputRev5')">
-              <input type="text" class="form-control" id="rosaInputRev5" placeholder="Nama Dokumen / Link SPH Rev-05">
+              <input type="file" class="form-control" id="rosaFileRev5" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg,.webp,.zip,.rar" onchange="handleRosaDocUpload(this, 'quoteRev5')">
+              <input type="text" class="form-control" id="rosaInputRev5" placeholder="Link / Keterangan SPH Rev-05 (opsional)">
+              <div class="rev-slot-files-list" id="rosaFilesList_quoteRev5"></div>
             </div>
 
+            <!-- Revisi Penawaran (6) -->
             <div class="revision-upload-row">
               <strong style="font-size: 0.78rem; color: var(--text-main);">Revisi Penawaran (6):</strong>
-              <input type="file" class="form-control" id="rosaFileRev6" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" onchange="handleRosaDocUpload(this, 'quoteRev6', 'rosaInputRev6')">
-              <input type="text" class="form-control" id="rosaInputRev6" placeholder="Nama Dokumen / Link SPH Rev-06">
+              <input type="file" class="form-control" id="rosaFileRev6" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg,.webp,.zip,.rar" onchange="handleRosaDocUpload(this, 'quoteRev6')">
+              <input type="text" class="form-control" id="rosaInputRev6" placeholder="Link / Keterangan SPH Rev-06 (opsional)">
+              <div class="rev-slot-files-list" id="rosaFilesList_quoteRev6"></div>
             </div>
 
+            <!-- Revisi Penawaran (7) -->
             <div class="revision-upload-row">
               <strong style="font-size: 0.78rem; color: var(--text-main);">Revisi Penawaran (7):</strong>
-              <input type="file" class="form-control" id="rosaFileRev7" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" onchange="handleRosaDocUpload(this, 'quoteRev7', 'rosaInputRev7')">
-              <input type="text" class="form-control" id="rosaInputRev7" placeholder="Nama Dokumen / Link SPH Rev-07">
+              <input type="file" class="form-control" id="rosaFileRev7" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg,.webp,.zip,.rar" onchange="handleRosaDocUpload(this, 'quoteRev7')">
+              <input type="text" class="form-control" id="rosaInputRev7" placeholder="Link / Keterangan SPH Rev-07 (opsional)">
+              <div class="rev-slot-files-list" id="rosaFilesList_quoteRev7"></div>
             </div>
 
+            <!-- Revisi Penawaran (8) -->
             <div class="revision-upload-row">
               <strong style="font-size: 0.78rem; color: var(--text-main);">Revisi Penawaran (8):</strong>
-              <input type="file" class="form-control" id="rosaFileRev8" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" onchange="handleRosaDocUpload(this, 'quoteRev8', 'rosaInputRev8')">
-              <input type="text" class="form-control" id="rosaInputRev8" placeholder="Nama Dokumen / Link SPH Rev-08">
+              <input type="file" class="form-control" id="rosaFileRev8" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg,.webp,.zip,.rar" onchange="handleRosaDocUpload(this, 'quoteRev8')">
+              <input type="text" class="form-control" id="rosaInputRev8" placeholder="Link / Keterangan SPH Rev-08 (opsional)">
+              <div class="rev-slot-files-list" id="rosaFilesList_quoteRev8"></div>
             </div>
 
+            <!-- Penawaran Final/Selesai -->
             <div class="revision-upload-row" style="margin-top: 0.85rem; border: 1.5px solid #93c5fd; background: #eff6ff;">
               <strong style="font-size: 0.78rem; color: #1e3a8a;">Penawaran Final/Selesai:</strong>
-              <input type="file" class="form-control" id="rosaFileFinalDoc" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" onchange="handleRosaDocUpload(this, 'quoteFinalDoc', 'rosaInputFinalDoc')">
-              <input type="text" class="form-control" id="rosaInputFinalDoc" placeholder="Upload Dokumen Penawaran Final / Selesai (Fix)">
+              <input type="file" class="form-control" id="rosaFileFinalDoc" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg,.webp,.zip,.rar" onchange="handleRosaDocUpload(this, 'quoteFinalDoc')">
+              <input type="text" class="form-control" id="rosaInputFinalDoc" placeholder="Link / Keterangan Penawaran Final / Selesai (opsional)">
+              <div class="rev-slot-files-list" id="rosaFilesList_quoteFinalDoc"></div>
             </div>
           </div>
 
@@ -9739,6 +10359,229 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 4B: KERTAS A4 ADMIN KONTRAK — SURAT PENAWARAN HARGA (SPH) OTOMATIS
+       ====================================================================== -->
+  <div class="modal-backdrop" id="modalA4SphGenerator">
+    <div class="modal-dialog">
+      <div class="modal-header" style="background-color: #1f3f9a !important; color: #ffffff !important; border-bottom: 2px solid #162e70;">
+        <h3 style="color: #ffffff !important; font-size: 0.98rem;">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+          <span style="color: #ffffff !important;">Kertas A4 Surat Penawaran Harga (SPH) — Otomatis ke Revisi Penawaran (0)</span>
+        </h3>
+        <button type="button" class="modal-close-btn" onclick="closeModal('modalA4SphGenerator')" style="color: #ffffff !important; background: rgba(255, 255, 255, 0.2) !important;">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <!-- TOOLBAR SUMBER EXCEL ESTIMATOR & AKSI A4 -->
+      <div class="sph-a4-toolbar">
+        <div class="sph-a4-toolbar-group">
+          <label style="font-size: 0.72rem; font-weight: 700; color: #334155;">Excel Estimator:</label>
+          <select id="sphA4SourceExcelSelect" onchange="onA4SphSourceFileChange()" title="Pilih file Excel dari kolom Estimator"></select>
+          <select id="sphA4SheetSelect" onchange="onA4SphSheetChange()" title="Pilih Sheet Excel" style="display: none;"></select>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="reloadA4SphFromEstimatorExcel(true)" title="Muat ulang baris material & harga dari Excel Estimator">
+            🔄 Tarik Ulang Excel
+          </button>
+          <label class="btn btn-secondary btn-sm" style="cursor: pointer; margin: 0;" title="Impor file Excel (.xlsx/.xls/.csv) lokal dari komputer/HP">
+            📂 Impor Excel
+            <input type="file" id="sphA4LocalExcelInput" accept=".xlsx,.xls,.csv" style="display: none;" onchange="handleA4SphLocalExcelUpload(this)">
+          </label>
+        </div>
+
+        <div class="sph-a4-toolbar-group">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="addA4SphRow()" title="Tambah baris material baru">+ Baris Material</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="printA4SphDocument()" title="Cetak langsung ke kertas A4">🖨️ Cetak A4</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnSaveA4SphToRev0" onclick="saveA4SphToRev0()" style="background: #1f3f9a; border-color: #162e70; font-weight: 800; padding: 0.42rem 0.9rem;">
+            💾 Simpan ke Revisi Penawaran (0)
+          </button>
+        </div>
+      </div>
+
+      <div class="sph-a4-status-bar" id="sphA4StatusBar">
+        <span id="sphA4StatusText">Siap membaca data material dari Excel Estimator...</span>
+        <span style="font-size: 0.7rem; color: #475569;">Tip: Klik langsung teks atau angka di kertas A4 untuk mengedit sebelum disimpan sebagai PDF A4.</span>
+      </div>
+
+      <!-- AREA KERTAS A4 (210mm x 297mm) -->
+      <div class="sph-a4-workspace">
+        <div class="sph-a4-paper" id="sphA4PaperCapture">
+          <!-- KOP SURAT -->
+          <div class="sph-a4-letterhead">
+            <div class="sph-a4-brand-left">
+              <div class="sph-a4-logo-box">
+                <img src="app-icon-192.png?v=20261216_5" alt="Logo A" crossorigin="anonymous">
+              </div>
+              <div style="flex: 1;">
+                <input type="text" id="sphA4CompanyName" class="sph-a4-company-input" value="PT. AGRA PRIMA STEEL" aria-label="Nama Perusahaan">
+                <input type="text" id="sphA4CompanyAddr" class="sph-a4-company-sub" value="Divisi Estimasi &amp; Admin Kontrak • Penawaran Material Konstruksi, Baja Ringan, Atap Metal, Conwood &amp; Pipa Wavin" aria-label="Alamat dan Keterangan Perusahaan">
+                <input type="text" id="sphA4CompanyContact" class="sph-a4-company-sub" value="Email: admin.kontrak@estimatoraps.online  |  Website: https://estimatoraps.online" aria-label="Kontak Perusahaan">
+              </div>
+            </div>
+            <div class="sph-a4-doc-badge">
+              <div class="sph-a4-doc-title">SURAT PENAWARAN HARGA</div>
+              <div class="sph-a4-doc-sub">QUOTATION / INVOICE ESTIMASI (A4)</div>
+            </div>
+          </div>
+
+          <!-- INFORMASI DOKUMEN & PROYEK -->
+          <div class="sph-a4-meta-grid">
+            <table class="sph-a4-meta-table">
+              <tr>
+                <td class="lbl">Nomor SPH</td>
+                <td><input type="text" id="sphA4QuoteNumber" class="sph-a4-inline-inp" placeholder="SPH/2027/APS/0001"></td>
+              </tr>
+              <tr>
+                <td class="lbl">Tanggal Surat</td>
+                <td><input type="text" id="sphA4Date" class="sph-a4-inline-inp" placeholder="dd/mm/yyyy"></td>
+              </tr>
+              <tr>
+                <td class="lbl">Kode Antrian</td>
+                <td><input type="text" id="sphA4QueueCode" class="sph-a4-inline-inp" readonly style="background:#f1f5f9;"></td>
+              </tr>
+              <tr>
+                <td class="lbl">Perihal</td>
+                <td><input type="text" id="sphA4Subject" class="sph-a4-inline-inp" value="Penawaran Harga Material &amp; Pekerjaan Proyek"></td>
+              </tr>
+            </table>
+            <table class="sph-a4-meta-table">
+              <tr>
+                <td class="lbl">Kepada Yth.</td>
+                <td><input type="text" id="sphA4CustomerName" class="sph-a4-inline-inp" placeholder="Nama Customer / Klien"></td>
+              </tr>
+              <tr>
+                <td class="lbl">Nama Proyek</td>
+                <td><input type="text" id="sphA4ProjectName" class="sph-a4-inline-inp" placeholder="Nama Proyek"></td>
+              </tr>
+              <tr>
+                <td class="lbl">Sales PIC</td>
+                <td><input type="text" id="sphA4SalesName" class="sph-a4-inline-inp" placeholder="Nama Sales"></td>
+              </tr>
+              <tr>
+                <td class="lbl">Estimator</td>
+                <td><input type="text" id="sphA4EstimatorName" class="sph-a4-inline-inp" placeholder="Nama Estimator"></td>
+              </tr>
+            </table>
+          </div>
+
+          <div class="sph-a4-intro">
+            Dengan hormat, bersama ini kami sampaikan rincian <strong>Surat Penawaran Harga (SPH)</strong> berdasarkan data perhitungan estimasi material proyek sebagai berikut:
+          </div>
+
+          <!-- TABEL ITEM MATERIAL, QTY, HARGA, DISKON & JUMLAH HARGA -->
+          <table class="sph-a4-items-table" id="sphA4ItemsTable">
+            <thead>
+              <tr>
+                <th style="width: 34px;">No</th>
+                <th>Nama Material / Uraian Pekerjaan</th>
+                <th style="width: 60px;">Satuan</th>
+                <th style="width: 66px;">Qty</th>
+                <th style="width: 112px;">Harga Satuan (Rp)</th>
+                <th style="width: 62px;">Disc (%)</th>
+                <th style="width: 122px;">Jumlah Harga (Rp)</th>
+                <th class="col-sph-aksi" style="width: 32px;">Hps</th>
+              </tr>
+            </thead>
+            <tbody id="sphA4ItemsTbody">
+              <!-- Baris item otomatis diisi dari Excel Estimator -->
+            </tbody>
+          </table>
+
+          <!-- RINGKASAN HARGA, DISKON, PPN & TERBILANG -->
+          <div class="sph-a4-summary-layout">
+            <div>
+              <div class="sph-a4-terbilang-box">
+                <div style="font-size: 9.5px; font-weight: 700; color: #475569; text-transform: uppercase;">Terbilang:</div>
+                <div class="sph-a4-terbilang-val" id="sphA4TerbilangText">Nol Rupiah</div>
+              </div>
+              <div class="sph-a4-notes-box">
+                <div style="font-size: 10px; font-weight: 800; color: #1f3f9a; text-transform: uppercase;">Syarat &amp; Ketentuan Penawaran:</div>
+                <textarea id="sphA4TermsNotes" class="sph-a4-notes-area">1. Penawaran harga berlaku selama 14 (empat belas) hari kalender sejak tanggal diterbitkan.
+2. Harga dan ketersediaan stok dapat disesuaikan apabila terdapat perubahan volume/spesifikasi gambar.
+3. Pembayaran sesuai kesepakatan termin pada PO / Kontrak kerja.
+4. Pengiriman material dijadwalkan setelah konfirmasi PO &amp; pembayaran uang muka diterima.</textarea>
+              </div>
+            </div>
+
+            <div>
+              <table class="sph-a4-totals-table">
+                <tr>
+                  <td class="t-lbl">Subtotal</td>
+                  <td class="t-val" id="sphA4SubtotalVal">Rp 0</td>
+                </tr>
+                <tr>
+                  <td class="t-lbl">Total Diskon Item</td>
+                  <td class="t-val" id="sphA4ItemDiscountVal" style="color: #b91c1c;">- Rp 0</td>
+                </tr>
+                <tr>
+                  <td class="t-lbl">
+                    <div style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap;">
+                      <span>Diskon Tambahan</span>
+                      <input type="number" id="sphA4ExtraDiscountPct" min="0" max="100" step="0.1" value="0" oninput="recalcA4SphTotals()" style="width: 48px; font-size: 10px; padding: 1px 4px; border: 1px solid #cbd5e1; border-radius: 3px; text-align: right;">
+                      <span>%</span>
+                    </div>
+                  </td>
+                  <td class="t-val" id="sphA4ExtraDiscountVal" style="color: #b91c1c;">- Rp 0</td>
+                </tr>
+                <tr>
+                  <td class="t-lbl">DPP (Setelah Diskon)</td>
+                  <td class="t-val" id="sphA4DppVal">Rp 0</td>
+                </tr>
+                <tr>
+                  <td class="t-lbl">
+                    <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; margin: 0;">
+                      <input type="checkbox" id="sphA4UsePpn" checked onchange="recalcA4SphTotals()">
+                      <span>PPN</span>
+                      <input type="number" id="sphA4PpnRate" min="0" max="100" step="0.5" value="11" oninput="recalcA4SphTotals()" style="width: 42px; font-size: 10px; padding: 1px 3px; border: 1px solid #cbd5e1; border-radius: 3px; text-align: right;">
+                      <span>%</span>
+                    </label>
+                  </td>
+                  <td class="t-val" id="sphA4PpnVal">Rp 0</td>
+                </tr>
+                <tr class="grand-row">
+                  <td>GRAND TOTAL</td>
+                  <td class="t-val" id="sphA4GrandTotalVal" style="color: #ffffff;">Rp 0</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+          <!-- BLOK TANDA TANGAN -->
+          <div class="sph-a4-sign-grid">
+            <div class="sph-a4-sign-col">
+              <div>Hormat Kami,</div>
+              <div style="font-weight: 700; color: #1f3f9a;">Admin Kontrak &amp; Penawaran</div>
+              <div class="sph-a4-sign-space"></div>
+              <div class="sph-a4-sign-line">
+                <input type="text" id="sphA4SignAdminName" class="sph-a4-cell-inp center" value="Rosa (Admin Kontrak)" style="font-weight: 700;">
+              </div>
+            </div>
+            <div class="sph-a4-sign-col">
+              <div>Menyetujui / Konfirmasi Order,</div>
+              <div style="font-weight: 700; color: #334155;">Customer / Pemberi Tugas</div>
+              <div class="sph-a4-sign-space"></div>
+              <div class="sph-a4-sign-line">
+                <input type="text" id="sphA4SignCustomerName" class="sph-a4-cell-inp center" value="( ............................................ )" style="font-weight: 700;">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="background: #f8fafc; border-top: 1px solid #cbd5e1; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+        <div style="font-size: 0.74rem; color: #475569;">
+          PDF A4 akan tersimpan otomatis di kolom <strong>Revisi Penawaran (0)</strong>, Server Hosting, Google Sheets &amp; Folder Drive Proyek.
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalA4SphGenerator')">Tutup</button>
+          <button type="button" class="btn btn-primary" onclick="saveA4SphToRev0()" style="background: #1f3f9a; border-color: #162e70; font-weight: 800;">
+            💾 Simpan Otomatis ke Revisi Penawaran (0)
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -11210,8 +12053,11 @@
             target.estimatorNotesHistory = mergeNotesHistoryClient(target.estimatorNotesHistory, remoteItem.estimatorNotesHistory, { role: 'admin', roleLabel: 'Estimator', sourceMenu: 'Catatan Desain Estimator' });
           }
           if (remoteItem.quoteNumber && remoteItem.quoteNumber !== '-') target.quoteNumber = remoteItem.quoteNumber;
-          if (remoteItem.quoteStatus) target.quoteStatus = remoteItem.quoteStatus;
+          if (remoteItem.quoteStatus) target.quoteStatus = normalizeQuoteStatusValue(remoteItem.quoteStatus);
           if (remoteItem.quoteNotes && remoteItem.quoteNotes !== '-') target.quoteNotes = remoteItem.quoteNotes;
+          if (remoteItem.quoteSphDraft && typeof remoteItem.quoteSphDraft === 'object') {
+            target.quoteSphDraft = remoteItem.quoteSphDraft;
+          }
           if (Array.isArray(remoteItem.quoteNotesHistory)) {
             target.quoteNotesHistory = mergeNotesHistoryClient(target.quoteNotesHistory, remoteItem.quoteNotesHistory, { role: 'contract', roleLabel: 'Admin Kontrak', sourceMenu: 'Catatan Penawaran' });
           }
@@ -11220,7 +12066,7 @@
           }
           var isAuthRec = isAuthoritativePhp && (remoteItem._fromPhp !== false);
           var pendingClearedQuotes = Array.isArray(target._pendingClearedQuoteSlots) ? target._pendingClearedQuoteSlots : [];
-          for (var qp = 1; qp <= 8; qp++) {
+          for (var qp = 0; qp <= 8; qp++) {
             var qk = 'quoteRev' + qp;
             if (remoteItem[qk] !== undefined) {
               target[qk] = mergeRemoteSlotField(
@@ -11299,10 +12145,12 @@
             estimatorNotesHistory: mergeNotesHistoryClient([], remoteItem.estimatorNotesHistory, { role: 'admin', roleLabel: 'Estimator', sourceMenu: 'Catatan Desain Estimator' }),
             status: remoteItem.status || 'Masih Antrian Gambar',
             quoteNumber: (remoteItem.quoteNumber && remoteItem.quoteNumber !== '-') ? remoteItem.quoteNumber : '',
-            quoteStatus: remoteItem.quoteStatus || 'Draft',
+            quoteStatus: normalizeQuoteStatusValue(remoteItem.quoteStatus),
             quoteNotes: remoteItem.quoteNotes || '',
+            quoteSphDraft: (remoteItem.quoteSphDraft && typeof remoteItem.quoteSphDraft === 'object') ? remoteItem.quoteSphDraft : null,
             quoteNotesHistory: mergeNotesHistoryClient([], remoteItem.quoteNotesHistory, { role: 'contract', roleLabel: 'Admin Kontrak', sourceMenu: 'Catatan Penawaran' }),
             unifiedChatHistory: mergeNotesHistoryClient([], remoteItem.unifiedChatHistory),
+            quoteRev0: remoteItem.quoteRev0 || '',
             quoteRev1: remoteItem.quoteRev1 || '',
             quoteRev2: remoteItem.quoteRev2 || '',
             quoteRev3: remoteItem.quoteRev3 || '',
@@ -13542,17 +14390,94 @@
       renderAllTables();
     }
 
-    // Helper Status Penawaran Bagan Admin Kontrak
+    // Helper Normalisasi Status Surat Penawaran Harga (SPH) Bagan Admin Kontrak
+    function normalizeQuoteStatusValue(status) {
+      const raw = String(status || '').trim();
+      if (!raw || raw === '-') return 'Draft SPH';
+      const low = raw.toLowerCase();
+      if (low.includes('deal') || low.includes('kontrak') || /\bpo\b/.test(low)) {
+        return 'SPH Deal / PO / Kontrak';
+      }
+      if (low.includes('revisi')) {
+        return 'Revisi SPH';
+      }
+      if (low.includes('sales')) {
+        return 'SPH Terkirim ke Sales';
+      }
+      if (low.includes('customer') || low.includes('klien') || low.includes('terkirim')) {
+        return 'SPH Terkirim ke Customer';
+      }
+      if (low.includes('draft')) {
+        return 'Draft SPH';
+      }
+      return raw;
+    }
+
+    function filterRosaBySummaryCard(targetStatus) {
+      const sel = document.getElementById('filterStatusRosa');
+      if (!sel) return;
+      const currentVal = sel.value || '';
+      sel.value = (targetStatus && currentVal === targetStatus) ? '' : (targetStatus || '');
+      renderAllTables();
+    }
+
+    function updateRosaSummaryCards(baseEstimatorDoneList, activeStatusFilter) {
+      const list = Array.isArray(baseEstimatorDoneList) ? baseEstimatorDoneList : [];
+      let cDraft = 0;
+      let cSales = 0;
+      let cCust = 0;
+      let cRevisi = 0;
+      let cDeal = 0;
+      list.forEach(function(item) {
+        const st = normalizeQuoteStatusValue(item && item.quoteStatus);
+        if (st === 'SPH Deal / PO / Kontrak') cDeal++;
+        else if (st === 'Revisi SPH') cRevisi++;
+        else if (st === 'SPH Terkirim ke Sales') cSales++;
+        else if (st === 'SPH Terkirim ke Customer') cCust++;
+        else cDraft++;
+      });
+
+      const setTxt = function(id, val) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(val);
+      };
+      setTxt('countRosaMasukEstimator', list.length);
+      setTxt('countRosaDraft', cDraft);
+      setTxt('countRosaTerkirimSales', cSales);
+      setTxt('countRosaTerkirimCustomer', cCust);
+      setTxt('countRosaRevisi', cRevisi);
+      setTxt('countRosaDeal', cDeal);
+
+      const normActive = activeStatusFilter ? normalizeQuoteStatusValue(activeStatusFilter) : '';
+      const cardMap = [
+        { id: 'rosaCardMasukEstimator', val: '' },
+        { id: 'rosaCardDraft', val: 'Draft SPH' },
+        { id: 'rosaCardTerkirimSales', val: 'SPH Terkirim ke Sales' },
+        { id: 'rosaCardTerkirimCustomer', val: 'SPH Terkirim ke Customer' },
+        { id: 'rosaCardRevisi', val: 'Revisi SPH' },
+        { id: 'rosaCardDeal', val: 'SPH Deal / PO / Kontrak' }
+      ];
+      cardMap.forEach(function(c) {
+        const cardEl = document.getElementById(c.id);
+        if (cardEl) {
+          cardEl.classList.toggle('active-filter-card', Boolean(c.val && normActive === c.val));
+        }
+      });
+    }
+
+    // Helper Status Penawaran Bagan Admin Kontrak (5 Status SPH)
     function getRosaStatusBadgeHTML(status) {
-      const s = (status || 'Draft').trim();
-      if (s === 'Deal / Kontrak' || s.includes('Deal') || s.includes('Kontrak')) {
-        return `<span class="badge-status status-selesai"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg> Deal / Kontrak</span>`;
-      } else if (s === 'Revisi Penawaran' || s.includes('Revisi')) {
-        return `<span class="badge-status status-revisi"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg> Revisi Penawaran</span>`;
-      } else if (s === 'Terkirim' || s.includes('Terkirim')) {
-        return `<span class="badge-status status-sedang-edit"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 2 11 13"></polyline><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg> Terkirim</span>`;
+      const s = normalizeQuoteStatusValue(status);
+      if (s === 'SPH Deal / PO / Kontrak') {
+        return `<span class="badge-status status-sph-deal"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg> SPH Deal / PO / Kontrak</span>`;
+      } else if (s === 'Revisi SPH') {
+        return `<span class="badge-status status-sph-revisi"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg> Revisi SPH</span>`;
+      } else if (s === 'SPH Terkirim ke Sales') {
+        return `<span class="badge-status status-sph-sales"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 2 11 13"></polyline><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg> SPH Terkirim ke Sales</span>`;
+      } else if (s === 'SPH Terkirim ke Customer') {
+        return `<span class="badge-status status-sph-customer"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg> SPH Terkirim ke Customer</span>`;
       } else {
-        return `<span class="badge-status status-belum-edit"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Draft SPH</span>`;
+        return `<span class="badge-status status-sph-draft"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Draft SPH</span>`;
       }
     }
 
@@ -15392,7 +16317,7 @@
       } else if (role === 'contract') {
         const curQuoteNo = (item.quoteNumber && item.quoteNumber !== '-') ? item.quoteNumber : '';
         let slotsHtml = '';
-        for (let i = 1; i <= 8; i++) {
+        for (let i = 0; i <= 8; i++) {
           const curVal = item['quoteRev' + i] || '';
           slotsHtml += `
             <div class="chat-tautkan-slot-card">
@@ -15400,7 +16325,7 @@
               <input type="text" class="chat-tautkan-slot-name" id="chatTautkanQuoteRevText${i}" value="${escapeHtml(curVal)}" placeholder="Belum ada file">
               <label class="chat-tautkan-file-btn">
                 <span>Pilih File</span>
-                <input type="file" id="chatTautkanQuoteRevFile${i}" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" style="display:none;" onchange="handleChatTautkanFilePick(this, 'qrev_${i}', { fieldKey: 'quoteRev${i}' }, 'chatTautkanQuoteRevText${i}')">
+                <input type="file" id="chatTautkanQuoteRevFile${i}" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg" style="display:none;" onchange="handleChatTautkanFilePick(this, 'qrev_${i}', { fieldKey: 'quoteRev${i}' }, 'chatTautkanQuoteRevText${i}')">
               </label>
             </div>
           `;
@@ -15575,7 +16500,7 @@
           if (qNo) summaryLines.push('No. Penawaran: ' + qNo);
           hasChanges = true;
         }
-        for (let i = 1; i <= 8; i++) {
+        for (let i = 0; i <= 8; i++) {
           const inp = document.getElementById('chatTautkanQuoteRevText' + i);
           const v = inp ? inp.value.trim() : '';
           if (inp && v !== String(item['quoteRev' + i] || '').trim()) {
@@ -16125,16 +17050,23 @@
         html += detailRow('Nama Sales', `<strong>${row.salesName || '-'}</strong>`);
         html += detailRow('Nama Customer', row.customerName || '-');
         html += detailRow('Nama Proyek', `<strong>${row.projectName || '-'}</strong>`);
+        html += detailRow('Pilih Estimator', row.estimatorName ? `<strong>${row.estimatorName}</strong>` : '-');
+        for (let i = 0; i <= 8; i++) {
+          html += detailRow(`Revisi Desain (${i})`, renderRevisionBadge(row['revGambar' + i], i, row.id, 'revGambar'));
+        }
         html += detailRow('Nomor Penawaran (SPH)', `<strong style="color:var(--primary); font-family:var(--font-mono);">${row.quoteNumber || 'Belum Terbit'}</strong>`);
-        for (let i = 1; i <= 8; i++) {
+        for (let i = 0; i <= 8; i++) {
           html += detailRow(`Revisi Penawaran (${i})`, renderRevisionBadge(row['quoteRev' + i], i, row.id, 'quoteRev'));
         }
         html += detailRow('Penawaran Final/Selesai', renderFinalQuoteBadge(row.quoteFinalDoc, row.id));
         html += detailRow('Catatan Penawaran', unwrapTdHtml(renderNotesHistoryCell(row, 'contract')));
-        html += detailRow('Status Penawaran', getRosaStatusBadgeHTML(row.quoteStatus));
+        html += detailRow('Status Surat Penawaran Harga (SPH)', getRosaStatusBadgeHTML(row.quoteStatus));
         if (canManageContract) {
           html += detailRow('Aksi Kontrak', `
-            <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('modalProjectDetail'); openRosaModal('${row.id}')">Edit Penawaran</button>
+            <div style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('modalProjectDetail'); openRosaModal('${row.id}')">Edit Penawaran</button>
+              <button type="button" class="btn btn-secondary btn-sm" style="border-color:#1f3f9a; color:#1f3f9a; font-weight:700;" onclick="closeModal('modalProjectDetail'); openA4SphModal('${row.id}')">📄 Kertas A4 SPH</button>
+            </div>
           `);
         }
       } else {
@@ -16390,14 +17322,17 @@
       const fRosaCustomer = document.getElementById('filterRosaCustomer')?.value || '';
       const fRosaProject = document.getElementById('filterRosaProject')?.value || '';
 
-      const rosaList = baseData.filter(item => {
+      const rosaBaseList = baseData.filter(item => {
         if (getStatusBucket(item.status) !== 'desain_selesai') return false;
         const mSearch = matchesSearch(item);
-        const mStatus = !fRosaStatus || item.quoteStatus === fRosaStatus;
         const mSales = !fRosaSales || isSalesNameMatch(item.salesName, fRosaSales);
         const mDate = matchesSingleDate(item, fRosaDate);
         const mCustProj = matchesCustomerAndProjectFilter(item, fRosaCustomer, fRosaProject);
-        return mSearch && mStatus && mSales && mDate && mCustProj;
+        return mSearch && mSales && mDate && mCustProj;
+      });
+
+      const rosaList = rosaBaseList.filter(item => {
+        return !fRosaStatus || normalizeQuoteStatusValue(item.quoteStatus) === normalizeQuoteStatusValue(fRosaStatus);
       });
 
       const canEditSales = Boolean(currentUser && currentUser.role === 'sales');
@@ -16498,11 +17433,11 @@
         });
       }
 
-      // 3. Render Tabel BAGAN ADMIN KONTRAK (18 Kolom: Hanya Desain Selesai + Catatan Penawaran Chat Terhubung)
+      // 3. Render Tabel BAGAN ADMIN KONTRAK (29 Kolom: Estimator + Revisi Desain 0..8 + Revisi Penawaran 0..8 + SPH A4)
       const rosaTbody = document.getElementById('rosaTableTbody');
       rosaTbody.innerHTML = '';
       if (rosaList.length === 0) {
-        rosaTbody.innerHTML = `<tr><td colspan="${canManageContract ? 18 : 17}" style="text-align:center; padding: 2.5rem; color: #94a3b8; font-weight:600;">Belum ada proyek berstatus Desain Selesai untuk Bagan Admin Kontrak</td></tr>`;
+        rosaTbody.innerHTML = `<tr><td colspan="${canManageContract ? 29 : 28}" style="text-align:center; padding: 2.5rem; color: #94a3b8; font-weight:600;">Belum ada proyek berstatus Desain Selesai untuk Bagan Admin Kontrak</td></tr>`;
       } else {
         rosaList.forEach(row => {
           rosaTbody.innerHTML += `
@@ -16512,7 +17447,18 @@
               <td><strong>${row.salesName}</strong></td>
               <td>${row.customerName}</td>
               <td><strong>${row.projectName}</strong></td>
+              <td>${row.estimatorName ? `<strong>${row.estimatorName}</strong>` : '<span style="color:#94a3b8;">-</span>'}</td>
+              <td style="text-align:center;">${renderRevisionBadge(row.revGambar0, 0, row.id, 'revGambar')}</td>
+              <td style="text-align:center;">${renderRevisionBadge(row.revGambar1, 1, row.id, 'revGambar')}</td>
+              <td style="text-align:center;">${renderRevisionBadge(row.revGambar2, 2, row.id, 'revGambar')}</td>
+              <td style="text-align:center;">${renderRevisionBadge(row.revGambar3, 3, row.id, 'revGambar')}</td>
+              <td style="text-align:center;">${renderRevisionBadge(row.revGambar4, 4, row.id, 'revGambar')}</td>
+              <td style="text-align:center;">${renderRevisionBadge(row.revGambar5, 5, row.id, 'revGambar')}</td>
+              <td style="text-align:center;">${renderRevisionBadge(row.revGambar6, 6, row.id, 'revGambar')}</td>
+              <td style="text-align:center;">${renderRevisionBadge(row.revGambar7, 7, row.id, 'revGambar')}</td>
+              <td style="text-align:center;">${renderRevisionBadge(row.revGambar8, 8, row.id, 'revGambar')}</td>
               <td><strong style="color:var(--primary); font-family:var(--font-mono); font-size: 0.66rem;">${row.quoteNumber || '<em style="color:#94a3b8; font-weight:400;">Belum Terbit</em>'}</strong></td>
+              <td style="text-align:center;">${renderRevisionBadge(row.quoteRev0, 0, row.id, 'quoteRev')}</td>
               <td style="text-align:center;">${renderRevisionBadge(row.quoteRev1, 1, row.id, 'quoteRev')}</td>
               <td style="text-align:center;">${renderRevisionBadge(row.quoteRev2, 2, row.id, 'quoteRev')}</td>
               <td style="text-align:center;">${renderRevisionBadge(row.quoteRev3, 3, row.id, 'quoteRev')}</td>
@@ -16526,10 +17472,15 @@
               <td style="text-align:center;">${getRosaStatusBadgeHTML(row.quoteStatus)}</td>
               ${canManageContract ? `
                 <td style="text-align:center;">
-                  <button class="btn btn-primary btn-sm" onclick="openRosaModal('${row.id}')" title="Edit Penawaran Proyek Ini">
-                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
-                    Edit Penawaran
-                  </button>
+                  <div style="display:flex; flex-direction:column; gap:0.32rem; align-items:stretch;">
+                    <button class="btn btn-primary btn-sm" onclick="openRosaModal('${row.id}')" title="Edit Penawaran Proyek Ini">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                      Edit Penawaran
+                    </button>
+                    <button class="btn btn-secondary btn-sm" onclick="openA4SphModal('${row.id}')" style="border-color:#1f3f9a; color:#1f3f9a; font-weight:700; font-size:0.68rem;" title="Buat Kertas A4 Surat Penawaran Harga otomatis dari Excel Estimator ke Revisi Penawaran (0)">
+                      📄 SPH A4
+                    </button>
+                  </div>
                 </td>
               ` : ''}
             </tr>
@@ -16537,6 +17488,7 @@
         });
       }
 
+      updateRosaSummaryCards(rosaBaseList, fRosaStatus);
       updateDashboardView();
       updateEstimatorCards();
       renderSpreadsheetTable();
@@ -16764,13 +17716,19 @@
     }
 
     function renderFinalQuoteBadge(val, rowId) {
-      if (val && String(val).trim() !== '' && String(val).trim() !== '-') {
-        return `<span class="extra-img-pill has-file" onclick="viewRevisionDoc('${rowId}', 0, 'quoteFinalDoc')" style="cursor:pointer; background:#dbeafe; color:#1e40af; border-color:#93c5fd;" title="Klik untuk pratinjau & unduh Penawaran Final: ${escapeXML(val)}">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><polyline points="9 15 11 17 15 13"></polyline></svg>
-          Final PDF
-        </span>`;
+      const entries = parseSlotDocEntries(val);
+      if (entries.length === 0) {
+        return `<span class="extra-img-pill empty">-</span>`;
       }
-      return `<span class="extra-img-pill empty">-</span>`;
+      const folderFallback = getFolderFallbackNameByRowId(rowId);
+      const pills = entries.map(function(entry, eIdx) {
+        const meta = entry.meta;
+        const label = formatDocPillDisplayText(entry, folderFallback, entries.length, eIdx);
+        const tip = escapeXML(entry.name || folderFallback || entry.url || 'Penawaran Final');
+        const clickAttr = rowId ? `onclick="viewRevisionDoc('${rowId}', 0, 'quoteFinalDoc', ${eIdx})" style="cursor:pointer;"` : '';
+        return `<span class="extra-img-pill has-file ${meta.cls}" ${clickAttr} title="Klik untuk pratinjau langsung di halaman ini: ${tip}">${escapeHtml(label)}</span>`;
+      }).join('');
+      return `<div class="multi-doc-cell-stack">${pills}</div>`;
     }
 
     // ==========================================================================
@@ -17539,6 +18497,20 @@
         }
         return ok;
       });
+    }
+
+    function ensureJsPdfLoaded() {
+      return loadExternalScriptOnce('jspdf', [
+        'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+        'https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'
+      ], function() { return Boolean(window.jspdf && window.jspdf.jsPDF); });
+    }
+
+    function ensureHtml2CanvasLoaded() {
+      return loadExternalScriptOnce('html2canvas', [
+        'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
+        'https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js'
+      ], function() { return typeof window.html2canvas === 'function'; });
     }
 
     function base64ToUint8Array(dataUrl) {
@@ -20667,6 +21639,7 @@
             unifiedChatHistory: initUnifiedChat,
             status: 'Masih Antrian Gambar',
             quoteNumber: '',
+            quoteRev0: '',
             quoteRev1: '',
             quoteRev2: '',
             quoteRev3: '',
@@ -20678,7 +21651,8 @@
             quoteFinalDoc: '',
             quoteNotes: '',
             quoteNotesHistory: [],
-            quoteStatus: 'Draft'
+            quoteSphDraft: null,
+            quoteStatus: 'Draft SPH'
           };
           projectDatabase.push(newRecord);
           targetSavedRecord = newRecord;
@@ -21173,34 +22147,133 @@
     }
 
     // ==========================================================================
-    // BAGAN ADMIN KONTRAK LOGIC (KHUSUS ROLE CONTRACT / ROSA)
+    // BAGAN ADMIN KONTRAK LOGIC (KHUSUS ROLE CONTRACT / ROSA — MULTI-FILE 0..8 & FINAL)
     // ==========================================================================
-    let rosaFilesData = {};
+    const ROSA_SLOT_KEYS = [
+      'quoteRev0', 'quoteRev1', 'quoteRev2', 'quoteRev3', 'quoteRev4',
+      'quoteRev5', 'quoteRev6', 'quoteRev7', 'quoteRev8', 'quoteFinalDoc'
+    ];
+    let rosaExistingEntries = {};
+    let rosaPendingFiles = {};
+    const pendingRosaReadPromises = new Set();
+    let isSubmittingRosaForm = false;
 
-    function handleRosaDocUpload(inputElem, fieldKey, textInputId) {
-      if (inputElem.files && inputElem.files[0]) {
-        const file = inputElem.files[0];
-        const textTarget = document.getElementById(textInputId);
-        if (textTarget) textTarget.value = file.name;
+    function resetRosaSlotState() {
+      rosaExistingEntries = {};
+      rosaPendingFiles = {};
+      ROSA_SLOT_KEYS.forEach(function(fk) {
+        rosaExistingEntries[fk] = [];
+        rosaPendingFiles[fk] = [];
+      });
+    }
+    resetRosaSlotState();
 
-        const activeRowId = document.getElementById('editRosaRowId')?.value || '';
-        const activeQCode = document.getElementById('editRosaQueueCode')?.value || '';
+    function getRosaTextInputId(fieldKey) {
+      if (fieldKey === 'quoteFinalDoc') return 'rosaInputFinalDoc';
+      const n = String(fieldKey || '').replace(/\D+/g, '');
+      return 'rosaInputRev' + n;
+    }
 
-        const reader = new FileReader();
-        reader.onload = function(ev) {
-          const fileObj = {
-            fieldKey: fieldKey,
-            name: file.name,
-            mimeType: file.type || 'application/octet-stream',
-            size: file.size,
-            base64: ev.target.result
-          };
-          rosaFilesData[fieldKey] = fileObj;
-          if (activeRowId) saveLocalPreviewFile(activeRowId, fieldKey, fileObj);
-          if (activeQCode) saveLocalPreviewFile(activeQCode, fieldKey, fileObj);
-        };
-        reader.readAsDataURL(file);
+    function waitForPendingRosaFileReads() {
+      if (pendingRosaReadPromises.size === 0) return Promise.resolve();
+      return Promise.all(Array.from(pendingRosaReadPromises)).catch(() => {});
+    }
+
+    function renderRosaSlotUI(fieldKey) {
+      const listEl = document.getElementById('rosaFilesList_' + fieldKey);
+      if (!listEl) return;
+      const existing = Array.isArray(rosaExistingEntries[fieldKey]) ? rosaExistingEntries[fieldKey] : [];
+      const pending = Array.isArray(rosaPendingFiles[fieldKey]) ? rosaPendingFiles[fieldKey] : [];
+      if (existing.length === 0 && pending.length === 0) {
+        listEl.innerHTML = '';
+        return;
       }
+      const rows = [];
+      existing.forEach(function(rawLine, eIdx) {
+        const parsed = parseSlotDocEntries(rawLine)[0];
+        const dispName = (parsed && parsed.name) ? parsed.name : rawLine;
+        const meta = (parsed && parsed.meta) ? parsed.meta : getDocTypeBadgeMeta(dispName, '');
+        const badgeTxt = meta.label ? `[${meta.label}] ` : '';
+        rows.push(`
+          <div class="rev-file-item-row">
+            <span title="${escapeXML(dispName)}">${meta.icon} ${escapeHtml(badgeTxt + dispName)}</span>
+            <button type="button" class="upload-slot-remove-btn" onclick="removeRosaSlotEntry('${fieldKey}', 'existing', ${eIdx})" title="Hapus berkas ini">&times;</button>
+          </div>
+        `);
+      });
+      pending.forEach(function(fObj, pIdx) {
+        const meta = getDocTypeBadgeMeta(fObj.name, '');
+        const badgeTxt = meta.label ? `[${meta.label}] ` : '';
+        const sizeLabel = fObj.loading ? ' (memproses...)' : (fObj.size ? ` (${(fObj.size / 1024).toFixed(1)} KB)` : '');
+        rows.push(`
+          <div class="rev-file-item-row">
+            <span title="${escapeXML(fObj.name)}">${meta.icon} ${escapeHtml(badgeTxt + fObj.name + sizeLabel)}</span>
+            <button type="button" class="upload-slot-remove-btn" onclick="removeRosaSlotEntry('${fieldKey}', 'pending', ${pIdx})" title="Hapus berkas ini">&times;</button>
+          </div>
+        `);
+      });
+      listEl.innerHTML = rows.join('');
+    }
+
+    function removeRosaSlotEntry(fieldKey, kind, itemIdx) {
+      if (kind === 'existing' && Array.isArray(rosaExistingEntries[fieldKey])) {
+        rosaExistingEntries[fieldKey].splice(itemIdx, 1);
+      } else if (kind === 'pending' && Array.isArray(rosaPendingFiles[fieldKey])) {
+        rosaPendingFiles[fieldKey].splice(itemIdx, 1);
+      }
+      renderRosaSlotUI(fieldKey);
+    }
+
+    // Handler Upload Multi-File Dokumen Penawaran (Revisi Penawaran 0..8 & Final)
+    // Semua file yang dipilih (termasuk banyak file/blok sekaligus di HP & Windows) tetap masuk strictly di fieldKey ini saja
+    function handleRosaDocUpload(inputElem, fieldKey) {
+      if (!inputElem || !inputElem.files || inputElem.files.length === 0) return;
+      if (!Array.isArray(rosaPendingFiles[fieldKey])) rosaPendingFiles[fieldKey] = [];
+
+      const activeRowId = document.getElementById('editRosaRowId')?.value || '';
+      const activeQCode = document.getElementById('editRosaQueueCode')?.value || '';
+      const filesArr = Array.from(inputElem.files);
+
+      filesArr.forEach(function(file) {
+        const pendingEntry = {
+          fieldKey: fieldKey,
+          name: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          size: file.size || 0,
+          base64: '',
+          rawFile: file,
+          loading: true
+        };
+        rosaPendingFiles[fieldKey].push(pendingEntry);
+        renderRosaSlotUI(fieldKey);
+
+        const p = readSlotFileAsDataUrl(file).then(res => {
+          const finalName = (res.mimeType === 'image/jpeg' && !/\.(jpe?g)$/i.test(file.name))
+            ? file.name.replace(/\.[^.]+$/, '') + '.jpg'
+            : file.name;
+          pendingEntry.name = finalName;
+          pendingEntry.mimeType = res.mimeType || 'application/octet-stream';
+          pendingEntry.size = res.size;
+          pendingEntry.base64 = res.base64;
+          pendingEntry.loading = false;
+
+          if (activeRowId) saveLocalPreviewFile(activeRowId, fieldKey, pendingEntry);
+          if (activeQCode) saveLocalPreviewFile(activeQCode, fieldKey, pendingEntry);
+          renderRosaSlotUI(fieldKey);
+        }).catch(err => {
+          console.warn('Gagal membaca berkas penawaran ' + fieldKey, err);
+          pendingEntry.loading = false;
+          const pos = rosaPendingFiles[fieldKey].indexOf(pendingEntry);
+          if (pos !== -1) rosaPendingFiles[fieldKey].splice(pos, 1);
+          renderRosaSlotUI(fieldKey);
+        }).finally(() => {
+          pendingRosaReadPromises.delete(p);
+        });
+        pendingRosaReadPromises.add(p);
+      });
+
+      // Reset input agar user bisa menambahkan gelombang file berikutnya ke slot yang sama
+      inputElem.value = '';
     }
 
     function openRosaModal(id) {
@@ -21214,28 +22287,28 @@
       }
       if (!item) return;
 
-      rosaFilesData = {};
+      isSubmittingRosaForm = false;
+      resetRosaSlotState();
       document.querySelectorAll('#modalRosaEdit input[type="file"]').forEach(inp => { inp.value = ''; });
 
       document.getElementById('editRosaRowId').value = item.id || '';
       const qEl = document.getElementById('editRosaQueueCode');
       if (qEl) qEl.value = item.queueCode || '';
 
-      document.getElementById('rosaModalProjectInfo').textContent = `${item.queueCode} - ${item.projectName} (Customer: ${item.customerName})`;
+      document.getElementById('rosaModalProjectInfo').textContent = `${item.queueCode} - ${item.projectName} (Customer: ${item.customerName} | Sales: ${item.salesName || '-'} | Estimator: ${item.estimatorName || '-'})`;
       document.getElementById('rosaInputQuoteNo').value = (item.quoteNumber && item.quoteNumber !== '-') ? item.quoteNumber : '';
-      document.getElementById('rosaInputStatus').value = item.quoteStatus || '';
+      document.getElementById('rosaInputStatus').value = normalizeQuoteStatusValue(item.quoteStatus || 'Draft SPH');
 
       window.__rosaInitialQuoteSlots = {};
-      for (let i = 1; i <= 8; i++) {
-        const qVal = item['quoteRev' + i] || '';
-        window.__rosaInitialQuoteSlots['quoteRev' + i] = qVal;
-        const revEl = document.getElementById('rosaInputRev' + i);
-        if (revEl) revEl.value = qVal;
-      }
-      const finalQVal = item.quoteFinalDoc || '';
-      window.__rosaInitialQuoteSlots['quoteFinalDoc'] = finalQVal;
-      const finalEl = document.getElementById('rosaInputFinalDoc');
-      if (finalEl) finalEl.value = finalQVal;
+      ROSA_SLOT_KEYS.forEach(function(fk) {
+        const qVal = item[fk] || '';
+        window.__rosaInitialQuoteSlots[fk] = qVal;
+        rosaExistingEntries[fk] = parseSlotDocEntries(qVal).map(e => e.raw);
+        rosaPendingFiles[fk] = [];
+        const txtEl = document.getElementById(getRosaTextInputId(fk));
+        if (txtEl) txtEl.value = '';
+        renderRosaSlotUI(fk);
+      });
 
       document.getElementById('rosaInputNotes').value = (item.quoteNotes && item.quoteNotes !== '-') ? item.quoteNotes : '';
 
@@ -21253,137 +22326,1254 @@
       openModal('modalRosaEdit');
     }
 
-    function handleRosaSubmit(e) {
+    async function handleRosaSubmit(e) {
       if (e && e.preventDefault) e.preventDefault();
       if (!currentUser || currentUser.role !== 'contract') return;
+      if (isSubmittingRosaForm) return;
+      isSubmittingRosaForm = true;
 
-      const id = document.getElementById('editRosaRowId')?.value || '';
-      const queueCode = document.getElementById('editRosaQueueCode')?.value || '';
-      
-      let idx = -1;
-      if (id) idx = projectDatabase.findIndex(x => x.id === id);
-      if (idx === -1 && queueCode) {
-        idx = projectDatabase.findIndex(x => x.queueCode === queueCode);
-      }
-      if (idx === -1) {
-        alert('Data antrian proyek tidak ditemukan!');
-        return;
-      }
-
-      const quoteNoEl = document.getElementById('rosaInputQuoteNo');
-      const quoteStatusEl = document.getElementById('rosaInputStatus');
-      const quoteNoVal = quoteNoEl ? quoteNoEl.value.trim() : '';
-      const quoteStatusVal = quoteStatusEl ? quoteStatusEl.value.trim() : '';
-
-      // Validasi Wajib Diisi (Nomor Penawaran SPH & Status Penawaran) tanpa tanda bintang (*)
-      if (!quoteNoVal || quoteNoVal === '-') {
-        alert('Nomor Penawaran (SPH) wajib diisi!');
-        if (quoteNoEl) quoteNoEl.focus();
-        return;
-      }
-      if (!quoteStatusVal) {
-        alert('Status Penawaran wajib dipilih!');
-        if (quoteStatusEl) quoteStatusEl.focus();
-        return;
+      const saveBtn = document.getElementById('btnSaveRosa');
+      const prevBtnHtml = saveBtn ? saveBtn.innerHTML : '';
+      try {
+        if (pendingRosaReadPromises.size > 0) {
+          if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = 'Memproses berkas penawaran...';
+          }
+          await waitForPendingRosaFileReads();
+        }
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          if (prevBtnHtml) saveBtn.innerHTML = prevBtnHtml;
+        }
       }
 
-      const prevQuoteSlots = (window.__rosaInitialQuoteSlots && typeof window.__rosaInitialQuoteSlots === 'object') ? window.__rosaInitialQuoteSlots : {};
-      const clearedQuoteSlots = [];
-      let rosaRemovedDocs = [];
-      const quoteClearedSet = new Set(Array.isArray(projectDatabase[idx]._pendingClearedQuoteSlots) ? projectDatabase[idx]._pendingClearedQuoteSlots : []);
+      try {
+        const id = document.getElementById('editRosaRowId')?.value || '';
+        const queueCode = document.getElementById('editRosaQueueCode')?.value || '';
+        
+        let idx = -1;
+        if (id) idx = projectDatabase.findIndex(x => x.id === id);
+        if (idx === -1 && queueCode) {
+          idx = projectDatabase.findIndex(x => x.queueCode === queueCode);
+        }
+        if (idx === -1) {
+          alert('Data antrian proyek tidak ditemukan!');
+          isSubmittingRosaForm = false;
+          return;
+        }
 
-      projectDatabase[idx].quoteNumber = quoteNoVal;
-      projectDatabase[idx].quoteStatus = quoteStatusVal;
-      for (let i = 1; i <= 8; i++) {
-        const fk = 'quoteRev' + i;
-        const nextVal = document.getElementById('rosaInputRev' + i)?.value?.trim() || '';
-        projectDatabase[idx][fk] = nextVal;
-        if (nextVal !== '' || rosaFilesData[fk]) {
-          quoteClearedSet.delete(fk);
+        const quoteNoEl = document.getElementById('rosaInputQuoteNo');
+        const quoteStatusEl = document.getElementById('rosaInputStatus');
+        const quoteNoVal = quoteNoEl ? quoteNoEl.value.trim() : '';
+        const quoteStatusVal = quoteStatusEl ? normalizeQuoteStatusValue(quoteStatusEl.value.trim()) : '';
+
+        if (!quoteNoVal || quoteNoVal === '-') {
+          alert('Nomor Penawaran (SPH) wajib diisi!');
+          if (quoteNoEl) quoteNoEl.focus();
+          isSubmittingRosaForm = false;
+          return;
+        }
+        if (!quoteStatusEl || !quoteStatusEl.value.trim()) {
+          alert('Status Surat Penawaran Harga (SPH) wajib dipilih!');
+          if (quoteStatusEl) quoteStatusEl.focus();
+          isSubmittingRosaForm = false;
+          return;
+        }
+
+        const prevQuoteSlots = (window.__rosaInitialQuoteSlots && typeof window.__rosaInitialQuoteSlots === 'object') ? window.__rosaInitialQuoteSlots : {};
+        const clearedQuoteSlots = [];
+        const keptQuoteSlotsMap = {};
+        const quoteFilesToSend = [];
+        let rosaRemovedDocs = [];
+        const quoteClearedSet = new Set(Array.isArray(projectDatabase[idx]._pendingClearedQuoteSlots) ? projectDatabase[idx]._pendingClearedQuoteSlots : []);
+
+        projectDatabase[idx].quoteNumber = quoteNoVal;
+        projectDatabase[idx].quoteStatus = quoteStatusVal;
+
+        ROSA_SLOT_KEYS.forEach(function(fk) {
+          const existingLines = Array.isArray(rosaExistingEntries[fk]) ? rosaExistingEntries[fk].slice() : [];
+          const manualTxt = document.getElementById(getRosaTextInputId(fk))?.value?.trim() || '';
+          const pendingList = Array.isArray(rosaPendingFiles[fk]) ? rosaPendingFiles[fk].filter(f => f && (f.base64 || f.rawFile)) : [];
+
+          const keptOnly = existingLines.slice();
+          if (manualTxt && manualTxt !== '-') keptOnly.push(manualTxt);
+          const keptVal = mergeSlotDocStrings('', keptOnly);
+          keptQuoteSlotsMap[fk] = keptVal;
+
+          const displayLines = keptOnly.slice();
+          pendingList.forEach(function(fObj) {
+            if (fObj.name) displayLines.push(fObj.name);
+            saveLocalPreviewFile(projectDatabase[idx], fk, fObj);
+            quoteFilesToSend.push({
+              fieldKey: fk,
+              name: fObj.name,
+              mimeType: fObj.mimeType || 'application/octet-stream',
+              size: fObj.size || 0,
+              base64: fObj.base64,
+              rawFile: fObj.rawFile || null
+            });
+          });
+
+          const nextVal = mergeSlotDocStrings('', displayLines);
+          projectDatabase[idx][fk] = nextVal;
+
+          if (nextVal !== '' || pendingList.length > 0) {
+            quoteClearedSet.delete(fk);
+          } else {
+            clearedQuoteSlots.push(fk);
+            quoteClearedSet.add(fk);
+          }
+          if (prevQuoteSlots[fk] && typeof computeRemovedSlotEntries === 'function') {
+            rosaRemovedDocs = rosaRemovedDocs.concat(computeRemovedSlotEntries(prevQuoteSlots[fk], keptVal, fk));
+          }
+        });
+
+        if (quoteClearedSet.size > 0) {
+          projectDatabase[idx]._pendingClearedQuoteSlots = Array.from(quoteClearedSet);
         } else {
-          clearedQuoteSlots.push(fk);
-          quoteClearedSet.add(fk);
+          delete projectDatabase[idx]._pendingClearedQuoteSlots;
         }
-        if (prevQuoteSlots[fk] && typeof computeRemovedSlotEntries === 'function') {
-          rosaRemovedDocs = rosaRemovedDocs.concat(computeRemovedSlotEntries(prevQuoteSlots[fk], nextVal, fk));
+        window.__rosaInitialQuoteSlots = {};
+        resetRosaSlotState();
+
+        const prevQuoteNote = String(projectDatabase[idx].quoteNotes || '').trim();
+        const notesRaw = document.getElementById('rosaInputNotes')?.value?.trim() || '';
+        const rosaAuthor = (currentUser && currentUser.name) ? currentUser.name : 'Rosa';
+        projectDatabase[idx].quoteNotes = notesRaw || '-';
+        if (notesRaw && notesRaw !== '-' && notesRaw !== prevQuoteNote) {
+          const qNoteId = 'MSG-NOTE-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+          projectDatabase[idx].quoteNotesHistory = appendNoteToHistoryClient(projectDatabase[idx].quoteNotesHistory, notesRaw, rosaAuthor, { id: qNoteId, role: 'contract', roleLabel: 'Admin Kontrak', sourceMenu: 'Catatan Penawaran' });
+          projectDatabase[idx].unifiedChatHistory = appendNoteToHistoryClient(projectDatabase[idx].unifiedChatHistory, notesRaw, rosaAuthor, { id: qNoteId, role: 'contract', roleLabel: 'Admin Kontrak', sourceMenu: 'Catatan Penawaran' });
+        }
+        appendEditAuditChatMessage(projectDatabase[idx], {
+          role: 'contract',
+          roleLabel: 'Admin Kontrak',
+          sourceMenu: 'Catatan Penawaran',
+          historyField: 'quoteNotesHistory',
+          author: rosaAuthor,
+          text: 'Telah Melakukan Edit Data Penawaran'
+        });
+        projectDatabase[idx]._dirtyOnline = true;
+        projectDatabase[idx]._syncedToSheet = false;
+
+        saveDatabase();
+        populateFilters();
+        renderAllTables();
+        updateDashboardView();
+        applyRecentTableFilters();
+        closeModal('modalRosaEdit');
+        openModal('modalRosaSaveSuccess');
+        isSubmittingRosaForm = false;
+
+        const contractRec = projectDatabase[idx];
+        const contractActor = currentUser ? currentUser.name : 'Admin Kontrak';
+        const contractEventId = 'CTR-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+        if (typeof emitRealtimeNotification === 'function') {
+          emitRealtimeNotification({
+            id: contractEventId,
+            eventType: 'contract_edit',
+            title: 'Pembaruan Penawaran Admin Kontrak',
+            message: `${contractActor} (Admin Kontrak): Telah Melakukan Edit Data Penawaran (${contractRec.quoteStatus || 'Draft SPH'}) — ${contractRec.queueCode || '-'} - ${contractRec.customerName || '-'} (${contractRec.projectName || '-'})`,
+            actor: contractActor,
+            queueCode: contractRec.queueCode || '-',
+            customerName: contractRec.customerName || '-',
+            projectName: contractRec.projectName || '-',
+            status: contractRec.quoteStatus || 'Draft SPH'
+          }, { fromLocalAction: true });
+        }
+
+        // Sinkronkan pembaruan Admin Kontrak ke Server Hosting, Google Spreadsheet & Google Drive
+        sendRecordToGoogleSpreadsheet(contractRec, false, [], [], quoteFilesToSend, {
+          updatedBy: 'contract',
+          clientEventId: contractEventId,
+          notifyEventType: 'contract_edit',
+          clearedQuoteSlots: clearedQuoteSlots,
+          keptQuoteSlotsMap: keptQuoteSlotsMap,
+          removedDocs: rosaRemovedDocs
+        });
+      } catch (err) {
+        console.error('Error during handleRosaSubmit:', err);
+        isSubmittingRosaForm = false;
+      }
+    }
+
+    // ==========================================================================
+    // KERTAS A4 ADMIN KONTRAK — SURAT PENAWARAN HARGA (SPH) OTOMATIS DARI EXCEL ESTIMATOR
+    // ==========================================================================
+    let activeSphA4State = {
+      rowId: '',
+      queueCode: '',
+      candidates: [],
+      workbook: null,
+      activeSourceIdx: -1,
+      activeSheetName: '',
+      items: [],
+      isSaving: false
+    };
+
+    function formatRupiahSph(num) {
+      const n = Math.round(Number(num) || 0);
+      const sign = n < 0 ? '-' : '';
+      const absStr = Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return sign + 'Rp ' + absStr;
+    }
+
+    function parseSphNumericCell(val) {
+      if (typeof val === 'number' && Number.isFinite(val)) return val;
+      let s = String(val === null || val === undefined ? '' : val).trim();
+      if (!s || s === '-' || s === 'Rp-' || /^rp\s*-$/i.test(s)) return 0;
+      const isNegative = s.startsWith('-') || (s.startsWith('(') && s.endsWith(')'));
+      s = s.replace(/rp\.?/ig, '').replace(/idr/ig, '').replace(/%/g, '').replace(/[()\s]/g, '').replace(/^\-/, '');
+      if (!s) return 0;
+      // Deteksi pemisah desimal vs ribuan (Indonesia: 1.250.000,50 vs US: 1,250,000.50)
+      const hasDot = s.includes('.');
+      const hasComma = s.includes(',');
+      let cleaned = s;
+      if (hasDot && hasComma) {
+        if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+          cleaned = s.replace(/\./g, '').replace(',', '.');
+        } else {
+          cleaned = s.replace(/,/g, '');
+        }
+      } else if (hasDot) {
+        const parts = s.split('.');
+        if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3)) {
+          cleaned = s.replace(/\./g, '');
+        }
+      } else if (hasComma) {
+        const parts = s.split(',');
+        if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3)) {
+          cleaned = s.replace(/,/g, '');
+        } else {
+          cleaned = s.replace(',', '.');
         }
       }
-      const nextFinalVal = document.getElementById('rosaInputFinalDoc')?.value?.trim() || '';
-      projectDatabase[idx].quoteFinalDoc = nextFinalVal;
-      if (nextFinalVal !== '' || rosaFilesData['quoteFinalDoc']) {
-        quoteClearedSet.delete('quoteFinalDoc');
+      cleaned = cleaned.replace(/[^0-9.\-]/g, '');
+      const parsed = parseFloat(cleaned);
+      if (!Number.isFinite(parsed)) return 0;
+      return isNegative ? -Math.abs(parsed) : parsed;
+    }
+
+    function numberToIndonesianTerbilang(amount) {
+      const n = Math.round(Math.abs(Number(amount) || 0));
+      if (n === 0) return 'Nol Rupiah';
+      const satuan = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
+      function spell(x) {
+        if (x < 12) return satuan[x];
+        if (x < 20) return spell(x - 10) + ' Belas';
+        if (x < 100) return spell(Math.floor(x / 10)) + ' Puluh' + (x % 10 ? ' ' + spell(x % 10) : '');
+        if (x < 200) return 'Seratus' + (x - 100 ? ' ' + spell(x - 100) : '');
+        if (x < 1000) return spell(Math.floor(x / 100)) + ' Ratus' + (x % 100 ? ' ' + spell(x % 100) : '');
+        if (x < 2000) return 'Seribu' + (x - 1000 ? ' ' + spell(x - 1000) : '');
+        if (x < 1000000) return spell(Math.floor(x / 1000)) + ' Ribu' + (x % 1000 ? ' ' + spell(x % 1000) : '');
+        if (x < 1000000000) return spell(Math.floor(x / 1000000)) + ' Juta' + (x % 1000000 ? ' ' + spell(x % 1000000) : '');
+        if (x < 1000000000000) return spell(Math.floor(x / 1000000000)) + ' Miliar' + (x % 1000000000 ? ' ' + spell(x % 1000000000) : '');
+        return spell(Math.floor(x / 1000000000000)) + ' Triliun' + (x % 1000000000000 ? ' ' + spell(x % 1000000000000) : '');
+      }
+      const prefix = Number(amount) < 0 ? 'Minus ' : '';
+      return prefix + spell(n).replace(/\s+/g, ' ').trim() + ' Rupiah';
+    }
+
+    function collectProjectExcelCandidatesForSph(row) {
+      if (!row || typeof row !== 'object') return [];
+      const out = [];
+      const seenKeys = new Set();
+      const pushSlotEntries = function(fieldKey, slotLabel, priority) {
+        const raw = row[fieldKey];
+        if (!raw) return;
+        const entries = parseSlotDocEntries(raw);
+        entries.forEach(function(ent) {
+          const checkStr = (String(ent.name || '') + ' ' + String(ent.url || '')).toLowerCase();
+          const isExcelOrCsv = /\.(xlsx?|csv)(\?|&|$|\s)/.test(checkStr) || (ent.meta && ent.meta.type === 'excel') || checkStr.includes('spreadsheet');
+          if (!isExcelOrCsv) return;
+          const dedupKey = (ent.url || ent.name || '').toLowerCase();
+          if (seenKeys.has(dedupKey)) return;
+          seenKeys.add(dedupKey);
+          out.push({
+            fieldKey: fieldKey,
+            slotLabel: slotLabel,
+            name: ent.name || 'Excel Estimator',
+            url: ent.url || '',
+            priority: priority
+          });
+        });
+      };
+      // Prioritas utama: Excel dari kolom Estimator (Revisi Desain 8 turun ke 0 agar revisi terbaru terpilih pertama)
+      for (let r = 8; r >= 0; r--) {
+        pushSlotEntries('revGambar' + r, `Revisi Desain (${r})`, 1);
+      }
+      // Fallback: Excel yang diupload Sales pada Gambar Tambahan 1..8
+      for (let s = 1; s <= 8; s++) {
+        pushSlotEntries('extraImg' + s, `Gambar Tambahan (${s})`, 2);
+      }
+      return out;
+    }
+
+    async function loadExcelWorkbookBytesForSph(candidate, row) {
+      if (!candidate) return null;
+      // 1. Cek cache lokal (sesi saat ini / IndexedDB)
+      if (row && candidate.fieldKey && typeof getLocalPreviewFile === 'function') {
+        const localF = getLocalPreviewFile(row, candidate.fieldKey, candidate.name) || getLocalPreviewFile(row, candidate.fieldKey);
+        if (localF && localF.base64) {
+          return base64ToUint8Array(localF.base64);
+        }
+      }
+      const url = candidate.url || '';
+      if (!url) return null;
+
+      // 2. Cek jika tautan Google Drive -> tarik lewat Google Apps Script (anti-CORS)
+      const driveId = (typeof extractGoogleDriveFileId === 'function') ? extractGoogleDriveFileId(url) : '';
+      if (driveId) {
+        const gasUrl = (typeof getGoogleScriptUrl === 'function') ? getGoogleScriptUrl() : '';
+        if (gasUrl && gasUrl.startsWith('http')) {
+          try {
+            const fetchUrl = gasUrl + (gasUrl.includes('?') ? '&' : '?') + 'action=get_drive_file_base64&fileId=' + encodeURIComponent(driveId) + '&t=' + Date.now();
+            const res = await fetch(fetchUrl);
+            if (res && res.ok) {
+              const json = await res.json();
+              if (json && json.status === 'success' && json.base64) {
+                return base64ToUint8Array(json.base64);
+              }
+            }
+          } catch (gErr) {
+            console.warn('Gagal tarik Excel dari Drive via GAS:', gErr);
+          }
+        }
+      }
+
+      // 3. Tarik langsung dari server hosting api.php (atau URL langsung)
+      const resp = await fetch(url);
+      if (!resp || !resp.ok) throw new Error('HTTP ' + (resp ? resp.status : 'ERR'));
+      const ab = await resp.arrayBuffer();
+      return new Uint8Array(ab);
+    }
+
+    function parseEstimatorExcelForSph(wb, preferredSheetName) {
+      const result = {
+        sheetNames: [],
+        selectedSheet: '',
+        items: [],
+        extraDiscountPct: 0,
+        usePpn: true,
+        ppnRate: 11,
+        detectedHeaders: []
+      };
+      if (!wb || !Array.isArray(wb.SheetNames) || wb.SheetNames.length === 0) return result;
+      result.sheetNames = wb.SheetNames.slice();
+
+      const extractFromSheet = function(sheetName) {
+        const ws = wb.Sheets[sheetName];
+        if (!ws) return { score: -1, items: [], extraDiscountPct: 0, ppnRate: 11, usePpn: true, detectedHeaders: [] };
+        const rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
+        if (!Array.isArray(rows) || rows.length === 0) {
+          return { score: 0, items: [], extraDiscountPct: 0, ppnRate: 11, usePpn: true, detectedHeaders: [] };
+        }
+
+        const normHdr = function(v) {
+          return String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim().toLowerCase();
+        };
+
+        // Cari baris header tabel material/BOQ (mendukung header 1 baris maupun gabungan 2 baris)
+        let bestHeader = null;
+        const maxScanRow = Math.min(rows.length, 45);
+        for (let r = 0; r < maxScanRow; r++) {
+          const rowA = Array.isArray(rows[r]) ? rows[r] : [];
+          const rowB = (r + 1 < rows.length && Array.isArray(rows[r + 1])) ? rows[r + 1] : [];
+          const colCount = Math.max(rowA.length, rowB.length);
+          if (colCount < 2) continue;
+
+          const tryMap = function(useTwoRows) {
+            let colNo = -1, colDesc = -1, colUnit = -1, colQty = -1, colPrice = -1, colDisc = -1, colTotal = -1;
+            const labels = [];
+            for (let c = 0; c < colCount; c++) {
+              const a = normHdr(rowA[c]);
+              const b = useTwoRows ? normHdr(rowB[c]) : '';
+              const txt = (a && b && a !== b) ? (a + ' ' + b) : (a || b);
+              labels.push(txt);
+              if (!txt) continue;
+
+              if (colNo === -1 && /^(no\.?|nomor|#)$/.test(txt)) {
+                colNo = c;
+              } else if (colDesc === -1 && /(nama\s*material|material|uraian|deskripsi|description|nama\s*barang|item|barang|produk|spesifikasi|jenis\s*pekerjaan|pekerjaan|keterangan)/.test(txt) && !/(harga|total|jumlah\s*harga|diskon|disc|satuan)/.test(txt)) {
+                colDesc = c;
+              } else if (colUnit === -1 && /(satuan|sat\.?|unit|uom|ukuran\s*satuan)/.test(txt) && !/harga/.test(txt)) {
+                colUnit = c;
+              } else if (colDisc === -1 && /(diskon|disc\.?|discount|potongan)/.test(txt)) {
+                colDisc = c;
+              } else if (colPrice === -1 && /(harga\s*satuan|hrg\s*satuan|unit\s*price|harga\s*\(?rp\)?|price|rate|harga\/|harga\s*per)/.test(txt)) {
+                colPrice = c;
+              } else if (colTotal === -1 && /(jumlah\s*harga|total\s*harga|sub\s*total|subtotal|total\s*\(?rp\)?|amount|nilai\s*harga|\btotal\b)/.test(txt)) {
+                colTotal = c;
+              } else if (colQty === -1 && /(qty|quantity|vol\.?|volume|banyaknya|kebutuhan|jml\b|jumlah\s*(btg|lbr|pcs|unit|zak|m2|m3)?$)/.test(txt) && !/harga/.test(txt)) {
+                colQty = c;
+              }
+            }
+
+            // Pemetaan tambahan jika kata "harga" muncul polos atau "jumlah" muncul ganda
+            for (let c = 0; c < colCount; c++) {
+              const txt = labels[c];
+              if (!txt) continue;
+              if (colPrice === -1 && /^harga/.test(txt) && c !== colTotal) {
+                colPrice = c;
+              }
+              if (colTotal === -1 && /^jumlah$/.test(txt) && c !== colQty && colPrice !== -1 && c > colPrice) {
+                colTotal = c;
+              }
+              if (colQty === -1 && /^jumlah$/.test(txt) && (colPrice === -1 || c < colPrice)) {
+                colQty = c;
+              }
+            }
+
+            let score = 0;
+            if (colDesc !== -1) score += 4;
+            if (colQty !== -1) score += 3;
+            if (colPrice !== -1) score += 3;
+            if (colTotal !== -1) score += 2;
+            if (colUnit !== -1) score += 2;
+            if (colDisc !== -1) score += 2;
+            if (colNo !== -1) score += 1;
+            // Penalti kecil untuk 2-row jika tidak menambah kolom baru
+            if (useTwoRows) score -= 0.15;
+            return {
+              score,
+              headerRow: r,
+              dataStartRow: useTwoRows ? (r + 2) : (r + 1),
+              colNo, colDesc, colUnit, colQty, colPrice, colDisc, colTotal,
+              labels
+            };
+          };
+
+          const m1 = tryMap(false);
+          const m2 = (r + 1 < rows.length) ? tryMap(true) : { score: -1 };
+          const cand = (m2.score > m1.score) ? m2 : m1;
+          if (cand.colDesc !== -1 && (cand.colQty !== -1 || cand.colPrice !== -1 || cand.colTotal !== -1)) {
+            if (!bestHeader || cand.score > bestHeader.score) {
+              bestHeader = cand;
+            }
+          }
+        }
+
+        if (!bestHeader) {
+          return { score: 0, items: [], extraDiscountPct: 0, ppnRate: 11, usePpn: true, detectedHeaders: [] };
+        }
+
+        const items = [];
+        let extraDiscountPct = 0;
+        let ppnRate = 11;
+        let usePpn = true;
+        let emptyStreak = 0;
+
+        const isSummaryOrFooterRow = function(textLower) {
+          return /^(sub\s*total|subtotal|grand\s*total|total\s*(keseluruhan|harga|penawaran|biaya|akhir|semua|netto|bruto)?|jumlah\s*total|total$|ppn\b|pajak|dpp\b|diskon\s*tambahan|discount|terbilang|catatan|syarat|keterangan\s*:|hormat\s*kami|mengetahui|disetujui|dibuat\s*oleh|nb\s*:)/.test(textLower);
+        };
+
+        for (let r = bestHeader.dataStartRow; r < rows.length; r++) {
+          const row = Array.isArray(rows[r]) ? rows[r] : [];
+          const rowJoined = row.map(c => String(c || '').trim()).join(' ').trim();
+          if (!rowJoined) {
+            emptyStreak++;
+            if (emptyStreak >= 8 && items.length > 0) break;
+            continue;
+          }
+          emptyStreak = 0;
+
+          const rowLowerAll = rowJoined.toLowerCase();
+          const rawDesc = bestHeader.colDesc !== -1 ? String(row[bestHeader.colDesc] === undefined || row[bestHeader.colDesc] === null ? '' : row[bestHeader.colDesc]).trim() : '';
+          const descLower = rawDesc.toLowerCase();
+
+          // Tangkap informasi PPN & Diskon Tambahan dari baris ringkasan bawah tabel
+          if (/\bppn\b/.test(rowLowerAll)) {
+            const ppnMatch = rowLowerAll.match(/(\d+(?:[.,]\d+)?)\s*%/);
+            if (ppnMatch) {
+              ppnRate = parseSphNumericCell(ppnMatch[1]) || 11;
+              usePpn = ppnRate > 0;
+            } else if (/non\s*ppn|tanpa\s*ppn|exclude\s*ppn/.test(rowLowerAll)) {
+              usePpn = false;
+            }
+            continue;
+          }
+          const rowQtyCheck = bestHeader.colQty !== -1 ? parseSphNumericCell(row[bestHeader.colQty]) : 0;
+          const rowPriceCheck = bestHeader.colPrice !== -1 ? parseSphNumericCell(row[bestHeader.colPrice]) : 0;
+          if (items.length > 0 && rowQtyCheck === 0 && rowPriceCheck === 0 && /(diskon|discount|potongan)/.test(rowLowerAll)) {
+            const discMatch = rowLowerAll.match(/(\d+(?:[.,]\d+)?)\s*%/);
+            if (discMatch) {
+              extraDiscountPct = parseSphNumericCell(discMatch[1]) || 0;
+            }
+            continue;
+          }
+
+          if (isSummaryOrFooterRow(descLower) || isSummaryOrFooterRow(rowLowerAll)) {
+            continue;
+          }
+
+          if (!rawDesc || rawDesc === '-') continue;
+          // Lewati baris header berulang
+          if (/^(nama\s*material|uraian|deskripsi|description|item)$/.test(descLower)) continue;
+
+          const rawUnit = bestHeader.colUnit !== -1 ? String(row[bestHeader.colUnit] || '').trim() : '';
+          let qty = bestHeader.colQty !== -1 ? parseSphNumericCell(row[bestHeader.colQty]) : 0;
+          let unitPrice = bestHeader.colPrice !== -1 ? parseSphNumericCell(row[bestHeader.colPrice]) : 0;
+          const rawDiscCell = bestHeader.colDisc !== -1 ? row[bestHeader.colDisc] : '';
+          let discPct = 0;
+          if (bestHeader.colDisc !== -1 && rawDiscCell !== '' && rawDiscCell !== null && rawDiscCell !== undefined) {
+            const discStr = String(rawDiscCell).trim();
+            const dNum = parseSphNumericCell(rawDiscCell);
+            if (typeof rawDiscCell === 'number' && dNum > 0 && dNum < 1) {
+              discPct = Number((dNum * 100).toFixed(2));
+            } else if (discStr.includes('%') || (dNum >= 0 && dNum <= 100)) {
+              discPct = dNum;
+            } else if (dNum > 100 && qty > 0 && unitPrice > 0) {
+              discPct = Number(Math.min(100, (dNum / (qty * unitPrice)) * 100).toFixed(2));
+            }
+          }
+          const lineTotalCell = bestHeader.colTotal !== -1 ? parseSphNumericCell(row[bestHeader.colTotal]) : 0;
+
+          if (unitPrice === 0 && lineTotalCell > 0 && qty > 0) {
+            unitPrice = Math.round(lineTotalCell / qty);
+          } else if (qty === 0 && lineTotalCell > 0 && unitPrice > 0) {
+            qty = Number((lineTotalCell / unitPrice).toFixed(2));
+          }
+
+          // Lewati judul sub-bab kosong tanpa angka & tanpa satuan (misal "I. PEKERJAAN ATAP")
+          const hasAnyMetric = (qty > 0 || unitPrice > 0 || lineTotalCell > 0 || rawUnit !== '');
+          if (!hasAnyMetric) continue;
+
+          if (qty <= 0 && (unitPrice > 0 || lineTotalCell > 0)) qty = 1;
+
+          items.push({
+            name: rawDesc,
+            unit: rawUnit || 'Unit',
+            qty: qty,
+            unitPrice: unitPrice,
+            discPct: Math.max(0, Math.min(100, discPct))
+          });
+        }
+
+        const totalScore = bestHeader.score + Math.min(items.length, 30) * 0.5 + (items.some(i => i.unitPrice > 0) ? 5 : 0);
+        return {
+          score: totalScore,
+          items: items,
+          extraDiscountPct: extraDiscountPct,
+          ppnRate: ppnRate,
+          usePpn: usePpn,
+          detectedHeaders: bestHeader.labels.filter(Boolean)
+        };
+      };
+
+      if (preferredSheetName && wb.Sheets[preferredSheetName]) {
+        const picked = extractFromSheet(preferredSheetName);
+        result.selectedSheet = preferredSheetName;
+        result.items = picked.items;
+        result.extraDiscountPct = picked.extraDiscountPct;
+        result.ppnRate = picked.ppnRate;
+        result.usePpn = picked.usePpn;
+        result.detectedHeaders = picked.detectedHeaders;
+        return result;
+      }
+
+      let bestSheet = wb.SheetNames[0];
+      let bestData = { score: -1, items: [], extraDiscountPct: 0, ppnRate: 11, usePpn: true, detectedHeaders: [] };
+      wb.SheetNames.forEach(function(sn) {
+        const parsed = extractFromSheet(sn);
+        if (parsed.score > bestData.score) {
+          bestData = parsed;
+          bestSheet = sn;
+        }
+      });
+
+      result.selectedSheet = bestSheet;
+      result.items = bestData.items;
+      result.extraDiscountPct = bestData.extraDiscountPct;
+      result.ppnRate = bestData.ppnRate;
+      result.usePpn = bestData.usePpn;
+      result.detectedHeaders = bestData.detectedHeaders;
+      return result;
+    }
+
+    function setA4SphStatus(msg, isError) {
+      const txtEl = document.getElementById('sphA4StatusText');
+      const barEl = document.getElementById('sphA4StatusBar');
+      if (txtEl) txtEl.textContent = msg;
+      if (barEl) {
+        barEl.style.background = isError ? '#fef2f2' : '#eff6ff';
+        barEl.style.borderBottomColor = isError ? '#fecaca' : '#bfdbfe';
+        barEl.style.color = isError ? '#b91c1c' : '#1e3a8a';
+      }
+    }
+
+    function renderA4SphItemsTable() {
+      const tbody = document.getElementById('sphA4ItemsTbody');
+      if (!tbody) return;
+      if (!Array.isArray(activeSphA4State.items) || activeSphA4State.items.length === 0) {
+        activeSphA4State.items = [{ name: '', unit: 'Unit', qty: 1, unitPrice: 0, discPct: 0 }];
+      }
+      tbody.innerHTML = activeSphA4State.items.map(function(it, idx) {
+        const qty = Number(it.qty) || 0;
+        const price = Number(it.unitPrice) || 0;
+        const disc = Math.max(0, Math.min(100, Number(it.discPct) || 0));
+        const gross = qty * price;
+        const net = gross * (1 - disc / 100);
+        return `
+          <tr data-sph-row="${idx}">
+            <td style="text-align:center; font-weight:700; color:#475569;">${idx + 1}</td>
+            <td><input type="text" class="sph-a4-cell-inp" value="${escapeXML(it.name || '')}" placeholder="Nama Material / Uraian..." oninput="onA4SphItemFieldChange(${idx}, 'name', this.value)"></td>
+            <td><input type="text" class="sph-a4-cell-inp center" value="${escapeXML(it.unit || '')}" placeholder="Sat" oninput="onA4SphItemFieldChange(${idx}, 'unit', this.value)"></td>
+            <td><input type="number" step="any" min="0" class="sph-a4-cell-inp num" value="${qty}" oninput="onA4SphItemFieldChange(${idx}, 'qty', this.value)"></td>
+            <td><input type="number" step="any" min="0" class="sph-a4-cell-inp num" value="${price}" oninput="onA4SphItemFieldChange(${idx}, 'unitPrice', this.value)"></td>
+            <td><input type="number" step="any" min="0" max="100" class="sph-a4-cell-inp num" value="${disc}" oninput="onA4SphItemFieldChange(${idx}, 'discPct', this.value)"></td>
+            <td style="text-align:right; font-weight:700; font-variant-numeric:tabular-nums; color:#0f172a;" id="sphA4RowNet_${idx}">${formatRupiahSph(net)}</td>
+            <td class="col-sph-aksi" style="text-align:center;">
+              <button type="button" class="sph-a4-row-del-btn" onclick="removeA4SphRow(${idx})" title="Hapus baris">&times;</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      recalcA4SphTotals();
+    }
+
+    function onA4SphItemFieldChange(idx, field, val) {
+      if (!activeSphA4State.items || !activeSphA4State.items[idx]) return;
+      if (field === 'name' || field === 'unit') {
+        activeSphA4State.items[idx][field] = val;
       } else {
-        clearedQuoteSlots.push('quoteFinalDoc');
-        quoteClearedSet.add('quoteFinalDoc');
+        activeSphA4State.items[idx][field] = parseFloat(val) || 0;
       }
-      if (prevQuoteSlots['quoteFinalDoc'] && typeof computeRemovedSlotEntries === 'function') {
-        rosaRemovedDocs = rosaRemovedDocs.concat(computeRemovedSlotEntries(prevQuoteSlots['quoteFinalDoc'], nextFinalVal, 'quoteFinalDoc'));
-      }
-      if (quoteClearedSet.size > 0) {
-        projectDatabase[idx]._pendingClearedQuoteSlots = Array.from(quoteClearedSet);
+      const it = activeSphA4State.items[idx];
+      const gross = (Number(it.qty) || 0) * (Number(it.unitPrice) || 0);
+      const disc = Math.max(0, Math.min(100, Number(it.discPct) || 0));
+      const net = gross * (1 - disc / 100);
+      const cellEl = document.getElementById('sphA4RowNet_' + idx);
+      if (cellEl) cellEl.textContent = formatRupiahSph(net);
+      recalcA4SphTotals();
+    }
+
+    function addA4SphRow() {
+      if (!Array.isArray(activeSphA4State.items)) activeSphA4State.items = [];
+      activeSphA4State.items.push({ name: '', unit: 'Unit', qty: 1, unitPrice: 0, discPct: 0 });
+      renderA4SphItemsTable();
+    }
+
+    function removeA4SphRow(idx) {
+      if (!Array.isArray(activeSphA4State.items)) return;
+      if (activeSphA4State.items.length <= 1) {
+        activeSphA4State.items[0] = { name: '', unit: 'Unit', qty: 1, unitPrice: 0, discPct: 0 };
       } else {
-        delete projectDatabase[idx]._pendingClearedQuoteSlots;
+        activeSphA4State.items.splice(idx, 1);
       }
-      window.__rosaInitialQuoteSlots = {};
-      const prevQuoteNote = String(projectDatabase[idx].quoteNotes || '').trim();
-      const notesRaw = document.getElementById('rosaInputNotes')?.value?.trim() || '';
-      const rosaAuthor = (currentUser && currentUser.name) ? currentUser.name : 'Rosa';
-      projectDatabase[idx].quoteNotes = notesRaw || '-';
-      if (notesRaw && notesRaw !== '-' && notesRaw !== prevQuoteNote) {
-        const qNoteId = 'MSG-NOTE-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-        projectDatabase[idx].quoteNotesHistory = appendNoteToHistoryClient(projectDatabase[idx].quoteNotesHistory, notesRaw, rosaAuthor, { id: qNoteId, role: 'contract', roleLabel: 'Admin Kontrak', sourceMenu: 'Catatan Penawaran' });
-        projectDatabase[idx].unifiedChatHistory = appendNoteToHistoryClient(projectDatabase[idx].unifiedChatHistory, notesRaw, rosaAuthor, { id: qNoteId, role: 'contract', roleLabel: 'Admin Kontrak', sourceMenu: 'Catatan Penawaran' });
+      renderA4SphItemsTable();
+    }
+
+    function recalcA4SphTotals() {
+      let subtotal = 0;
+      let itemDiscTotal = 0;
+      (activeSphA4State.items || []).forEach(function(it) {
+        const qty = Number(it.qty) || 0;
+        const price = Number(it.unitPrice) || 0;
+        const discPct = Math.max(0, Math.min(100, Number(it.discPct) || 0));
+        const gross = qty * price;
+        const dVal = gross * (discPct / 100);
+        subtotal += gross;
+        itemDiscTotal += dVal;
+      });
+      const afterItemDisc = Math.max(0, subtotal - itemDiscTotal);
+      const extraDiscPct = Math.max(0, Math.min(100, parseFloat(document.getElementById('sphA4ExtraDiscountPct')?.value || '0') || 0));
+      const extraDiscVal = afterItemDisc * (extraDiscPct / 100);
+      const dpp = Math.max(0, afterItemDisc - extraDiscVal);
+      const usePpn = Boolean(document.getElementById('sphA4UsePpn')?.checked);
+      const ppnRate = Math.max(0, Math.min(100, parseFloat(document.getElementById('sphA4PpnRate')?.value || '11') || 0));
+      const ppnVal = usePpn ? (dpp * (ppnRate / 100)) : 0;
+      const grandTotal = Math.round(dpp + ppnVal);
+
+      const setTxt = function(id, v) { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('sphA4SubtotalVal', formatRupiahSph(subtotal));
+      setTxt('sphA4ItemDiscountVal', '- ' + formatRupiahSph(itemDiscTotal));
+      setTxt('sphA4ExtraDiscountVal', '- ' + formatRupiahSph(extraDiscVal));
+      setTxt('sphA4DppVal', formatRupiahSph(dpp));
+      setTxt('sphA4PpnVal', formatRupiahSph(ppnVal));
+      setTxt('sphA4GrandTotalVal', formatRupiahSph(grandTotal));
+      setTxt('sphA4TerbilangText', numberToIndonesianTerbilang(grandTotal));
+
+      return { subtotal, itemDiscTotal, extraDiscPct, extraDiscVal, dpp, usePpn, ppnRate, ppnVal, grandTotal };
+    }
+
+    function populateA4SphFromScopeFallback(row) {
+      const parsedMats = (typeof parseScopeMaterials === 'function') ? parseScopeMaterials(row.scopeOfWork) : [];
+      if (parsedMats.length > 0) {
+        activeSphA4State.items = parsedMats.map(function(m) {
+          return { name: m, unit: 'Unit', qty: 1, unitPrice: 0, discPct: 0 };
+        });
+      } else {
+        activeSphA4State.items = [{ name: row.projectMaterial || row.scopeOfWork || 'Material Proyek', unit: 'Ls', qty: 1, unitPrice: 0, discPct: 0 }];
       }
-      appendEditAuditChatMessage(projectDatabase[idx], {
-        role: 'contract',
-        roleLabel: 'Admin Kontrak',
-        sourceMenu: 'Catatan Penawaran',
-        historyField: 'quoteNotesHistory',
-        author: rosaAuthor,
-        text: 'Telah Melakukan Edit Data Penawaran'
-      });
-      projectDatabase[idx]._dirtyOnline = true;
-      projectDatabase[idx]._syncedToSheet = false;
+      renderA4SphItemsTable();
+    }
 
-      Object.entries(rosaFilesData).forEach(([fKey, fileObj]) => {
-        saveLocalPreviewFile(projectDatabase[idx], fKey, fileObj);
-      });
-      const quoteFilesToSend = Object.values(rosaFilesData);
-      rosaFilesData = {};
-
-      saveDatabase();
-      populateFilters();
-      renderAllTables();
-      updateDashboardView();
-      applyRecentTableFilters();
-      closeModal('modalRosaEdit');
-      openModal('modalRosaSaveSuccess');
-
-      const contractRec = projectDatabase[idx];
-      const contractActor = currentUser ? currentUser.name : 'Admin Kontrak';
-      const contractEventId = 'CTR-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-      if (typeof emitRealtimeNotification === 'function') {
-        emitRealtimeNotification({
-          id: contractEventId,
-          eventType: 'contract_edit',
-          title: 'Pembaruan Penawaran Admin Kontrak',
-          message: `${contractActor} (Admin Kontrak): Telah Melakukan Edit Data Penawaran (${contractRec.status || '-'}) — ${contractRec.queueCode || '-'} - ${contractRec.customerName || '-'} (${contractRec.projectName || '-'})`,
-          actor: contractActor,
-          queueCode: contractRec.queueCode || '-',
-          customerName: contractRec.customerName || '-',
-          projectName: contractRec.projectName || '-',
-          status: contractRec.status || '-'
-        }, { fromLocalAction: true });
+    async function loadSelectedExcelIntoA4Sph(candidateIdx, preferredSheetName) {
+      const row = projectDatabase.find(x => x.id === activeSphA4State.rowId || x.queueCode === activeSphA4State.queueCode);
+      const sheetSel = document.getElementById('sphA4SheetSelect');
+      if (!row || !activeSphA4State.candidates[candidateIdx]) {
+        if (sheetSel) sheetSel.style.display = 'none';
+        if (row) populateA4SphFromScopeFallback(row);
+        setA4SphStatus('Belum ada file Excel dari Estimator di kolom Revisi Desain (0..8). Item awal diisi dari Skop Material — Anda bisa edit langsung atau klik "Impor Excel".', false);
+        return;
       }
 
-      // Sinkronkan pembaruan Admin Kontrak ke Google Spreadsheet & Google Drive
-      sendRecordToGoogleSpreadsheet(contractRec, false, [], [], quoteFilesToSend, {
-        updatedBy: 'contract',
-        clientEventId: contractEventId,
-        notifyEventType: 'contract_edit',
-        clearedQuoteSlots: clearedQuoteSlots,
-        removedDocs: rosaRemovedDocs
+      const cand = activeSphA4State.candidates[candidateIdx];
+      activeSphA4State.activeSourceIdx = candidateIdx;
+      setA4SphStatus(`Membaca data Excel Estimator: ${cand.name} (${cand.slotLabel})...`, false);
+
+      try {
+        const sjOk = await ensureSheetJsLoaded();
+        if (!sjOk || typeof window.XLSX === 'undefined') {
+          throw new Error('Library SheetJS tidak dapat dimuat (periksa koneksi internet).');
+        }
+        const bytes = await loadExcelWorkbookBytesForSph(cand, row);
+        if (!bytes || bytes.length === 0) {
+          throw new Error('Isi file Excel kosong atau belum tersedia di server.');
+        }
+        const isCsv = /\.csv(\?|&|$)/i.test(cand.name + ' ' + cand.url);
+        let wb = null;
+        if (isCsv) {
+          const text = new TextDecoder('utf-8').decode(bytes);
+          wb = window.XLSX.read(text, { type: 'string' });
+        } else {
+          wb = window.XLSX.read(bytes, { type: 'array', cellNF: true, cellDates: true });
+        }
+        activeSphA4State.workbook = wb;
+        applyWorkbookToA4Sph(wb, preferredSheetName, cand.name + ' · ' + cand.slotLabel);
+      } catch (err) {
+        console.warn('Gagal memuat Excel Estimator untuk A4 SPH:', err);
+        if (row && (!activeSphA4State.items || activeSphA4State.items.length === 0)) {
+          populateA4SphFromScopeFallback(row);
+        }
+        setA4SphStatus(`Gagal menarik otomatis (${cand.name}): ${err.message || err}. Anda dapat klik "Impor Excel" atau isi manual pada kertas A4.`, true);
+      }
+    }
+
+    function applyWorkbookToA4Sph(wb, preferredSheetName, sourceLabel) {
+      const parsed = parseEstimatorExcelForSph(wb, preferredSheetName);
+      activeSphA4State.activeSheetName = parsed.selectedSheet || '';
+
+      const sheetSel = document.getElementById('sphA4SheetSelect');
+      if (sheetSel) {
+        if (parsed.sheetNames.length > 1) {
+          sheetSel.style.display = 'inline-block';
+          sheetSel.innerHTML = parsed.sheetNames.map(function(sn) {
+            return `<option value="${escapeXML(sn)}"${sn === parsed.selectedSheet ? ' selected' : ''}>Sheet: ${escapeHtml(sn)}</option>`;
+          }).join('');
+        } else {
+          sheetSel.style.display = 'none';
+          sheetSel.innerHTML = '';
+        }
+      }
+
+      if (parsed.items.length > 0) {
+        activeSphA4State.items = parsed.items;
+        const extDiscEl = document.getElementById('sphA4ExtraDiscountPct');
+        if (extDiscEl && parsed.extraDiscountPct > 0) extDiscEl.value = parsed.extraDiscountPct;
+        const usePpnEl = document.getElementById('sphA4UsePpn');
+        if (usePpnEl) usePpnEl.checked = parsed.usePpn !== false;
+        const ppnRateEl = document.getElementById('sphA4PpnRate');
+        if (ppnRateEl && parsed.ppnRate >= 0) ppnRateEl.value = parsed.ppnRate;
+        renderA4SphItemsTable();
+        const hasPrices = parsed.items.some(i => Number(i.unitPrice) > 0);
+        setA4SphStatus(
+          `✓ Berhasil menarik ${parsed.items.length} item material dari ${sourceLabel} (Sheet "${parsed.selectedSheet}")${hasPrices ? ' lengkap dengan Qty, Harga & Diskon.' : ' — silakan lengkapi Harga Satuan & Diskon di kertas A4.'}`,
+          false
+        );
+      } else {
+        const row = projectDatabase.find(x => x.id === activeSphA4State.rowId || x.queueCode === activeSphA4State.queueCode);
+        if (row) populateA4SphFromScopeFallback(row);
+        setA4SphStatus(`File ${sourceLabel} (Sheet "${parsed.selectedSheet}") terbaca, namun belum ditemukan tabel material/qty. Coba ganti Sheet lain atau edit langsung di kertas A4.`, false);
+      }
+    }
+
+    function onA4SphSourceFileChange() {
+      const sel = document.getElementById('sphA4SourceExcelSelect');
+      if (!sel) return;
+      const idx = parseInt(sel.value, 10);
+      if (!Number.isNaN(idx) && idx >= 0) {
+        loadSelectedExcelIntoA4Sph(idx, '');
+      }
+    }
+
+    function onA4SphSheetChange() {
+      const sheetSel = document.getElementById('sphA4SheetSelect');
+      if (!sheetSel || !activeSphA4State.workbook) return;
+      const cand = activeSphA4State.candidates[activeSphA4State.activeSourceIdx];
+      const lbl = cand ? (cand.name + ' · ' + cand.slotLabel) : 'Excel Lokal';
+      applyWorkbookToA4Sph(activeSphA4State.workbook, sheetSel.value, lbl);
+    }
+
+    function reloadA4SphFromEstimatorExcel(forceReload) {
+      const sel = document.getElementById('sphA4SourceExcelSelect');
+      const idx = sel ? parseInt(sel.value, 10) : 0;
+      if (activeSphA4State.candidates.length === 0) {
+        setA4SphStatus('Belum ada file Excel di kolom Revisi Desain Estimator untuk ditarik otomatis. Gunakan "Impor Excel" untuk memilih file dari perangkat.', true);
+        return;
+      }
+      loadSelectedExcelIntoA4Sph(Number.isNaN(idx) ? 0 : idx, '');
+    }
+
+    async function handleA4SphLocalExcelUpload(inputElem) {
+      if (!inputElem || !inputElem.files || !inputElem.files[0]) return;
+      const file = inputElem.files[0];
+      inputElem.value = '';
+      setA4SphStatus(`Membaca file Excel lokal: ${file.name}...`, false);
+      try {
+        const sjOk = await ensureSheetJsLoaded();
+        if (!sjOk || typeof window.XLSX === 'undefined') {
+          throw new Error('Library pembaca Excel tidak tersedia.');
+        }
+        const ab = await file.arrayBuffer();
+        const bytes = new Uint8Array(ab);
+        let wb = null;
+        if (/\.csv$/i.test(file.name)) {
+          wb = window.XLSX.read(new TextDecoder('utf-8').decode(bytes), { type: 'string' });
+        } else {
+          wb = window.XLSX.read(bytes, { type: 'array', cellNF: true, cellDates: true });
+        }
+        activeSphA4State.workbook = wb;
+        activeSphA4State.activeSourceIdx = -1;
+        applyWorkbookToA4Sph(wb, '', 'Excel Lokal: ' + file.name);
+      } catch (err) {
+        setA4SphStatus('Gagal membaca file Excel lokal: ' + (err.message || err), true);
+      }
+    }
+
+    async function openA4SphModal(rowId) {
+      if (!currentUser || currentUser.role !== 'contract') {
+        alert('Akses ditolak: Hanya Admin Kontrak yang dapat membuat Kertas A4 Surat Penawaran Harga (SPH)!');
+        return;
+      }
+      let row = projectDatabase.find(x => x.id === rowId || x.queueCode === rowId);
+      if (!row) {
+        alert('Data proyek tidak ditemukan!');
+        return;
+      }
+
+      const candidates = collectProjectExcelCandidatesForSph(row);
+      activeSphA4State = {
+        rowId: row.id || '',
+        queueCode: row.queueCode || '',
+        candidates: candidates,
+        workbook: null,
+        activeSourceIdx: candidates.length > 0 ? 0 : -1,
+        activeSheetName: '',
+        items: [],
+        isSaving: false
+      };
+
+      // Isi pilihan sumber Excel Estimator di toolbar
+      const srcSel = document.getElementById('sphA4SourceExcelSelect');
+      const sheetSel = document.getElementById('sphA4SheetSelect');
+      if (sheetSel) { sheetSel.style.display = 'none'; sheetSel.innerHTML = ''; }
+      if (srcSel) {
+        if (candidates.length > 0) {
+          srcSel.innerHTML = candidates.map(function(c, idx) {
+            return `<option value="${idx}">${escapeHtml(c.slotLabel + ' — ' + c.name)}</option>`;
+          }).join('');
+        } else {
+          srcSel.innerHTML = `<option value="-1">(Belum ada file Excel Estimator)</option>`;
+        }
+      }
+
+      // Isi header surat dari draft tersimpan atau data proyek
+      const draft = (row.quoteSphDraft && typeof row.quoteSphDraft === 'object') ? row.quoteSphDraft : null;
+      const nowD = new Date();
+      const dd = String(nowD.getDate()).padStart(2, '0');
+      const mm = String(nowD.getMonth() + 1).padStart(2, '0');
+      const yyyy = nowD.getFullYear();
+      const todayStr = `${dd}/${mm}/${yyyy}`;
+
+      const modalQuoteInput = document.getElementById('rosaInputQuoteNo')?.value?.trim() || '';
+      const defaultSphNo = (draft && draft.quoteNumber)
+        || (modalQuoteInput && modalQuoteInput !== '-' ? modalQuoteInput : '')
+        || ((row.quoteNumber && row.quoteNumber !== '-') ? row.quoteNumber : `SPH/${yyyy}/APS/${row.queueCode || '0001'}`);
+
+      const setVal = function(id, v) { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal('sphA4CompanyName', (draft && draft.companyName) || 'PT. AGRA PRIMA STEEL');
+      setVal('sphA4CompanyAddr', (draft && draft.companyAddr) || 'Divisi Estimasi & Admin Kontrak • Penawaran Material Konstruksi, Baja Ringan, Atap Metal, Conwood & Pipa Wavin');
+      setVal('sphA4CompanyContact', (draft && draft.companyContact) || 'Email: admin.kontrak@estimatoraps.online  |  Website: https://estimatoraps.online');
+      setVal('sphA4QuoteNumber', defaultSphNo);
+      setVal('sphA4Date', (draft && draft.date) || todayStr);
+      setVal('sphA4QueueCode', row.queueCode || '-');
+      setVal('sphA4Subject', (draft && draft.subject) || `Penawaran Harga Material — ${row.projectName || 'Proyek'}`);
+      setVal('sphA4CustomerName', (draft && draft.customerName) || row.customerName || '-');
+      setVal('sphA4ProjectName', (draft && draft.projectName) || row.projectName || '-');
+      setVal('sphA4SalesName', (draft && draft.salesName) || row.salesName || '-');
+      setVal('sphA4EstimatorName', (draft && draft.estimatorName) || row.estimatorName || '-');
+      setVal('sphA4ExtraDiscountPct', (draft && draft.extraDiscountPct !== undefined) ? draft.extraDiscountPct : 0);
+      setVal('sphA4PpnRate', (draft && draft.ppnRate !== undefined) ? draft.ppnRate : 11);
+      const usePpnEl = document.getElementById('sphA4UsePpn');
+      if (usePpnEl) usePpnEl.checked = draft ? (draft.usePpn !== false) : true;
+      setVal('sphA4TermsNotes', (draft && draft.termsNotes) || '1. Penawaran harga berlaku selama 14 (empat belas) hari kalender sejak tanggal diterbitkan.\n2. Harga dan ketersediaan stok dapat disesuaikan apabila terdapat perubahan volume/spesifikasi gambar.\n3. Pembayaran sesuai kesepakatan termin pada PO / Kontrak kerja.\n4. Pengiriman material dijadwalkan setelah konfirmasi PO & pembayaran uang muka diterima.');
+      setVal('sphA4SignAdminName', (draft && draft.signAdminName) || ((currentUser && currentUser.name) ? `${currentUser.name} (Admin Kontrak)` : 'Rosa (Admin Kontrak)'));
+      setVal('sphA4SignCustomerName', (draft && draft.signCustomerName) || (row.customerName ? `( ${row.customerName} )` : '( ............................................ )'));
+
+      openModal('modalA4SphGenerator');
+
+      if (draft && Array.isArray(draft.items) && draft.items.length > 0) {
+        activeSphA4State.items = draft.items.map(it => ({
+          name: it.name || '',
+          unit: it.unit || 'Unit',
+          qty: Number(it.qty) || 0,
+          unitPrice: Number(it.unitPrice) || 0,
+          discPct: Number(it.discPct) || 0
+        }));
+        renderA4SphItemsTable();
+        setA4SphStatus(`Draft A4 SPH tersimpan dimuat (${activeSphA4State.items.length} baris). Klik "Tarik Ulang Excel" jika ingin memperbarui otomatis dari Excel Estimator terbaru.`, false);
+      } else if (candidates.length > 0) {
+        await loadSelectedExcelIntoA4Sph(0, '');
+      } else {
+        populateA4SphFromScopeFallback(row);
+        setA4SphStatus('Belum ada file Excel dari Estimator di kolom Revisi Desain (0..8). Item awal diambil dari Skop Material — silakan lengkapi atau klik "Impor Excel".', false);
+      }
+    }
+
+    function collectA4SphDraftObject() {
+      const totals = recalcA4SphTotals();
+      return {
+        companyName: document.getElementById('sphA4CompanyName')?.value?.trim() || 'PT. AGRA PRIMA STEEL',
+        companyAddr: document.getElementById('sphA4CompanyAddr')?.value?.trim() || '',
+        companyContact: document.getElementById('sphA4CompanyContact')?.value?.trim() || '',
+        quoteNumber: document.getElementById('sphA4QuoteNumber')?.value?.trim() || '',
+        date: document.getElementById('sphA4Date')?.value?.trim() || '',
+        queueCode: document.getElementById('sphA4QueueCode')?.value?.trim() || '',
+        subject: document.getElementById('sphA4Subject')?.value?.trim() || '',
+        customerName: document.getElementById('sphA4CustomerName')?.value?.trim() || '',
+        projectName: document.getElementById('sphA4ProjectName')?.value?.trim() || '',
+        salesName: document.getElementById('sphA4SalesName')?.value?.trim() || '',
+        estimatorName: document.getElementById('sphA4EstimatorName')?.value?.trim() || '',
+        termsNotes: document.getElementById('sphA4TermsNotes')?.value || '',
+        signAdminName: document.getElementById('sphA4SignAdminName')?.value?.trim() || 'Admin Kontrak',
+        signCustomerName: document.getElementById('sphA4SignCustomerName')?.value?.trim() || '',
+        extraDiscountPct: totals.extraDiscPct,
+        usePpn: totals.usePpn,
+        ppnRate: totals.ppnRate,
+        subtotal: totals.subtotal,
+        itemDiscTotal: totals.itemDiscTotal,
+        extraDiscVal: totals.extraDiscVal,
+        dpp: totals.dpp,
+        ppnVal: totals.ppnVal,
+        grandTotal: totals.grandTotal,
+        terbilang: numberToIndonesianTerbilang(totals.grandTotal),
+        items: (activeSphA4State.items || []).map(it => ({
+          name: String(it.name || '').trim(),
+          unit: String(it.unit || '').trim(),
+          qty: Number(it.qty) || 0,
+          unitPrice: Number(it.unitPrice) || 0,
+          discPct: Math.max(0, Math.min(100, Number(it.discPct) || 0))
+        })),
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function createCleanStaticA4CloneForCapture() {
+      const source = document.getElementById('sphA4PaperCapture');
+      if (!source) return null;
+      const clone = source.cloneNode(true);
+      clone.id = 'sphA4PaperCaptureClone';
+      clone.classList.add('sph-a4-capturing');
+      clone.style.width = '794px';
+      clone.style.minWidth = '794px';
+      clone.style.maxWidth = '794px';
+      clone.style.minHeight = '1123px';
+      clone.style.boxShadow = 'none';
+      clone.style.margin = '0';
+      clone.style.borderRadius = '0';
+
+      // Hapus kolom tombol hapus baris
+      clone.querySelectorAll('.col-sph-aksi, .sph-a4-no-print').forEach(el => el.remove());
+
+      // Ganti semua <input> dan <textarea> menjadi elemen teks statis tajam agar html2canvas tidak memotong huruf
+      const srcInputs = source.querySelectorAll('input, textarea');
+      const clnInputs = clone.querySelectorAll('input, textarea');
+      for (let i = 0; i < clnInputs.length; i++) {
+        const orig = srcInputs[i];
+        const cEl = clnInputs[i];
+        if (!orig || !cEl || !cEl.parentNode) continue;
+        if (orig.type === 'checkbox') {
+          const spanChk = document.createElement('span');
+          spanChk.textContent = orig.checked ? '☑ ' : '☐ ';
+          spanChk.style.fontWeight = '700';
+          cEl.parentNode.replaceChild(spanChk, cEl);
+          continue;
+        }
+        const divTxt = document.createElement('div');
+        divTxt.textContent = orig.value || '';
+        const cs = window.getComputedStyle(orig);
+        divTxt.style.fontFamily = cs.fontFamily;
+        divTxt.style.fontSize = cs.fontSize;
+        divTxt.style.fontWeight = cs.fontWeight;
+        divTxt.style.color = cs.color;
+        divTxt.style.textAlign = cs.textAlign;
+        divTxt.style.lineHeight = cs.lineHeight || '1.4';
+        divTxt.style.whiteSpace = orig.tagName === 'TEXTAREA' ? 'pre-wrap' : 'normal';
+        divTxt.style.wordBreak = 'break-word';
+        divTxt.style.padding = '1px 2px';
+        cEl.parentNode.replaceChild(divTxt, cEl);
+      }
+
+      // Format angka qty / harga / disc agar rapi dengan pemisah ribuan di PDF
+      const rows = clone.querySelectorAll('#sphA4ItemsTable tbody tr');
+      rows.forEach(function(tr, rIdx) {
+        const it = activeSphA4State.items[rIdx];
+        if (!it) return;
+        const tds = tr.querySelectorAll('td');
+        if (tds[3]) tds[3].innerHTML = `<div style="text-align:right; font-weight:600;">${Number(it.qty || 0).toLocaleString('id-ID')}</div>`;
+        if (tds[4]) tds[4].innerHTML = `<div style="text-align:right; font-weight:600;">${Math.round(Number(it.unitPrice || 0)).toLocaleString('id-ID')}</div>`;
+        if (tds[5]) tds[5].innerHTML = `<div style="text-align:right; font-weight:600;">${Number(it.discPct || 0)}%</div>`;
       });
+
+      return clone;
+    }
+
+    async function buildA4SphPdfFromModal(draft) {
+      const safeQueue = String(draft.queueCode || 'SPH').replace(/[^a-zA-Z0-9_-]/g, '');
+      const safeProj = String(draft.projectName || 'Penawaran').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 32) || 'Penawaran';
+      const fileName = `SPH_${safeQueue}_${safeProj}.pdf`;
+
+      const [h2cOk, pdfOk] = await Promise.all([ensureHtml2CanvasLoaded(), ensureJsPdfLoaded()]);
+      if (!pdfOk || !window.jspdf || !window.jspdf.jsPDF) {
+        throw new Error('Library pembuat PDF A4 (jsPDF) tidak dapat dimuat. Pastikan koneksi internet aktif.');
+      }
+
+      const jsPDFCtor = window.jspdf.jsPDF;
+      const pdf = new jsPDFCtor({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+
+      let renderedWithCanvas = false;
+      if (h2cOk && typeof window.html2canvas === 'function') {
+        const host = document.createElement('div');
+        host.style.position = 'fixed';
+        host.style.left = '-10000px';
+        host.style.top = '0';
+        host.style.width = '794px';
+        host.style.background = '#ffffff';
+        host.style.zIndex = '-1';
+        const clone = createCleanStaticA4CloneForCapture();
+        if (clone) {
+          host.appendChild(clone);
+          document.body.appendChild(host);
+          try {
+            const canvas = await window.html2canvas(clone, {
+              scale: 2,
+              useCORS: true,
+              allowTaint: true,
+              backgroundColor: '#ffffff',
+              width: 794,
+              windowWidth: 794,
+              logging: false
+            });
+            const imgData = canvas.toDataURL('image/jpeg', 0.94);
+            const pageW = 210;
+            const pageH = 297;
+            const imgW = pageW;
+            const imgH = (canvas.height * imgW) / canvas.width;
+
+            let heightLeft = imgH;
+            let posY = 0;
+            pdf.addImage(imgData, 'JPEG', 0, posY, imgW, imgH, undefined, 'FAST');
+            heightLeft -= pageH;
+            while (heightLeft > 1.5) {
+              posY = heightLeft - imgH;
+              pdf.addPage();
+              pdf.addImage(imgData, 'JPEG', 0, posY, imgW, imgH, undefined, 'FAST');
+              heightLeft -= pageH;
+            }
+            renderedWithCanvas = true;
+          } catch (cErr) {
+            console.warn('html2canvas fallback ke vector jsPDF:', cErr);
+          } finally {
+            if (host.parentNode) host.parentNode.removeChild(host);
+          }
+        }
+      }
+
+      if (!renderedWithCanvas) {
+        // Fallback vektor jsPDF murni (tetap rapi A4)
+        pdf.setFillColor(31, 63, 154);
+        pdf.rect(0, 0, 210, 24, 'F');
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(14);
+        pdf.text(draft.companyName || 'PT. AGRA PRIMA STEEL', 14, 11);
+        pdf.setFontSize(10);
+        pdf.text('SURAT PENAWARAN HARGA (SPH)', 14, 18);
+        pdf.setTextColor(15, 23, 42);
+        pdf.setFontSize(9.5);
+        pdf.setFont('helvetica', 'normal');
+        let y = 32;
+        pdf.text(`No. SPH: ${draft.quoteNumber || '-'}   |   Tanggal: ${draft.date || '-'}   |   Antrian: ${draft.queueCode || '-'}`, 14, y); y += 6;
+        pdf.text(`Kepada Yth: ${draft.customerName || '-'}   |   Proyek: ${draft.projectName || '-'}`, 14, y); y += 6;
+        pdf.text(`Sales: ${draft.salesName || '-'}   |   Estimator: ${draft.estimatorName || '-'}`, 14, y); y += 8;
+
+        pdf.setFillColor(31, 63, 154);
+        pdf.rect(14, y - 4, 182, 7, 'F');
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(8.5);
+        pdf.text('No', 16, y + 1);
+        pdf.text('Nama Material / Uraian', 25, y + 1);
+        pdf.text('Sat', 105, y + 1);
+        pdf.text('Qty', 120, y + 1);
+        pdf.text('Harga Satuan', 135, y + 1);
+        pdf.text('Disc', 162, y + 1);
+        pdf.text('Jumlah', 175, y + 1);
+        y += 8;
+
+        pdf.setTextColor(15, 23, 42);
+        pdf.setFont('helvetica', 'normal');
+        (draft.items || []).forEach(function(it, i) {
+          if (y > 268) { pdf.addPage(); y = 20; }
+          const net = (Number(it.qty) || 0) * (Number(it.unitPrice) || 0) * (1 - (Number(it.discPct) || 0) / 100);
+          pdf.text(String(i + 1), 16, y);
+          pdf.text(String(it.name || '-').slice(0, 44), 25, y);
+          pdf.text(String(it.unit || '-').slice(0, 8), 105, y);
+          pdf.text(String(it.qty || 0), 120, y);
+          pdf.text(Math.round(Number(it.unitPrice) || 0).toLocaleString('id-ID'), 135, y);
+          pdf.text((Number(it.discPct) || 0) + '%', 162, y);
+          pdf.text(Math.round(net).toLocaleString('id-ID'), 175, y);
+          y += 6;
+        });
+        y += 4;
+        pdf.setFont('helvetica', 'bold');
+        pdf.text(`Subtotal: ${formatRupiahSph(draft.subtotal)}   |   Diskon: -${formatRupiahSph((draft.itemDiscTotal || 0) + (draft.extraDiscVal || 0))}`, 14, y); y += 6;
+        pdf.text(`DPP: ${formatRupiahSph(draft.dpp)}   |   PPN: ${formatRupiahSph(draft.ppnVal)}   |   GRAND TOTAL: ${formatRupiahSph(draft.grandTotal)}`, 14, y); y += 6;
+        pdf.setFont('helvetica', 'italic');
+        pdf.text(`Terbilang: ${draft.terbilang}`, 14, y);
+      }
+
+      const pdfArrayBuf = pdf.output('arraybuffer');
+      const pdfBytes = new Uint8Array(pdfArrayBuf);
+      const pdfBase64 = 'data:application/pdf;base64,' + uint8ToBase64Chunked(pdfBytes);
+      let pdfFile = null;
+      try {
+        pdfFile = new File([pdfBytes], fileName, { type: 'application/pdf' });
+      } catch (fErr) {
+        pdfFile = new Blob([pdfBytes], { type: 'application/pdf' });
+      }
+      return {
+        fieldKey: 'quoteRev0',
+        name: fileName,
+        mimeType: 'application/pdf',
+        size: pdfBytes.length,
+        base64: pdfBase64,
+        rawFile: pdfFile
+      };
+    }
+
+    async function saveA4SphToRev0() {
+      if (activeSphA4State.isSaving) return;
+      const idx = projectDatabase.findIndex(x => x.id === activeSphA4State.rowId || x.queueCode === activeSphA4State.queueCode);
+      if (idx === -1) {
+        alert('Data proyek tidak ditemukan!');
+        return;
+      }
+
+      activeSphA4State.isSaving = true;
+      const saveBtn = document.getElementById('btnSaveA4SphToRev0');
+      const prevTxt = saveBtn ? saveBtn.innerHTML : '';
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '⏳ Membuat PDF A4 & Menyimpan...';
+      }
+      setA4SphStatus('Sedang membuat dokumen PDF A4 Surat Penawaran Harga (SPH) dan menyimpannya ke Revisi Penawaran (0)...', false);
+
+      try {
+        const draft = collectA4SphDraftObject();
+        const pdfObj = await buildA4SphPdfFromModal(draft);
+
+        const rec = projectDatabase[idx];
+        rec.quoteSphDraft = draft;
+        if (draft.quoteNumber && draft.quoteNumber !== '-') {
+          rec.quoteNumber = draft.quoteNumber;
+          const rosaNoEl = document.getElementById('rosaInputQuoteNo');
+          if (rosaNoEl && document.getElementById('editRosaRowId')?.value === rec.id) {
+            rosaNoEl.value = draft.quoteNumber;
+          }
+        }
+        if (!rec.quoteStatus || rec.quoteStatus === '-') {
+          rec.quoteStatus = 'Draft SPH';
+        }
+
+        // Ganti entri PDF A4 lama dengan nama file yang sama di Revisi Penawaran (0) tanpa menghapus file lain di slot 0
+        const existingRev0Entries = parseSlotDocEntries(rec.quoteRev0 || '').filter(function(ent) {
+          return String(ent.name || '').trim().toLowerCase() !== pdfObj.name.toLowerCase();
+        });
+        const keptRev0Str = existingRev0Entries.map(e => e.raw).join('\n');
+        rec.quoteRev0 = mergeSlotDocStrings(keptRev0Str, pdfObj.name);
+        rec._dirtyOnline = true;
+        rec._syncedToSheet = false;
+
+        if (Array.isArray(rec._pendingClearedQuoteSlots)) {
+          rec._pendingClearedQuoteSlots = rec._pendingClearedQuoteSlots.filter(k => k !== 'quoteRev0');
+          if (rec._pendingClearedQuoteSlots.length === 0) delete rec._pendingClearedQuoteSlots;
+        }
+
+        saveLocalPreviewFile(rec, 'quoteRev0', pdfObj);
+        saveLocalPreviewFile(rec.queueCode, 'quoteRev0', pdfObj);
+
+        // Jika modal Edit Penawaran sedang terbuka untuk proyek yang sama, langsung perbarui daftar slot Revisi Penawaran (0)
+        const rosaModal = document.getElementById('modalRosaEdit');
+        if (rosaModal && rosaModal.classList.contains('open') && document.getElementById('editRosaRowId')?.value === rec.id) {
+          rosaExistingEntries['quoteRev0'] = parseSlotDocEntries(rec.quoteRev0).map(e => e.raw);
+          rosaPendingFiles['quoteRev0'] = (rosaPendingFiles['quoteRev0'] || []).filter(f => String(f.name || '').toLowerCase() !== pdfObj.name.toLowerCase());
+          renderRosaSlotUI('quoteRev0');
+        }
+
+        saveDatabase();
+        populateFilters();
+        renderAllTables();
+        updateDashboardView();
+
+        const contractActor = currentUser ? currentUser.name : 'Admin Kontrak';
+        const sphEventId = 'SPH-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+        const keptMap = { quoteRev0: keptRev0Str };
+        for (let q = 1; q <= 8; q++) keptMap['quoteRev' + q] = rec['quoteRev' + q] || '';
+        keptMap['quoteFinalDoc'] = rec.quoteFinalDoc || '';
+
+        sendRecordToGoogleSpreadsheet(rec, false, [], [], [pdfObj], {
+          updatedBy: 'contract',
+          clientEventId: sphEventId,
+          notifyEventType: 'contract_edit',
+          clearedQuoteSlots: [],
+          keptQuoteSlotsMap: keptMap,
+          removedDocs: []
+        });
+
+        setA4SphStatus(`✓ PDF A4 "${pdfObj.name}" berhasil disimpan otomatis ke kolom Revisi Penawaran (0) & disinkronkan!`, false);
+        if (typeof showSpreadsheetSyncToast === 'function') {
+          showSpreadsheetSyncToast(`Kertas A4 SPH (${pdfObj.name}) tersimpan otomatis ke Revisi Penawaran (0)!`);
+        }
+        closeModal('modalA4SphGenerator');
+      } catch (err) {
+        console.error('Gagal menyimpan Kertas A4 SPH ke Revisi Penawaran (0):', err);
+        setA4SphStatus('Gagal membuat/menyimpan PDF A4: ' + (err.message || err), true);
+        alert('Gagal menyimpan Kertas A4 SPH: ' + (err.message || err));
+      } finally {
+        activeSphA4State.isSaving = false;
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = prevTxt;
+        }
+      }
+    }
+
+    function printA4SphDocument() {
+      const clone = createCleanStaticA4CloneForCapture();
+      if (!clone) return;
+      const printWin = window.open('', '_blank', 'width=900,height=1100');
+      if (!printWin) {
+        alert('Popup cetak diblokir browser. Izinkan popup untuk mencetak Kertas A4.');
+        return;
+      }
+      const styles = Array.from(document.querySelectorAll('style')).map(s => s.outerHTML).join('\n');
+      printWin.document.open();
+      printWin.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Cetak A4 — Surat Penawaran Harga (SPH)</title>${styles}<style>@page{size:A4 portrait;margin:8mm;}body{margin:0;padding:0;background:#fff;}.sph-a4-paper{width:100%!important;min-width:0!important;max-width:none!important;min-height:auto!important;padding:4mm!important;box-shadow:none!important;}</style></head><body>${clone.outerHTML}<script>window.onload=function(){setTimeout(function(){window.print();},350);};<\/script></body></html>`);
+      printWin.document.close();
     }
 
     // ==========================================================================
@@ -21486,6 +23676,7 @@
         "Catatan Dari Sales",
         "Catatan Desain Estimator",
         "Nomor Penawaran",
+        "Revisi Penawaran 0",
         "Revisi Penawaran 1",
         "Revisi Penawaran 2",
         "Revisi Penawaran 3",
@@ -21521,11 +23712,12 @@
           escapeCsvCell(formatDateDMY(d.estimateEndDate, '-')),
           escapeCsvCell(d.status || 'Masih Antrian Gambar'),
           escapeCsvCell(d.quoteNumber || '-'),
-          escapeCsvCell(d.quoteStatus || 'Draft'),
+          escapeCsvCell(normalizeQuoteStatusValue(d.quoteStatus)),
           escapeCsvCell(docsText),
           escapeCsvCell(d.salesNotes || '-'),
           escapeCsvCell(d.estimatorNotes || '-'),
           escapeCsvCell(d.quoteNumber || '-'),
+          escapeCsvCell(d.quoteRev0 || ''),
           escapeCsvCell(d.quoteRev1 || ''),
           escapeCsvCell(d.quoteRev2 || ''),
           escapeCsvCell(d.quoteRev3 || ''),
@@ -22064,7 +24256,7 @@
       const keys = [];
       for (let s = 1; s <= 8; s++) keys.push('extraImg' + s);
       for (let r = 0; r <= 8; r++) keys.push('revGambar' + r);
-      for (let q = 1; q <= 8; q++) keys.push('quoteRev' + q);
+      for (let q = 0; q <= 8; q++) keys.push('quoteRev' + q);
       keys.push('quoteFinalDoc');
       keys.forEach(function(k) {
         const val = rec[k];
@@ -22088,6 +24280,7 @@
 
       const keptExtraMap = (extraMeta && extraMeta.keptExtraSlotsMap && typeof extraMeta.keptExtraSlotsMap === 'object') ? extraMeta.keptExtraSlotsMap : null;
       const keptRevMap = (extraMeta && extraMeta.keptRevSlotsMap && typeof extraMeta.keptRevSlotsMap === 'object') ? extraMeta.keptRevSlotsMap : null;
+      const keptQuoteMap = (extraMeta && extraMeta.keptQuoteSlotsMap && typeof extraMeta.keptQuoteSlotsMap === 'object') ? extraMeta.keptQuoteSlotsMap : null;
       const getInitExtra = function(idx) {
         if (keptExtraMap && Object.prototype.hasOwnProperty.call(keptExtraMap, idx)) {
           return keptExtraMap[idx] || '';
@@ -22105,6 +24298,9 @@
         Array.isArray(quoteFilesList) ? quoteFilesList.map(q => q && q.fieldKey).filter(Boolean) : []
       );
       const getInitQuote = function(fk) {
+        if (keptQuoteMap && Object.prototype.hasOwnProperty.call(keptQuoteMap, fk)) {
+          return keptQuoteMap[fk] || '';
+        }
         const raw = record[fk] || '';
         if (pendingQuoteKeys.has(fk) && !/https?:\/\//i.test(raw)) return '';
         return raw;
@@ -22161,8 +24357,10 @@
         revGambar7: getInitRev(7),
         revGambar8: getInitRev(8),
         quoteNumber: record.quoteNumber || '-',
-        quoteStatus: record.quoteStatus || 'Draft',
+        quoteStatus: normalizeQuoteStatusValue(record.quoteStatus),
         quoteNotes: record.quoteNotes || record.rosaNotes || '-',
+        quoteSphDraft: (record.quoteSphDraft && typeof record.quoteSphDraft === 'object') ? record.quoteSphDraft : null,
+        quoteRev0: getInitQuote('quoteRev0'),
         quoteRev1: getInitQuote('quoteRev1'),
         quoteRev2: getInitQuote('quoteRev2'),
         quoteRev3: getInitQuote('quoteRev3'),
@@ -22687,6 +24885,17 @@
         hasRev0 = true;
       }
       const off = hasRev0 ? 1 : 0;
+      let hasQuoteRev0 = false;
+      if (Array.isArray(table.cols) && table.cols[37 + off]) {
+        const lblQ0 = String(table.cols[37 + off].label || '').trim().toLowerCase();
+        if (lblQ0.includes('revisi penawaran 0') || lblQ0.includes('revisi penawaran (0)')) {
+          hasQuoteRev0 = true;
+        }
+      }
+      if (!hasQuoteRev0 && Array.isArray(table.cols) && table.cols.length >= 52) {
+        hasQuoteRev0 = true;
+      }
+      const qOff = hasQuoteRev0 ? 1 : 0;
       const parsed = [];
       for (let i = 0; i < table.rows.length; i++) {
         const row = table.rows[i];
@@ -22732,21 +24941,22 @@
           revGambar8: col(31 + off) || '',
           estimatorNotes: col(32 + off) || '',
           quoteNumber: qNo,
-          quoteStatus: col(34 + off) || 'Draft',
+          quoteStatus: normalizeQuoteStatusValue(col(34 + off)),
           quoteNotes: col(35 + off) || '',
-          quoteRev1: col(37 + off) || '',
-          quoteRev2: col(38 + off) || '',
-          quoteRev3: col(39 + off) || '',
-          quoteRev4: col(40 + off) || '',
-          quoteRev5: col(41 + off) || '',
-          quoteRev6: col(42 + off) || '',
-          quoteRev7: col(43 + off) || '',
-          quoteRev8: col(44 + off) || '',
-          quoteFinalDoc: col(45 + off) || '',
-          salesNotes: col(46 + off) || '',
-          salesNotesHistory: (function() { try { const v = col(47 + off); return v ? JSON.parse(v) : []; } catch (e) { return []; } })(),
-          estimatorNotesHistory: (function() { try { const v = col(48 + off); return v ? JSON.parse(v) : []; } catch (e) { return []; } })(),
-          unifiedChatHistory: (function() { try { const v = col(49 + off); return v ? JSON.parse(v) : []; } catch (e) { return []; } })()
+          quoteRev0: hasQuoteRev0 ? (col(37 + off) || '') : '',
+          quoteRev1: col(37 + off + qOff) || '',
+          quoteRev2: col(38 + off + qOff) || '',
+          quoteRev3: col(39 + off + qOff) || '',
+          quoteRev4: col(40 + off + qOff) || '',
+          quoteRev5: col(41 + off + qOff) || '',
+          quoteRev6: col(42 + off + qOff) || '',
+          quoteRev7: col(43 + off + qOff) || '',
+          quoteRev8: col(44 + off + qOff) || '',
+          quoteFinalDoc: col(45 + off + qOff) || '',
+          salesNotes: col(46 + off + qOff) || '',
+          salesNotesHistory: (function() { try { const v = col(47 + off + qOff); return v ? JSON.parse(v) : []; } catch (e) { return []; } })(),
+          estimatorNotesHistory: (function() { try { const v = col(48 + off + qOff); return v ? JSON.parse(v) : []; } catch (e) { return []; } })(),
+          unifiedChatHistory: (function() { try { const v = col(49 + off + qOff); return v ? JSON.parse(v) : []; } catch (e) { return []; } })()
         });
       }
       return parsed;
@@ -22898,7 +25108,7 @@
               const rk = 'revGambar' + r;
               merged[rk] = (pRec[rk] !== undefined && pRec[rk] !== null) ? String(pRec[rk]) : '';
             }
-            for (let q = 1; q <= 8; q++) {
+            for (let q = 0; q <= 8; q++) {
               const qk = 'quoteRev' + q;
               merged[qk] = (pRec[qk] !== undefined && pRec[qk] !== null) ? String(pRec[qk]) : '';
             }
@@ -23040,8 +25250,10 @@
           revGambar8: record.revGambar8 || '',
           status: record.status || 'Masih Antrian Gambar',
           quoteNumber: record.quoteNumber || '-',
-          quoteStatus: record.quoteStatus || 'Draft',
+          quoteStatus: normalizeQuoteStatusValue(record.quoteStatus),
           quoteNotes: record.quoteNotes || '-',
+          quoteSphDraft: (record.quoteSphDraft && typeof record.quoteSphDraft === 'object') ? record.quoteSphDraft : null,
+          quoteRev0: record.quoteRev0 || '',
           quoteRev1: record.quoteRev1 || '',
           quoteRev2: record.quoteRev2 || '',
           quoteRev3: record.quoteRev3 || '',

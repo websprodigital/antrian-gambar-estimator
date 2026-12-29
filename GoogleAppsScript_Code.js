@@ -98,6 +98,7 @@ var HEADERS = [
   "Status Admin Kontrak",
   "Catatan SPH",
   "Nomor Penawaran",
+  "Revisi Penawaran 0",
   "Revisi Penawaran 1",
   "Revisi Penawaran 2",
   "Revisi Penawaran 3",
@@ -640,11 +641,53 @@ function getOrCreateProfilePhotoFolder() {
  * - login_sync              : Verifikasi login online per username lintas perangkat + tarik profil, Sheet1 & history
  * - get_profile_and_history : Tarik ulang profil online, Sheet1 & history untuk sesi aktif
  */
+function normalizeQuoteStatusGas(status) {
+  var raw = (status === null || status === undefined) ? "" : status.toString().trim();
+  if (!raw || raw === "-") return "Draft SPH";
+  var low = raw.toLowerCase();
+  if (low.indexOf("deal") !== -1 || low.indexOf("kontrak") !== -1 || /\bpo\b/.test(low)) return "SPH Deal / PO / Kontrak";
+  if (low.indexOf("revisi") !== -1) return "Revisi SPH";
+  if (low.indexOf("sales") !== -1) return "SPH Terkirim ke Sales";
+  if (low.indexOf("customer") !== -1 || low.indexOf("klien") !== -1 || low.indexOf("terkirim") !== -1) return "SPH Terkirim ke Customer";
+  if (low.indexOf("draft") !== -1) return "Draft SPH";
+  return raw;
+}
+
+function isDraftQuoteStatusGas(status) {
+  var n = normalizeQuoteStatusGas(status);
+  return (!status || n === "Draft SPH");
+}
+
 function doGet(e) {
   var params = (e && e.parameter) ? e.parameter : {};
   var action = (params.action || "status").toString().trim();
 
   try {
+    if (action === "get_drive_file_base64") {
+      var targetFileId = (params.fileId || "").toString().trim();
+      if (!targetFileId) {
+        return createJsonResponse({ status: "error", message: "Parameter fileId wajib diisi." });
+      }
+      try {
+        var fDrive = DriveApp.getFileById(targetFileId);
+        var fBlob = fDrive.getBlob();
+        var fBytes = fBlob.getBytes();
+        if (fBytes.length > 15 * 1024 * 1024) {
+          return createJsonResponse({ status: "error", message: "Ukuran file melebihi batas 15 MB." });
+        }
+        return createJsonResponse({
+          status: "success",
+          fileId: targetFileId,
+          name: fDrive.getName() || "Dokumen",
+          mimeType: fBlob.getContentType() || "application/octet-stream",
+          size: fBytes.length,
+          base64: Utilities.base64Encode(fBytes)
+        });
+      } catch (readErr) {
+        return createJsonResponse({ status: "error", message: "Gagal membaca berkas Drive: " + readErr.toString() });
+      }
+    }
+
     var ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
     var sheet = getOrCreateSheet(ss);
     try { setupHeadersIfEmpty(sheet); } catch (hdrErr) {}
@@ -1016,14 +1059,14 @@ function doPost(e) {
       var cStat = (data.status || "Masih Antrian Gambar").toString();
       if (chatRowIdx > 0) {
         var curVals = sheetChat.getRange(chatRowIdx, 1, 1, HEADERS.length).getValues()[0];
-        mergedChat = mergeNotesHistoryGas(curVals[50], [normalizedChatMsg]);
-        sheetChat.getRange(chatRowIdx, 51).setValue(JSON.stringify(mergedChat));
+        mergedChat = mergeNotesHistoryGas(curVals[51], [normalizedChatMsg]);
+        sheetChat.getRange(chatRowIdx, 52).setValue(JSON.stringify(mergedChat));
         if (chatRole === "sales") {
-          sheetChat.getRange(chatRowIdx, 48).setValue(chatTxt);
-          sheetChat.getRange(chatRowIdx, 49).setValue(JSON.stringify(mergeNotesHistoryGas(curVals[48], [normalizedChatMsg])));
+          sheetChat.getRange(chatRowIdx, 49).setValue(chatTxt);
+          sheetChat.getRange(chatRowIdx, 50).setValue(JSON.stringify(mergeNotesHistoryGas(curVals[49], [normalizedChatMsg])));
         } else if (chatRole === "admin") {
           sheetChat.getRange(chatRowIdx, 34).setValue(chatTxt);
-          sheetChat.getRange(chatRowIdx, 50).setValue(JSON.stringify(mergeNotesHistoryGas(curVals[49], [normalizedChatMsg])));
+          sheetChat.getRange(chatRowIdx, 51).setValue(JSON.stringify(mergeNotesHistoryGas(curVals[50], [normalizedChatMsg])));
         } else if (chatRole === "contract") {
           sheetChat.getRange(chatRowIdx, 37).setValue(chatTxt);
         }
@@ -1230,7 +1273,7 @@ function doPost(e) {
       }
     }
 
-    // Simpan Berkas Penawaran Admin Kontrak (quoteRev1..8 & quoteFinalDoc, tanpa duplikat nama)
+    // Simpan Berkas Penawaran Admin Kontrak (quoteRev0..8 & quoteFinalDoc, mendukung multi-file per slot tanpa duplikat nama)
     var quoteNewEntriesMap = {};
     var quoteFilesUploaded = [];
     if (customerFolder && data.quoteFiles && Array.isArray(data.quoteFiles)) {
@@ -1282,14 +1325,14 @@ function doPost(e) {
           curRowVals[24 + arIdx] = mergeSlotDocEntriesGas(curRowVals[24 + arIdx], revNewEntriesMap[arIdx]);
         }
       }
-      for (var aqIdx = 1; aqIdx <= 8; aqIdx++) {
+      for (var aqIdx = 0; aqIdx <= 8; aqIdx++) {
         var aqKey = "quoteRev" + aqIdx;
         if (quoteNewEntriesMap[aqKey] && quoteNewEntriesMap[aqKey].length > 0) {
-          curRowVals[37 + aqIdx] = mergeSlotDocEntriesGas(curRowVals[37 + aqIdx], quoteNewEntriesMap[aqKey]);
+          curRowVals[38 + aqIdx] = mergeSlotDocEntriesGas(curRowVals[38 + aqIdx], quoteNewEntriesMap[aqKey]);
         }
       }
       if (quoteNewEntriesMap["quoteFinalDoc"] && quoteNewEntriesMap["quoteFinalDoc"].length > 0) {
-        curRowVals[46] = mergeSlotDocEntriesGas(curRowVals[46], quoteNewEntriesMap["quoteFinalDoc"]);
+        curRowVals[47] = mergeSlotDocEntriesGas(curRowVals[47], quoteNewEntriesMap["quoteFinalDoc"]);
       }
       applyPlainTextDateFormat(sheet, existingRowIndex);
       sheet.getRange(existingRowIndex, 1, 1, curRowVals.length).setValues([curRowVals]);
@@ -1301,10 +1344,10 @@ function doPost(e) {
       }
       for (var qfi = 0; qfi < quoteFilesUploaded.length; qfi++) {
         var qfK = quoteFilesUploaded[qfi].fieldKey;
-        if (qfK === "quoteFinalDoc") quoteFilesUploaded[qfi].slotValue = curRowVals[46] || quoteFilesUploaded[qfi].entry;
+        if (qfK === "quoteFinalDoc") quoteFilesUploaded[qfi].slotValue = curRowVals[47] || quoteFilesUploaded[qfi].entry;
         else {
           var qfN = parseInt(qfK.replace(/\D+/g, ""), 10);
-          if (qfN >= 1 && qfN <= 8) quoteFilesUploaded[qfi].slotValue = curRowVals[37 + qfN] || quoteFilesUploaded[qfi].entry;
+          if (qfN >= 0 && qfN <= 8) quoteFilesUploaded[qfi].slotValue = curRowVals[38 + qfN] || quoteFilesUploaded[qfi].entry;
         }
       }
       return createJsonResponse({
@@ -1334,7 +1377,7 @@ function doPost(e) {
     }
 
     var quoteDocMap = {};
-    for (var qIdx = 1; qIdx <= 8; qIdx++) {
+    for (var qIdx = 0; qIdx <= 8; qIdx++) {
       var qKey = "quoteRev" + qIdx;
       quoteDocMap[qKey] = mergeSlotDocEntriesGas(normalizeMultiDocCellValueGas(data[qKey]), quoteNewEntriesMap[qKey] || []);
     }
@@ -1396,9 +1439,10 @@ function doPost(e) {
       revDocMap[8] || "",
       data.estimatorNotes || "-",
       quoteNoVal,
-      data.quoteStatus || "Draft",
+      normalizeQuoteStatusGas(data.quoteStatus),
       data.quoteNotes || "-",
       quoteNoVal,
+      quoteDocMap["quoteRev0"] || "",
       quoteDocMap["quoteRev1"] || "",
       quoteDocMap["quoteRev2"] || "",
       quoteDocMap["quoteRev3"] || "",
@@ -1469,10 +1513,10 @@ function doPost(e) {
             rowValues[sc] = existingRowData[sc];
           }
         }
-        if (existingRowData[47]) rowValues[47] = existingRowData[47];
         if (existingRowData[48]) rowValues[48] = existingRowData[48];
+        if (existingRowData[49]) rowValues[49] = existingRowData[49];
       } else {
-        rowValues[48] = JSON.stringify(mergeNotesHistoryGas(existingRowData[48], data.salesNotesHistory));
+        rowValues[49] = JSON.stringify(mergeNotesHistoryGas(existingRowData[49], data.salesNotesHistory));
       }
       if (isSalesSide) {
         if (existingRowData[20] && !isInitialQueueStatusGas(existingRowData[20])) {
@@ -1487,7 +1531,7 @@ function doPost(e) {
         if (existingRowData[23] && existingRowData[23] !== "-") {
           rowValues[23] = existingRowData[23];
         }
-        if (existingRowData[49]) rowValues[49] = existingRowData[49];
+        if (existingRowData[50]) rowValues[50] = existingRowData[50];
       }
       if (data.updatedBy === "contract") {
         if (existingRowData[20] && !isInitialQueueStatusGas(existingRowData[20])) rowValues[20] = existingRowData[20];
@@ -1495,12 +1539,12 @@ function doPost(e) {
         if (existingRowData[22] && existingRowData[22] !== "-") rowValues[22] = existingRowData[22];
         if (existingRowData[23] && existingRowData[23] !== "-") rowValues[23] = existingRowData[23];
         if (existingRowData[33] && existingRowData[33] !== "-") rowValues[33] = existingRowData[33];
-        if (existingRowData[49]) rowValues[49] = existingRowData[49];
+        if (existingRowData[50]) rowValues[50] = existingRowData[50];
       }
       if (data.updatedBy === "estimator") {
-        rowValues[49] = JSON.stringify(mergeNotesHistoryGas(existingRowData[49], data.estimatorNotesHistory));
+        rowValues[50] = JSON.stringify(mergeNotesHistoryGas(existingRowData[50], data.estimatorNotesHistory));
       }
-      rowValues[50] = JSON.stringify(mergeNotesHistoryGas(existingRowData[50], data.unifiedChatHistory));
+      rowValues[51] = JSON.stringify(mergeNotesHistoryGas(existingRowData[51], data.unifiedChatHistory));
 
       // 2) Sinkronisasi Slot Revisi Desain 0..8 (Estimator otoritatif: bisa tambah, hapus sebagian file, atau kosongkan slot)
       var clearedRevSlotsGas = (data.updatedBy === "estimator" && data.clearedRevSlots && Array.isArray(data.clearedRevSlots)) ? data.clearedRevSlots.map(Number) : [];
@@ -1522,21 +1566,21 @@ function doPost(e) {
         rowValues[33] = existingRowData[33];
       }
 
-      // 3) Sinkronisasi Slot Penawaran Admin Kontrak (quoteRev1..8 & quoteFinalDoc)
+      // 3) Sinkronisasi Slot Penawaran Admin Kontrak (quoteRev0..8 & quoteFinalDoc)
       var existingQuoteNo = (existingRowData[34] || existingRowData[37] || "").toString().trim();
       if ((!rowValues[34] || rowValues[34] === "-" || data.updatedBy !== "contract") && existingQuoteNo && existingQuoteNo !== "-") {
         rowValues[34] = existingQuoteNo;
         rowValues[37] = existingQuoteNo;
       }
-      if ((!rowValues[35] || (rowValues[35] === "Draft" && data.updatedBy !== "contract") || (data.updatedBy !== "contract" && existingRowData[35])) && existingRowData[35] && existingRowData[35] !== "Draft") {
-        rowValues[35] = existingRowData[35];
+      if ((!rowValues[35] || (isDraftQuoteStatusGas(rowValues[35]) && data.updatedBy !== "contract") || (data.updatedBy !== "contract" && existingRowData[35])) && existingRowData[35] && !isDraftQuoteStatusGas(existingRowData[35])) {
+        rowValues[35] = normalizeQuoteStatusGas(existingRowData[35]);
       }
       if ((!rowValues[36] || rowValues[36] === "-" || data.updatedBy !== "contract") && existingRowData[36] && existingRowData[36] !== "-") {
         rowValues[36] = existingRowData[36];
       }
       var clearedQuoteSlotsGas = (data.updatedBy === "contract" && data.clearedQuoteSlots && Array.isArray(data.clearedQuoteSlots)) ? data.clearedQuoteSlots.map(String) : [];
-      for (var qp = 1; qp <= 8; qp++) {
-        var qpCol = 37 + qp;
+      for (var qp = 0; qp <= 8; qp++) {
+        var qpCol = 38 + qp;
         var qpKey = "quoteRev" + qp;
         if (data.updatedBy === "contract") {
           var isQpCleared = clearedQuoteSlotsGas.indexOf(qpKey) !== -1;
@@ -1552,14 +1596,14 @@ function doPost(e) {
       }
       if (data.updatedBy === "contract") {
         var isFinalCleared = clearedQuoteSlotsGas.indexOf("quoteFinalDoc") !== -1;
-        var recFinal = reconcileSlotWithExistingDriveUrlsGas(rowValues[46], existingRowData[46], isFinalCleared);
-        rowValues[46] = recFinal.value;
+        var recFinal = reconcileSlotWithExistingDriveUrlsGas(rowValues[47], existingRowData[47], isFinalCleared);
+        rowValues[47] = recFinal.value;
         for (var rfiC = 0; rfiC < recFinal.removedEntries.length; rfiC++) {
           recFinal.removedEntries[rfiC].fieldKey = "quoteFinalDoc";
           removedDocsList.push(recFinal.removedEntries[rfiC]);
         }
-      } else if (existingRowData[46]) {
-        rowValues[46] = existingRowData[46];
+      } else if (existingRowData[47]) {
+        rowValues[47] = existingRowData[47];
       }
 
       operationType = "updated";
@@ -1608,10 +1652,10 @@ function doPost(e) {
     }
     for (var qfi2 = 0; qfi2 < quoteFilesUploaded.length; qfi2++) {
       var qfK2 = quoteFilesUploaded[qfi2].fieldKey;
-      if (qfK2 === "quoteFinalDoc") quoteFilesUploaded[qfi2].slotValue = rowValues[46] || quoteFilesUploaded[qfi2].entry;
+      if (qfK2 === "quoteFinalDoc") quoteFilesUploaded[qfi2].slotValue = rowValues[47] || quoteFilesUploaded[qfi2].entry;
       else {
         var qfN2 = parseInt(qfK2.replace(/\D+/g, ""), 10);
-        if (qfN2 >= 1 && qfN2 <= 8) quoteFilesUploaded[qfi2].slotValue = rowValues[37 + qfN2] || quoteFilesUploaded[qfi2].entry;
+        if (qfN2 >= 0 && qfN2 <= 8) quoteFilesUploaded[qfi2].slotValue = rowValues[38 + qfN2] || quoteFilesUploaded[qfi2].entry;
       }
     }
 
@@ -2051,7 +2095,7 @@ function upsertFileInProjectFolderGas(folder, blob) {
  * Daftar seluruh indeks kolom slot dokumen pada Sheet 2027 (0-based)
  */
 function getDocSlotColIndicesGas() {
-  return [12, 13, 14, 15, 16, 17, 18, 19, 24, 25, 26, 27, 28, 29, 30, 31, 32, 38, 39, 40, 41, 42, 43, 44, 45, 46];
+  return [12, 13, 14, 15, 16, 17, 18, 19, 24, 25, 26, 27, 28, 29, 30, 31, 32, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47];
 }
 
 function isDriveFolderSharedWithOtherRowsGas(sheet, excludeRowIndex, folderId) {
@@ -2635,9 +2679,10 @@ function setupHeadersIfEmpty(sheet) {
     sheet.setColumnWidth(35, 180);
     sheet.setColumnWidth(36, 160);
     sheet.setColumnWidth(38, 180);
-    sheet.setColumnWidth(47, 200);
+    sheet.setColumnWidth(39, 180);
+    sheet.setColumnWidth(48, 200);
   } else {
-    // Migrasi otomatis: jika kolom 25 masih "Revisi Desain 1", sisipkan kolom "Revisi Desain 0" sebelum kolom 25
+    // Migrasi otomatis 1: jika kolom 25 masih "Revisi Desain 1", sisipkan kolom "Revisi Desain 0" sebelum kolom 25
     try {
       if (sheet.getLastColumn() >= 25) {
         var col25Val = (sheet.getRange(1, 25).getValue() || "").toString().trim().toLowerCase();
@@ -2656,6 +2701,26 @@ function setupHeadersIfEmpty(sheet) {
         }
       }
     } catch (migErr) {}
+
+    // Migrasi otomatis 2: jika kolom 39 masih "Revisi Penawaran 1", sisipkan kolom "Revisi Penawaran 0" sebelum kolom 39
+    try {
+      if (sheet.getLastColumn() >= 39) {
+        var col39Val = (sheet.getRange(1, 39).getValue() || "").toString().trim().toLowerCase();
+        if (col39Val === "revisi penawaran 1") {
+          sheet.insertColumnBefore(39);
+          var newQRev0Hdr = sheet.getRange(1, 39);
+          newQRev0Hdr.setValue("Revisi Penawaran 0");
+          newQRev0Hdr.setBackground("#20409a");
+          newQRev0Hdr.setFontColor("#ffffff");
+          newQRev0Hdr.setFontWeight("bold");
+          newQRev0Hdr.setFontSize(10);
+          newQRev0Hdr.setHorizontalAlignment("center");
+          newQRev0Hdr.setVerticalAlignment("middle");
+          newQRev0Hdr.setWrap(true);
+          sheet.setColumnWidth(39, 180);
+        }
+      }
+    } catch (migErr2) {}
 
     var curCols = sheet.getLastColumn();
     if (curCols < HEADERS.length) {
@@ -2792,9 +2857,10 @@ function handleBatchSave(records, actorUsername, actorKey, deviceInfo) {
       normalizeMultiDocCellValueGas(item.revGambar8),
       item.estimatorNotes || "-",
       qNoVal,
-      item.quoteStatus || "Draft",
+      normalizeQuoteStatusGas(item.quoteStatus),
       item.quoteNotes || "-",
       qNoVal,
+      normalizeMultiDocCellValueGas(item.quoteRev0),
       normalizeMultiDocCellValueGas(item.quoteRev1),
       normalizeMultiDocCellValueGas(item.quoteRev2),
       normalizeMultiDocCellValueGas(item.quoteRev3),
@@ -2957,21 +3023,22 @@ function getAllRowsAsJSON(sheet) {
       revGambar8: enrichSlotDocNamesFromDriveGas(v[32], drvLookupState),
       estimatorNotes: v[33] ? v[33].toString() : "",
       quoteNumber: qNoSheet,
-      quoteStatus: v[35] ? v[35].toString() : "Draft",
+      quoteStatus: normalizeQuoteStatusGas(v[35]),
       quoteNotes: v[36] ? v[36].toString() : "",
-      quoteRev1: enrichSlotDocNamesFromDriveGas(v[38], drvLookupState),
-      quoteRev2: enrichSlotDocNamesFromDriveGas(v[39], drvLookupState),
-      quoteRev3: enrichSlotDocNamesFromDriveGas(v[40], drvLookupState),
-      quoteRev4: enrichSlotDocNamesFromDriveGas(v[41], drvLookupState),
-      quoteRev5: enrichSlotDocNamesFromDriveGas(v[42], drvLookupState),
-      quoteRev6: enrichSlotDocNamesFromDriveGas(v[43], drvLookupState),
-      quoteRev7: enrichSlotDocNamesFromDriveGas(v[44], drvLookupState),
-      quoteRev8: enrichSlotDocNamesFromDriveGas(v[45], drvLookupState),
-      quoteFinalDoc: enrichSlotDocNamesFromDriveGas(v[46], drvLookupState),
-      salesNotes: v[47] ? v[47].toString() : "",
-      salesNotesHistory: parseNotesHistoryJsonGas(v[48]),
-      estimatorNotesHistory: parseNotesHistoryJsonGas(v[49]),
-      unifiedChatHistory: parseNotesHistoryJsonGas(v[50])
+      quoteRev0: enrichSlotDocNamesFromDriveGas(v[38], drvLookupState),
+      quoteRev1: enrichSlotDocNamesFromDriveGas(v[39], drvLookupState),
+      quoteRev2: enrichSlotDocNamesFromDriveGas(v[40], drvLookupState),
+      quoteRev3: enrichSlotDocNamesFromDriveGas(v[41], drvLookupState),
+      quoteRev4: enrichSlotDocNamesFromDriveGas(v[42], drvLookupState),
+      quoteRev5: enrichSlotDocNamesFromDriveGas(v[43], drvLookupState),
+      quoteRev6: enrichSlotDocNamesFromDriveGas(v[44], drvLookupState),
+      quoteRev7: enrichSlotDocNamesFromDriveGas(v[45], drvLookupState),
+      quoteRev8: enrichSlotDocNamesFromDriveGas(v[46], drvLookupState),
+      quoteFinalDoc: enrichSlotDocNamesFromDriveGas(v[47], drvLookupState),
+      salesNotes: v[48] ? v[48].toString() : "",
+      salesNotesHistory: parseNotesHistoryJsonGas(v[49]),
+      estimatorNotesHistory: parseNotesHistoryJsonGas(v[50]),
+      unifiedChatHistory: parseNotesHistoryJsonGas(v[51])
     });
   }
   return records;
