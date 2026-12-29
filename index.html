@@ -3133,35 +3133,9 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      vertical-align: top;
     }
 
-    /* Tanda Aktivitas Terakhir Upload (Hijau Muda, Ikon Centang) di Bawah Judul Kolom & Di Dalam Sel */
-    .col-last-upload-badge {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.2rem;
-      margin: 0.24rem auto 0;
-      padding: 0.08rem 0.38rem;
-      border-radius: 999px;
-      background: rgba(134, 239, 172, 0.16);
-      border: 1px solid rgba(134, 239, 172, 0.55);
-      color: #86efac !important;
-      font-size: 0.5rem;
-      font-weight: 700;
-      text-transform: none !important;
-      letter-spacing: 0.01em;
-      line-height: 1.2;
-      white-space: nowrap;
-      width: fit-content;
-    }
-    .col-last-upload-badge svg {
-      width: 9px;
-      height: 9px;
-      flex-shrink: 0;
-      stroke: #86efac;
-    }
+    /* Tanda Aktivitas Terakhir Upload (Hijau Muda, Ikon Centang) di Bawah File Dokumen */
     .cell-last-upload-badge {
       display: inline-flex;
       align-items: center;
@@ -17202,7 +17176,6 @@
 
       if (dataList.length === 0) {
         tbody.innerHTML = `<tr><td colspan="34" style="text-align:center; padding: 2rem; color: #94a3b8;">Belum ada aktivitas proyek pada antrian ini</td></tr>`;
-        updateTableHeaderLastUploadBadges('dashboardRecentTable', [], ['sales', 'estimator']);
         applyFreezeColumnOffsets();
         return;
       }
@@ -17252,7 +17225,6 @@
           </tr>
         `;
       });
-      updateTableHeaderLastUploadBadges('dashboardRecentTable', dataList, ['sales', 'estimator']);
       applyFreezeColumnOffsets();
       if (typeof scrollNotesChatStacksToBottom === 'function') scrollNotesChatStacksToBottom();
     }
@@ -17571,9 +17543,6 @@
         });
       }
 
-      updateTableHeaderLastUploadBadges('salesTable', salesList, ['sales']);
-      updateTableHeaderLastUploadBadges('estimatorTable', estimatorList, ['estimator']);
-      updateTableHeaderLastUploadBadges('rosaTable', rosaList, ['estimator', 'contract']);
       updateRosaSummaryCards(rosaBaseList, fRosaStatus);
       updateDashboardView();
       updateEstimatorCards();
@@ -17946,52 +17915,6 @@
       if (!winner || winner.fieldKey !== fieldKey) return '';
       const timePart = winner.formatted ? ` | ${escapeHtml(winner.formatted)}` : '';
       return `<span class="cell-last-upload-badge" title="Aktivitas upload terakhir pada kolom ini${winner.formatted ? ' (' + escapeXML(winner.formatted) + ')' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Terakhir Upload${timePart}</span></span>`;
-    }
-
-    function updateTableHeaderLastUploadBadges(tableId, dataList, groupNames) {
-      const table = document.getElementById(tableId);
-      if (!table) return;
-      const ths = table.querySelectorAll('thead th[data-upload-slot]');
-      ths.forEach(function(th) {
-        th.querySelectorAll('.col-last-upload-badge').forEach(el => el.remove());
-      });
-      const rows = Array.isArray(dataList) ? dataList : [];
-      if (rows.length === 0) return;
-
-      (groupNames || []).forEach(function(groupName) {
-        const keys = getUploadGroupKeysByName(groupName);
-        let best = null;
-        let bestSlotOrder = -1;
-        rows.forEach(function(row) {
-          const rowWinner = getLatestUploadSlotForGroup(row, keys);
-          if (!rowWinner) return;
-          const slotOrder = keys.indexOf(rowWinner.fieldKey);
-          if (!best) {
-            best = rowWinner;
-            bestSlotOrder = slotOrder;
-            return;
-          }
-          if (rowWinner.exact && !best.exact) {
-            best = rowWinner;
-            bestSlotOrder = slotOrder;
-            return;
-          }
-          if (!rowWinner.exact && best.exact) return;
-          if (rowWinner.ms > best.ms || (rowWinner.ms === best.ms && slotOrder >= bestSlotOrder)) {
-            best = rowWinner;
-            bestSlotOrder = slotOrder;
-          }
-        });
-        if (!best || !best.fieldKey) return;
-        const targetTh = table.querySelector(`thead th[data-upload-slot="${best.fieldKey}"]`);
-        if (!targetTh) return;
-        const badge = document.createElement('div');
-        badge.className = 'col-last-upload-badge';
-        const timeTxt = best.formatted ? ` | ${best.formatted}` : '';
-        badge.title = `Aktivitas terakhir upload pada kolom ini${best.formatted ? ' (' + best.formatted + ')' : ''}`;
-        badge.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Terakhir Upload${escapeHtml(timeTxt)}</span>`;
-        targetTh.appendChild(badge);
-      });
     }
 
     function renderExtraImgPill(val, idx, rowId) {
