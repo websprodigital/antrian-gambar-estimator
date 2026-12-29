@@ -15,8 +15,8 @@ date_default_timezone_set('Asia/Jakarta');
 
 // Header CORS & Anti-Cache agar selalu sinkron real-time di semua perangkat
 header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
+header('Access-Control-Allow-Methods: GET, HEAD, POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, Range');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
 // Tangani Pre-flight CORS request
@@ -1015,11 +1015,61 @@ if ($action === 'file') {
     $dlNameSafe = $dlNameRaw !== '' ? preg_replace('/[^a-zA-Z0-9._\-\s()]+/', '_', basename($dlNameRaw)) : $reqFile;
     if ($dlNameSafe === '') $dlNameSafe = $reqFile;
 
-    header('Content-Type: ' . $contentType);
-    header('Cross-Origin-Resource-Policy: cross-origin');
-    header('X-Content-Type-Options: nosniff');
-    header('Content-Length: ' . filesize($realTarget));
-    header('Content-Disposition: ' . ($isDownload ? 'attachment' : 'inline') . '; filename="' . $dlNameSafe . '"');
+    $fileSize = (int)filesize($realTarget);
+    $mtime = @filemtime($realTarget) ?: time();
+    $etag = '"' . md5($realTarget . '|' . $fileSize . '|' . $mtime) . '"';
+
+    header('Content-Type: ' . $contentType, true);
+    header('Cache-Control: public, max-age=3600', true);
+    header('Pragma: public', true);
+    header('Accept-Ranges: bytes', true);
+    header('Last-Modified: ' . gmdate('D, d M Y H:i:s', $mtime) . ' GMT', true);
+    header('ETag: ' . $etag, true);
+    header('Access-Control-Expose-Headers: Content-Length, Content-Range, Content-Disposition, Accept-Ranges', true);
+    header('Cross-Origin-Resource-Policy: cross-origin', true);
+    header('X-Content-Type-Options: nosniff', true);
+    header('Content-Disposition: ' . ($isDownload ? 'attachment' : 'inline') . '; filename="' . $dlNameSafe . '"', true);
+
+    if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD') {
+        header('Content-Length: ' . $fileSize, true);
+        http_response_code(200);
+        exit;
+    }
+
+    if ($fileSize > 0 && isset($_SERVER['HTTP_RANGE']) && preg_match('/bytes=(\d*)-(\d*)/i', (string)$_SERVER['HTTP_RANGE'], $rangeMatch)) {
+        $start = ($rangeMatch[1] !== '') ? (int)$rangeMatch[1] : 0;
+        $end = ($rangeMatch[2] !== '') ? (int)$rangeMatch[2] : ($fileSize - 1);
+        if ($rangeMatch[1] === '' && $rangeMatch[2] !== '') {
+            $suffixLen = (int)$rangeMatch[2];
+            $start = max(0, $fileSize - $suffixLen);
+            $end = $fileSize - 1;
+        }
+        if ($start > $end || $start >= $fileSize) {
+            header('Content-Range: bytes */' . $fileSize, true);
+            http_response_code(416);
+            exit;
+        }
+        $end = min($end, $fileSize - 1);
+        $length = $end - $start + 1;
+        http_response_code(206);
+        header('Content-Range: bytes ' . $start . '-' . $end . '/' . $fileSize, true);
+        header('Content-Length: ' . $length, true);
+        $fp = @fopen($realTarget, 'rb');
+        if ($fp !== false) {
+            fseek($fp, $start);
+            $remaining = $length;
+            while ($remaining > 0 && !feof($fp)) {
+                $chunk = fread($fp, min(65536, $remaining));
+                if ($chunk === false || $chunk === '') break;
+                echo $chunk;
+                $remaining -= strlen($chunk);
+            }
+            fclose($fp);
+        }
+        exit;
+    }
+
+    header('Content-Length: ' . $fileSize, true);
     readfile($realTarget);
     exit;
 }

@@ -1940,89 +1940,308 @@
       border-color: #1e3a8a;
       box-shadow: 0 2px 6px rgba(32, 64, 154, 0.25);
     }
+    .pdf-viewer-container.excel-full-mode {
+      padding: 0 !important;
+      overflow: hidden !important;
+      background: #ffffff !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
     .in-app-excel-wrap {
       width: 100%;
-      height: 70vh;
-      min-height: 460px;
+      height: 100%;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
+      border: none;
+      border-radius: 0;
       overflow: hidden;
     }
-    .in-app-excel-tabs {
+    .in-app-excel-modebar {
       display: flex;
       align-items: center;
-      gap: 0.35rem;
-      padding: 0.45rem 0.7rem;
-      background: #ecfdf5;
-      border-bottom: 1px solid #a7f3d0;
-      overflow-x: auto;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      padding: 0.36rem 0.75rem;
+      background: #f3f6f4;
+      border-bottom: 1px solid #cbd5e1;
       flex-shrink: 0;
-    }
-    .in-app-excel-tab {
-      padding: 0.28rem 0.7rem;
-      border-radius: 6px;
-      border: 1px solid #6ee7b7;
-      background: #ffffff;
-      color: #065f46;
       font-size: 0.74rem;
+    }
+    .in-app-excel-modebar-left,
+    .in-app-excel-modebar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.38rem;
+      flex-wrap: wrap;
+    }
+    .in-app-excel-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-weight: 800;
+      color: #107c41;
+      font-size: 0.76rem;
+      letter-spacing: 0.01em;
+    }
+    .in-app-excel-modebtn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      padding: 0.24rem 0.62rem;
+      border-radius: 5px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .in-app-excel-modebtn:hover {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+    }
+    .in-app-excel-modebtn.active {
+      background: #107c41;
+      color: #ffffff;
+      border-color: #0b5e31;
+      box-shadow: 0 1px 4px rgba(16, 124, 65, 0.28);
+    }
+    .in-app-excel-stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    .in-app-excel-office-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .in-app-excel-office-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #ffffff;
+      transform-origin: top left;
+    }
+    .in-app-excel-office-loading {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      padding: 1.5rem;
+      background: rgba(255, 255, 255, 0.96);
+      color: #0f172a;
+      text-align: center;
+      transition: opacity 0.22s ease;
+    }
+    .in-app-excel-office-loading.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .in-app-excel-tabs {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      padding: 0 0.55rem;
+      height: 36px;
+      background: #e6e9ed;
+      border-top: 1px solid #c5ccd6;
+      overflow-x: auto;
+      flex-shrink: 0;
+      -webkit-overflow-scrolling: touch;
+    }
+    .in-app-excel-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.3rem 0.85rem;
+      height: 30px;
+      border-radius: 0 0 5px 5px;
+      border: 1px solid #cbd5e1;
+      border-top: none;
+      border-bottom: 3px solid transparent;
+      background: #eef1f5;
+      color: #374151;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .in-app-excel-tab:hover {
+      background: #f8fafc;
+      color: #0f172a;
     }
     .in-app-excel-tab.active {
-      background: #047857;
-      color: #ffffff;
-      border-color: #065f46;
+      background: #ffffff;
+      color: #107c41;
+      font-weight: 800;
+      border-color: #b8c2cf;
+      border-bottom: 3px solid var(--tab-accent, #107c41);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
     }
     .in-app-excel-scroll {
       flex: 1;
+      min-height: 0;
       overflow: auto;
       padding: 0;
       background: #ffffff;
+      position: relative;
       -webkit-overflow-scrolling: touch;
+    }
+    .in-app-excel-zoom-sizer {
+      position: relative;
+      display: inline-block;
+      min-width: 100%;
+    }
+    .in-app-excel-sheet-canvas {
+      position: relative;
+      display: inline-block;
+      transform-origin: top left;
+      background: #ffffff;
+      --xl-hdr-left: 38px;
+      --xl-hdr-top: 23px;
+    }
+    .in-app-excel-sheet-canvas.hide-headers {
+      --xl-hdr-left: 0px;
+      --xl-hdr-top: 0px;
+    }
+    .in-app-excel-sheet-canvas.hide-headers thead,
+    .in-app-excel-sheet-canvas.hide-headers .excel-row-num,
+    .in-app-excel-sheet-canvas.hide-headers col.excel-row-num-col {
+      display: none !important;
+    }
+    .in-app-excel-img-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .in-app-excel-embedded-img {
+      position: absolute;
+      object-fit: fill;
+      pointer-events: none;
+      max-width: none !important;
     }
     .in-app-excel-table {
       width: max-content;
-      min-width: 100%;
       border-collapse: collapse;
+      border-spacing: 0;
       font-size: 0.78rem;
       color: #0f172a;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #ffffff;
+      font-family: Calibri, 'Segoe UI', Arial, sans-serif;
     }
-    .in-app-excel-table th,
-    .in-app-excel-table td {
+    .in-app-excel-table.csv-table {
+      min-width: 100%;
+    }
+    .in-app-excel-table.csv-table th,
+    .in-app-excel-table.csv-table td {
       border: 1px solid #cbd5e1;
-      padding: 0.34rem 0.55rem;
+      padding: 0.32rem 0.52rem;
       text-align: left;
       vertical-align: top;
       white-space: pre-wrap;
       max-width: 340px;
       word-break: break-word;
     }
-    .in-app-excel-table thead th {
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      background: #f1f5f9;
-      color: #1e293b;
-      font-weight: 800;
-      text-align: center;
-    }
-    .in-app-excel-table tbody tr:nth-child(even) {
+    .in-app-excel-table.csv-table tbody tr:nth-child(even) {
       background: #f8fafc;
     }
-    .in-app-excel-table .excel-row-num {
-      background: #f1f5f9;
-      color: #64748b;
+    .in-app-excel-table.styled-xlsx {
+      table-layout: fixed;
+      color: #000000;
+      font-size: 11pt;
+      line-height: 1.25;
+    }
+    .in-app-excel-table.styled-xlsx td.xl-cell {
+      box-sizing: border-box;
+      padding: 1px 4px;
+      vertical-align: bottom;
+      overflow: hidden;
+      text-overflow: clip;
+      background-clip: padding-box;
+    }
+    .in-app-excel-table.styled-xlsx.show-gridlines td.xl-cell {
+      border: 1px solid #d9e1ec;
+    }
+    .in-app-excel-table.styled-xlsx.no-gridlines td.xl-cell {
+      border: 1px solid transparent;
+    }
+    .in-app-excel-table thead th.excel-col-hdr,
+    .in-app-excel-table thead th.excel-corner-hdr {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      height: 23px;
+      background: #f2f2f2;
+      color: #4b5563;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 11px;
       font-weight: 700;
       text-align: center;
-      min-width: 36px;
+      vertical-align: middle;
+      border: 1px solid #c6cbd3;
+      padding: 0 3px;
+      user-select: none;
+    }
+    .in-app-excel-table thead th.excel-corner-hdr {
+      left: 0;
+      z-index: 6;
+      width: 38px;
+      min-width: 38px;
+    }
+    .in-app-excel-table .excel-row-num {
+      background: #f2f2f2;
+      color: #4b5563;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      vertical-align: middle;
+      width: 38px;
+      min-width: 38px;
+      border: 1px solid #c6cbd3;
+      padding: 0 2px;
       position: sticky;
       left: 0;
-      z-index: 1;
+      z-index: 4;
+      user-select: none;
+    }
+    @media (max-width: 768px) {
+      .in-app-excel-modebar {
+        padding: 0.3rem 0.45rem;
+        gap: 0.3rem;
+      }
+      .in-app-excel-modebtn {
+        font-size: 0.68rem;
+        padding: 0.22rem 0.48rem;
+      }
+      .in-app-excel-brand {
+        font-size: 0.7rem;
+      }
     }
     .in-app-pdf-pages-wrap {
       width: 100%;
@@ -6534,10 +6753,10 @@
 
     /* IN-APP VIEWER MODAL STYLES */
     .in-app-viewer-dialog {
-      max-width: 1100px !important;
-      width: 95vw !important;
-      height: 90vh !important;
-      max-height: 900px !important;
+      max-width: 1360px !important;
+      width: 96vw !important;
+      height: 92vh !important;
+      max-height: 94vh !important;
       display: flex !important;
       flex-direction: column !important;
       border-radius: 14px !important;
@@ -17212,6 +17431,8 @@
 
     let activeInAppRenderToken = 0;
     let activeInAppWorkbook = null;
+    let activeInAppExcelCtx = null;
+    let activeInAppExcelHeadersVisible = true;
     const externalScriptPromises = {};
 
     function loadExternalScriptOnce(cacheKey, urls, isReadyFn) {
@@ -17225,13 +17446,22 @@
           const sc = document.createElement('script');
           sc.src = urls[idx++];
           sc.async = true;
-          sc.onload = function() { resolve(isReadyFn()); };
+          sc.onload = function() {
+            if (isReadyFn()) { resolve(true); } else { tryNext(); }
+          };
           sc.onerror = function() { tryNext(); };
           (document.head || document.documentElement).appendChild(sc);
         };
         tryNext();
       });
       return externalScriptPromises[cacheKey];
+    }
+
+    function ensureExcelJsLoaded() {
+      return loadExternalScriptOnce('exceljs', [
+        'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js',
+        'https://unpkg.com/exceljs@4.4.0/dist/exceljs.min.js'
+      ], function() { return typeof window.ExcelJS !== 'undefined'; });
     }
 
     function ensureSheetJsLoaded() {
@@ -17265,6 +17495,39 @@
       return bytes;
     }
 
+    function uint8ToBase64Chunked(buf) {
+      const u8 = (buf instanceof Uint8Array) ? buf : new Uint8Array(buf);
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < u8.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, u8.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    function resolveAbsoluteFileUrl(rawUrl) {
+      if (!rawUrl) return '';
+      try {
+        return new URL(String(rawUrl).trim(), window.location.href).href;
+      } catch (e) {
+        return String(rawUrl).trim();
+      }
+    }
+
+    function isPublicOfficeEmbeddableUrl(rawUrl) {
+      if (!rawUrl) return false;
+      try {
+        const u = new URL(resolveAbsoluteFileUrl(rawUrl));
+        if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
+        const h = (u.hostname || '').toLowerCase();
+        if (!h || h === 'localhost' || h === '127.0.0.1' || h === '0.0.0.0' || h === '::1' || h === '[::1]') return false;
+        if (h.endsWith('.local') || /^10\./.test(h) || /^192\.168\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h)) return false;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
     function excelColIndexToLetters(colIdx) {
       let n = colIdx + 1;
       let s = '';
@@ -17274,6 +17537,914 @@
         n = Math.floor((n - 1) / 26);
       }
       return s;
+    }
+
+    function excelLettersToColIndex1Based(letters) {
+      let n = 0;
+      const up = String(letters || '').toUpperCase();
+      for (let i = 0; i < up.length; i++) {
+        n = n * 26 + (up.charCodeAt(i) - 64);
+      }
+      return n;
+    }
+
+    function parseExcelRangeRef(refStr) {
+      const m = String(refStr || '').trim().match(/^\$?([A-Za-z]+)\$?(\d+):\$?([A-Za-z]+)\$?(\d+)$/);
+      if (!m) return null;
+      const c1 = excelLettersToColIndex1Based(m[1]);
+      const r1 = parseInt(m[2], 10);
+      const c2 = excelLettersToColIndex1Based(m[3]);
+      const r2 = parseInt(m[4], 10);
+      return {
+        top: Math.min(r1, r2),
+        left: Math.min(c1, c2),
+        bottom: Math.max(r1, r2),
+        right: Math.max(c1, c2)
+      };
+    }
+
+    // Standar Palette Warna Tema & Indexed OOXML Microsoft Excel (ECMA-376)
+    const EXCEL_DEFAULT_THEME_COLORS = [
+      'FFFFFF', '000000', 'E7E6E6', '44546A',
+      '4472C4', 'ED7D31', 'A5A5A5', 'FFC000',
+      '5B9BD5', '70AD47', '0563C1', '954F72'
+    ];
+
+    const EXCEL_INDEXED_COLORS = [
+      '000000','FFFFFF','FF0000','00FF00','0000FF','FFFF00','FF00FF','00FFFF',
+      '000000','FFFFFF','FF0000','00FF00','0000FF','FFFF00','FF00FF','00FFFF',
+      '800000','008000','000080','808000','800080','008080','C0C0C0','808080',
+      '9999FF','993366','FFFFCC','CCFFFF','660066','FF8080','0066CC','CCCCFF',
+      '000080','FF00FF','FFFF00','00FFFF','800080','800000','008080','0000FF',
+      '00CCFF','CCFFFF','CCFFCC','FFFF99','99CCFF','FF99CC','CC99FF','FFCC99',
+      '3366FF','33CCCC','99CC00','FFCC00','FF9900','FF6600','666699','969696',
+      '003366','339966','003300','333300','993300','993366','333399','333333',
+      '000000','FFFFFF'
+    ];
+
+    function extractWorkbookThemePalette(wb) {
+      const palette = EXCEL_DEFAULT_THEME_COLORS.slice();
+      try {
+        const themes = wb && wb._themes;
+        if (!themes) return palette;
+        const xmlStr = themes.theme1 || themes[Object.keys(themes)[0]];
+        if (!xmlStr || typeof xmlStr !== 'string') return palette;
+        // Urutan indeks SpreadsheetML: 0=lt1, 1=dk1, 2=lt2, 3=dk2, 4..9=accent1..6, 10=hlink, 11=folHlink
+        const tagOrder = ['lt1', 'dk1', 'lt2', 'dk2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'hlink', 'folHlink'];
+        tagOrder.forEach(function(tag, idx) {
+          const re = new RegExp('<a:' + tag + '[^>]*>([\\s\\S]*?)<\\/a:' + tag + '>', 'i');
+          const m = xmlStr.match(re);
+          if (!m) return;
+          const inner = m[1];
+          const srgb = inner.match(/srgbClr[^>]*val="([0-9A-Fa-f]{6})"/i);
+          if (srgb && srgb[1]) {
+            palette[idx] = srgb[1].toUpperCase();
+            return;
+          }
+          const sys = inner.match(/sysClr[^>]*lastClr="([0-9A-Fa-f]{6})"/i);
+          if (sys && sys[1]) {
+            palette[idx] = sys[1].toUpperCase();
+          }
+        });
+      } catch (e) {}
+      return palette;
+    }
+
+    function applyExcelTintToHex(hex6, tint) {
+      const clean = String(hex6 || '').replace(/^#/, '');
+      if (clean.length !== 6) return '';
+      if (typeof tint !== 'number' || !isFinite(tint) || tint === 0) return '#' + clean.toUpperCase();
+      let r = parseInt(clean.slice(0, 2), 16) / 255;
+      let g = parseInt(clean.slice(2, 4), 16) / 255;
+      let b = parseInt(clean.slice(4, 6), 16) / 255;
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h /= 6;
+      }
+      l = tint < 0 ? l * (1 + tint) : l * (1 - tint) + tint;
+      l = Math.max(0, Math.min(1, l));
+      function hue2rgb(p, q, t) {
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      }
+      if (s === 0) {
+        r = g = b = l;
+      } else {
+        const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        const p = 2 * l - q;
+        r = hue2rgb(p, q, h + 1 / 3);
+        g = hue2rgb(p, q, h);
+        b = hue2rgb(p, q, h - 1 / 3);
+      }
+      const toHex = function(x) {
+        return Math.max(0, Math.min(255, Math.round(x * 255))).toString(16).padStart(2, '0').toUpperCase();
+      };
+      return '#' + toHex(r) + toHex(g) + toHex(b);
+    }
+
+    function resolveExcelColorToCss(colorObj, themePalette, fallbackCss) {
+      if (!colorObj || typeof colorObj !== 'object') return fallbackCss || '';
+      if (typeof colorObj.argb === 'string' && colorObj.argb.length >= 6) {
+        const raw = colorObj.argb.replace(/^#/, '').toUpperCase();
+        if (raw === '00000000') return fallbackCss || '';
+        const rgb = raw.length === 8 ? raw.slice(2) : raw.slice(0, 6);
+        if (/^[0-9A-F]{6}$/.test(rgb)) {
+          return applyExcelTintToHex(rgb, colorObj.tint);
+        }
+      }
+      if (typeof colorObj.theme === 'number') {
+        const pal = Array.isArray(themePalette) ? themePalette : EXCEL_DEFAULT_THEME_COLORS;
+        const baseHex = pal[colorObj.theme] || EXCEL_DEFAULT_THEME_COLORS[colorObj.theme] || '';
+        if (baseHex) return applyExcelTintToHex(baseHex, colorObj.tint);
+      }
+      if (typeof colorObj.indexed === 'number' && EXCEL_INDEXED_COLORS[colorObj.indexed]) {
+        return applyExcelTintToHex(EXCEL_INDEXED_COLORS[colorObj.indexed], colorObj.tint);
+      }
+      return fallbackCss || '';
+    }
+
+    function splitExcelNumFmtSections(fmt) {
+      const sections = [];
+      let cur = '';
+      let inQuote = false;
+      for (let i = 0; i < fmt.length; i++) {
+        const ch = fmt[i];
+        if (ch === '\\' && i + 1 < fmt.length) {
+          cur += ch + fmt[++i];
+        } else if (ch === '"') {
+          inQuote = !inQuote;
+          cur += ch;
+        } else if (ch === ';' && !inQuote) {
+          sections.push(cur);
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      sections.push(cur);
+      return sections;
+    }
+
+    function formatExcelDateByNumFmt(dateObj, numFmt) {
+      if (Object.prototype.toString.call(dateObj) !== '[object Date]' || isNaN(dateObj.getTime())) return '';
+      const d = dateObj.getUTCDate();
+      const m = dateObj.getUTCMonth();
+      const y = dateObj.getUTCFullYear();
+      const hh = dateObj.getUTCHours();
+      const mm = dateObj.getUTCMinutes();
+      const ss = dateObj.getUTCSeconds();
+      const shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
+      const fullMonths = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const pad2 = function(v) { return String(v).padStart(2, '0'); };
+      const f = String(numFmt || '').toLowerCase();
+      if (/hh?:mm/.test(f) && !/[dy]/.test(f)) {
+        return `${pad2(hh)}:${pad2(mm)}${f.includes('ss') ? ':' + pad2(ss) : ''}`;
+      }
+      if (f.includes('mmmm')) {
+        return `${pad2(d)} ${fullMonths[m]} ${y}`;
+      }
+      if (f.includes('mmm')) {
+        return `${pad2(d)}-${shortMonths[m]}-${f.includes('yyyy') ? y : String(y).slice(-2)}`;
+      }
+      if (/yyyy[-/]mm[-/]dd/.test(f)) {
+        return `${y}-${pad2(m + 1)}-${pad2(d)}`;
+      }
+      const dateStr = `${pad2(d)}/${pad2(m + 1)}/${y}`;
+      if (/hh?:mm/.test(f)) {
+        return `${dateStr} ${pad2(hh)}:${pad2(mm)}`;
+      }
+      return dateStr;
+    }
+
+    function formatExcelNumberByNumFmt(num, numFmt) {
+      if (typeof num !== 'number' || !isFinite(num)) return { text: String(num || ''), color: '' };
+      const fmtRaw = String(numFmt || '').trim();
+      if (!fmtRaw || fmtRaw.toLowerCase() === 'general' || fmtRaw === '@') {
+        if (Math.abs(num) >= 1e12 || (num !== 0 && Math.abs(num) < 1e-7)) {
+          return { text: num.toExponential(4), color: '' };
+        }
+        return { text: String(Number(num.toPrecision(12))), color: '' };
+      }
+
+      // Cek apakah format tanggal pada angka serial Excel
+      const cleanForDateTest = fmtRaw.replace(/"[^"]*"/g, '').replace(/\[[^\]]*\]/g, '');
+      if (/[dmyhs]/i.test(cleanForDateTest) && !/[#0?]/.test(cleanForDateTest)) {
+        const dt = new Date(Date.UTC(1899, 11, 30) + Math.round(num * 86400000));
+        return { text: formatExcelDateByNumFmt(dt, cleanForDateTest), color: '' };
+      }
+
+      const sections = splitExcelNumFmtSections(fmtRaw);
+      let chosen = sections[0] || fmtRaw;
+      let isNeg = num < 0;
+      let useNegSign = isNeg;
+      if (num < 0 && sections.length >= 2 && sections[1].trim() !== '') {
+        chosen = sections[1];
+        useNegSign = false;
+      } else if (num === 0 && sections.length >= 3 && sections[2].trim() !== '') {
+        chosen = sections[2];
+        const zeroClean = chosen
+          .replace(/\[\$([^\]-]+)(?:-[^\]]*)?\]/g, '$1')
+          .replace(/\[[^\]]*\]/g, '')
+          .replace(/_./g, '')
+          .replace(/\* /g, ' ')
+          .replace(/\*./g, '')
+          .replace(/\?/g, '')
+          .replace(/"([^"]*)"/g, '$1')
+          .replace(/\\(.)/g, '$1')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!/[#0]/.test(zeroClean)) {
+          return { text: zeroClean || '-', color: '' };
+        }
+      }
+
+      let secColor = '';
+      if (/\[red\]/i.test(chosen)) secColor = '#dc2626';
+      else if (/\[blue\]/i.test(chosen)) secColor = '#2563eb';
+      else if (/\[green\]/i.test(chosen)) secColor = '#15803d';
+
+      let currencyPrefix = '';
+      const curBracket = chosen.match(/\[\$([^\]-]+)(?:-[^\]]*)?\]/);
+      if (curBracket && curBracket[1]) {
+        currencyPrefix = curBracket[1];
+      }
+
+      const stripped = chosen
+        .replace(/\[\$[^\]]*\]/g, '')
+        .replace(/\[[^\]]*\]/g, '')
+        .replace(/_./g, '')
+        .replace(/\*./g, '')
+        .replace(/\\(.)/g, '$1');
+
+      const hasParen = /\(/.test(stripped) && /\)/.test(stripped);
+      const isPercent = /%/.test(stripped);
+      const valAbs = Math.abs(isPercent ? num * 100 : num);
+
+      // Ambil prefix / suffix literal dalam tanda kutip
+      let prefixLit = currencyPrefix;
+      let suffixLit = '';
+      const numTokenIdx = stripped.search(/[#0]/);
+      const lastNumTokenIdx = Math.max(stripped.lastIndexOf('0'), stripped.lastIndexOf('#'));
+      if (numTokenIdx > 0) {
+        const beforePart = stripped.slice(0, numTokenIdx).replace(/[()]/g, '').replace(/"([^"]*)"/g, '$1').trim();
+        if (beforePart) prefixLit = (prefixLit ? prefixLit + ' ' : '') + beforePart;
+      }
+      if (lastNumTokenIdx !== -1 && lastNumTokenIdx < stripped.length - 1) {
+        const afterPart = stripped.slice(lastNumTokenIdx + 1).replace(/[()%?]/g, '').replace(/"([^"]*)"/g, '$1').trim();
+        if (afterPart) suffixLit = afterPart;
+      }
+
+      const numCore = (numTokenIdx !== -1 && lastNumTokenIdx >= numTokenIdx)
+        ? stripped.slice(numTokenIdx, lastNumTokenIdx + 1).replace(/"[^"]*"/g, '')
+        : '';
+
+      const useGrouping = /,/.test(numCore);
+      let decFixed = 0;
+      let decOptional = 0;
+      const dotPos = numCore.indexOf('.');
+      if (dotPos !== -1) {
+        const fracPart = numCore.slice(dotPos + 1).replace(/[^0#?]/g, '');
+        decFixed = (fracPart.match(/0/g) || []).length;
+        decOptional = fracPart.length;
+      }
+
+      let formattedNum = '';
+      if (dotPos !== -1) {
+        if (decFixed === decOptional) {
+          formattedNum = valAbs.toFixed(decFixed);
+        } else {
+          formattedNum = valAbs.toFixed(decOptional).replace(/(\.\d*?[1-9])0+$/, '$1').replace(/\.0+$/, '');
+          if (decFixed > 0) {
+            const p = formattedNum.split('.');
+            const frac = (p[1] || '').padEnd(decFixed, '0');
+            formattedNum = p[0] + '.' + frac;
+          }
+        }
+      } else {
+        formattedNum = String(Math.round(valAbs));
+      }
+
+      if (useGrouping) {
+        const parts = formattedNum.split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        formattedNum = parts.join('.');
+      }
+
+      let out = formattedNum;
+      if (isPercent) out += '%';
+      if (prefixLit) out = prefixLit + (prefixLit.endsWith(' ') ? '' : ' ') + out;
+      if (suffixLit) out = out + ' ' + suffixLit;
+      if (hasParen && isNeg) {
+        out = '(' + out + ')';
+      } else if (useNegSign || (isNeg && /-/.test(stripped.slice(0, Math.max(0, numTokenIdx))))) {
+        out = '-' + out;
+      }
+      return { text: out, color: secColor };
+    }
+
+    function buildExcelFontCss(font, themePalette) {
+      if (!font || typeof font !== 'object') return '';
+      let css = '';
+      if (font.name) {
+        const safeFam = String(font.name).replace(/["'<>;&]/g, '');
+        if (safeFam) css += `font-family:'${safeFam}',Calibri,'Segoe UI',Arial,sans-serif;`;
+      }
+      if (typeof font.size === 'number' && font.size > 0) {
+        css += `font-size:${font.size}pt;`;
+      }
+      if (font.bold) css += 'font-weight:700;';
+      if (font.italic) css += 'font-style:italic;';
+      const decos = [];
+      if (font.underline) decos.push('underline');
+      if (font.strike) decos.push('line-through');
+      if (decos.length) css += `text-decoration:${decos.join(' ')};`;
+      const colCss = resolveExcelColorToCss(font.color, themePalette, '');
+      if (colCss) css += `color:${colCss};`;
+      if (font.vertAlign === 'superscript') css += 'vertical-align:super;font-size:0.75em;';
+      else if (font.vertAlign === 'subscript') css += 'vertical-align:sub;font-size:0.75em;';
+      return css;
+    }
+
+    function buildExcelBorderSideCss(side, themePalette) {
+      if (!side || typeof side !== 'object' || !side.style) return '';
+      const st = String(side.style).toLowerCase();
+      if (st === 'none') return '';
+      const col = resolveExcelColorToCss(side.color, themePalette, '#000000') || '#000000';
+      switch (st) {
+        case 'hair': return `1px dotted ${col}`;
+        case 'dotted': return `1px dotted ${col}`;
+        case 'dashed':
+        case 'dashdot':
+        case 'dashdotdot': return `1px dashed ${col}`;
+        case 'mediumdashed':
+        case 'mediumdashdot':
+        case 'mediumdashdotdot':
+        case 'slantdashdot': return `2px dashed ${col}`;
+        case 'medium': return `2px solid ${col}`;
+        case 'thick': return `3px solid ${col}`;
+        case 'double': return `3px double ${col}`;
+        case 'thin':
+        default: return `1px solid ${col}`;
+      }
+    }
+
+    function buildExcelFillCss(fill, themePalette) {
+      if (!fill || typeof fill !== 'object') return '';
+      if (fill.type === 'pattern') {
+        const pat = String(fill.pattern || '').toLowerCase();
+        if (!pat || pat === 'none') return '';
+        const fg = resolveExcelColorToCss(fill.fgColor, themePalette, '');
+        const bg = resolveExcelColorToCss(fill.bgColor, themePalette, '');
+        const resolved = fg || bg;
+        if (!resolved) return '';
+        if (pat === 'gray125') {
+          return `background-color:${bg || '#f2f2f2'};`;
+        }
+        return `background-color:${resolved};`;
+      }
+      if (fill.type === 'gradient' && Array.isArray(fill.stops) && fill.stops.length >= 2) {
+        const stopsCss = fill.stops.map(function(st) {
+          const c = resolveExcelColorToCss(st.color, themePalette, '#ffffff') || '#ffffff';
+          const pct = Math.round((Number(st.position) || 0) * 100);
+          return `${c} ${pct}%`;
+        }).join(', ');
+        const deg = (typeof fill.degree === 'number') ? fill.degree : 90;
+        return `background:linear-gradient(${deg}deg, ${stopsCss});`;
+      }
+      return '';
+    }
+
+    function extractExcelCellDisplay(cell, themePalette) {
+      if (!cell) return { isHtml: false, text: '', isNumeric: false, isLink: false, colorOverride: '' };
+      let val = cell.value;
+      if (val === null || val === undefined) return { isHtml: false, text: '', isNumeric: false, isLink: false, colorOverride: '' };
+
+      // RichText runs
+      if (typeof val === 'object' && Array.isArray(val.richText)) {
+        const html = val.richText.map(function(run) {
+          const rCss = buildExcelFontCss(run.font, themePalette);
+          const txt = escapeHtml(String(run.text !== undefined && run.text !== null ? run.text : ''));
+          return rCss ? `<span style="${rCss}">${txt}</span>` : txt;
+        }).join('');
+        return { isHtml: true, text: html, isNumeric: false, isLink: false, colorOverride: '' };
+      }
+
+      // Formula / Shared Formula
+      if (typeof val === 'object' && ('formula' in val || 'sharedFormula' in val)) {
+        val = ('result' in val) ? val.result : '';
+      }
+
+      // Formula Error
+      if (val && typeof val === 'object' && 'error' in val) {
+        return { isHtml: false, text: String(val.error || '#ERR'), isNumeric: false, isLink: false, colorOverride: '#dc2626' };
+      }
+
+      // Hyperlink
+      if (val && typeof val === 'object' && 'hyperlink' in val) {
+        const linkTxt = (typeof val.text === 'object' && val.text && Array.isArray(val.text.richText))
+          ? val.text.richText.map(function(r) { return r.text || ''; }).join('')
+          : String(val.text || val.hyperlink || '');
+        return { isHtml: false, text: linkTxt, isNumeric: false, isLink: true, colorOverride: '' };
+      }
+
+      if (Object.prototype.toString.call(val) === '[object Date]') {
+        return { isHtml: false, text: formatExcelDateByNumFmt(val, cell.numFmt), isNumeric: true, isLink: false, colorOverride: '' };
+      }
+      if (typeof val === 'number') {
+        const res = formatExcelNumberByNumFmt(val, cell.numFmt);
+        return { isHtml: false, text: res.text, isNumeric: true, isLink: false, colorOverride: res.color };
+      }
+      if (typeof val === 'boolean') {
+        return { isHtml: false, text: val ? 'TRUE' : 'FALSE', isNumeric: false, isLink: false, colorOverride: '' };
+      }
+      if (val === null || val === undefined) {
+        return { isHtml: false, text: '', isNumeric: false, isLink: false, colorOverride: '' };
+      }
+      return { isHtml: false, text: String(val), isNumeric: false, isLink: false, colorOverride: '' };
+    }
+
+    function cellHasVisibleDecoration(cell) {
+      if (!cell) return false;
+      const b = cell.border;
+      if (b && ((b.top && b.top.style && b.top.style !== 'none') ||
+                (b.bottom && b.bottom.style && b.bottom.style !== 'none') ||
+                (b.left && b.left.style && b.left.style !== 'none') ||
+                (b.right && b.right.style && b.right.style !== 'none'))) {
+        return true;
+      }
+      const f = cell.fill;
+      if (f && f.type === 'pattern' && f.pattern && f.pattern !== 'none') return true;
+      if (f && f.type === 'gradient') return true;
+      return false;
+    }
+
+    function buildStyledExcelJsSheetHtml(wb, ws, themePalette) {
+      if (!ws) {
+        return '<div style="padding:2rem; text-align:center; color:#64748b; font-size:0.86rem;">Sheet tidak ditemukan.</div>';
+      }
+
+      // 1. Kumpulkan seluruh rentang Merged Cells
+      const mergeTopLeft = {};
+      const mergeCovered = {};
+      const mergeRanges = [];
+      const rawMergeRefs = new Set();
+      if (ws.model && Array.isArray(ws.model.merges)) {
+        ws.model.merges.forEach(function(ref) { rawMergeRefs.add(ref); });
+      }
+      if (ws._merges && typeof ws._merges === 'object') {
+        Object.keys(ws._merges).forEach(function(k) {
+          const mv = ws._merges[k];
+          if (mv && mv.model) {
+            mergeRanges.push({
+              top: mv.model.top,
+              left: mv.model.left,
+              bottom: mv.model.bottom,
+              right: mv.model.right
+            });
+          } else if (typeof mv === 'string') {
+            rawMergeRefs.add(mv);
+          }
+        });
+      }
+      rawMergeRefs.forEach(function(ref) {
+        const parsed = parseExcelRangeRef(ref);
+        if (parsed) mergeRanges.push(parsed);
+      });
+      mergeRanges.forEach(function(rng) {
+        const tlKey = rng.top + ':' + rng.left;
+        if (mergeTopLeft[tlKey]) return;
+        mergeTopLeft[tlKey] = {
+          rowspan: rng.bottom - rng.top + 1,
+          colspan: rng.right - rng.left + 1,
+          top: rng.top,
+          left: rng.left,
+          bottom: rng.bottom,
+          right: rng.right
+        };
+        for (let r = rng.top; r <= rng.bottom; r++) {
+          for (let c = rng.left; c <= rng.right; c++) {
+            if (r === rng.top && c === rng.left) continue;
+            mergeCovered[r + ':' + c] = true;
+          }
+        }
+      });
+
+      // 2. Hitung batas baris & kolom efektif (isi sel + merge + gambar + sel berborder/warna dekat konten)
+      let contentMaxRow = 0;
+      let contentMaxCol = 0;
+      let styledMaxRow = 0;
+      let styledMaxCol = 0;
+
+      mergeRanges.forEach(function(rng) {
+        if (rng.bottom <= 2000 && rng.bottom > contentMaxRow) contentMaxRow = rng.bottom;
+        if (rng.right <= 100 && rng.right > contentMaxCol) contentMaxCol = rng.right;
+      });
+
+      const sheetImages = (typeof ws.getImages === 'function') ? (ws.getImages() || []) : [];
+      sheetImages.forEach(function(imgObj) {
+        const rg = imgObj && imgObj.range;
+        if (!rg) return;
+        const brRow = (rg.br && typeof rg.br.nativeRow === 'number') ? rg.br.nativeRow + 1 : ((rg.br && typeof rg.br.row === 'number') ? Math.ceil(rg.br.row) + 1 : ((rg.tl && typeof rg.tl.nativeRow === 'number') ? rg.tl.nativeRow + 6 : 0));
+        const brCol = (rg.br && typeof rg.br.nativeCol === 'number') ? rg.br.nativeCol + 1 : ((rg.br && typeof rg.br.col === 'number') ? Math.ceil(rg.br.col) + 1 : ((rg.tl && typeof rg.tl.nativeCol === 'number') ? rg.tl.nativeCol + 4 : 0));
+        if (brRow <= 2000 && brRow > contentMaxRow) contentMaxRow = brRow;
+        if (brCol <= 100 && brCol > contentMaxCol) contentMaxCol = brCol;
+      });
+
+      ws.eachRow({ includeEmpty: false }, function(row, rowNum) {
+        if (rowNum > 2000) return;
+        row.eachCell({ includeEmpty: false }, function(cell, colNum) {
+          if (colNum > 100) return;
+          const hasVal = cell.value !== null && cell.value !== undefined && cell.value !== '';
+          if (hasVal) {
+            if (rowNum > contentMaxRow) contentMaxRow = rowNum;
+            if (colNum > contentMaxCol) contentMaxCol = colNum;
+          } else if (cellHasVisibleDecoration(cell)) {
+            if (rowNum > styledMaxRow) styledMaxRow = rowNum;
+            if (colNum > styledMaxCol) styledMaxCol = colNum;
+          }
+        });
+      });
+
+      const maxRow = Math.min(1500, Math.max(contentMaxRow, Math.min(styledMaxRow, contentMaxRow + 18)));
+      const maxCol = Math.min(80, Math.max(contentMaxCol, Math.min(styledMaxCol, contentMaxCol + 6)));
+
+      if (maxRow === 0 || maxCol === 0) {
+        return '<div style="padding:2.5rem; text-align:center; color:#64748b; font-size:0.86rem;">Sheet ini kosong (tidak ada sel terisi).</div>';
+      }
+
+      // 3. Hitung lebar kolom & posisi X kumulatif (abaikan kolom tersembunyi)
+      const defaultColChars = (ws.properties && ws.properties.defaultColWidth) ? ws.properties.defaultColWidth : 8.43;
+      const defaultColW = Math.max(24, Math.round(defaultColChars * 7.5 + 6));
+      const visibleCols = [];
+      const colWidthsPxBy0Idx = [];
+      const colLeftPxBy0Idx = [];
+      let accumX = 0;
+      for (let c = 1; c <= maxCol; c++) {
+        const colObj = ws.getColumn(c);
+        colLeftPxBy0Idx[c - 1] = accumX;
+        if (colObj && colObj.hidden) {
+          colWidthsPxBy0Idx[c - 1] = 0;
+          continue;
+        }
+        const cw = (colObj && typeof colObj.width === 'number' && colObj.width > 0)
+          ? Math.max(16, Math.round(colObj.width * 7.5 + 6))
+          : defaultColW;
+        colWidthsPxBy0Idx[c - 1] = cw;
+        accumX += cw;
+        visibleCols.push({ c: c, width: cw });
+      }
+
+      // 4. Hitung tinggi baris & posisi Y kumulatif (abaikan baris tersembunyi)
+      const defaultRowPt = (ws.properties && ws.properties.defaultRowHeight) ? ws.properties.defaultRowHeight : 15;
+      const defaultRowH = Math.max(18, Math.round(defaultRowPt * 1.333));
+      const visibleRows = [];
+      const rowHeightsPxBy0Idx = [];
+      const rowTopPxBy0Idx = [];
+      let accumY = 0;
+      for (let r = 1; r <= maxRow; r++) {
+        const rowObj = ws.getRow(r);
+        rowTopPxBy0Idx[r - 1] = accumY;
+        if (rowObj && rowObj.hidden) {
+          rowHeightsPxBy0Idx[r - 1] = 0;
+          continue;
+        }
+        const rh = (rowObj && typeof rowObj.height === 'number' && rowObj.height > 0)
+          ? Math.max(14, Math.round(rowObj.height * 1.333))
+          : defaultRowH;
+        rowHeightsPxBy0Idx[r - 1] = rh;
+        accumY += rh;
+        visibleRows.push({ r: r, rowObj: rowObj, height: rh });
+      }
+
+      // Cek apakah sheet menampilkan gridlines bawaan Excel
+      const showGridLines = !(ws.views && ws.views[0] && ws.views[0].showGridLines === false);
+
+      // 5. Bangun <colgroup> dan <thead> (Huruf Kolom A, B, C...)
+      let colgroupHtml = '<colgroup><col class="excel-row-num-col" style="width:38px;">';
+      let theadHtml = '<thead><tr><th class="excel-corner-hdr"></th>';
+      for (let i = 0; i < visibleCols.length; i++) {
+        const vc = visibleCols[i];
+        colgroupHtml += `<col style="width:${vc.width}px;">`;
+        theadHtml += `<th class="excel-col-hdr">${excelColIndexToLetters(vc.c - 1)}</th>`;
+      }
+      colgroupHtml += '</colgroup>';
+      theadHtml += '</tr></thead>';
+
+      // Helper border untuk sel yang digabung (ambil tepi luar dari sel-sel pinggir merge)
+      const getMergedEdgeBorder = function(mg, sideName) {
+        const master = ws.getCell(mg.top, mg.left);
+        if (sideName === 'top') {
+          for (let c = mg.left; c <= mg.right; c++) {
+            const b = ws.getCell(mg.top, c).border;
+            if (b && b.top && b.top.style && b.top.style !== 'none') return b.top;
+          }
+          return master.border && master.border.top;
+        }
+        if (sideName === 'bottom') {
+          for (let c = mg.left; c <= mg.right; c++) {
+            const b = ws.getCell(mg.bottom, c).border;
+            if (b && b.bottom && b.bottom.style && b.bottom.style !== 'none') return b.bottom;
+          }
+          return master.border && master.border.bottom;
+        }
+        if (sideName === 'left') {
+          for (let r = mg.top; r <= mg.bottom; r++) {
+            const b = ws.getCell(r, mg.left).border;
+            if (b && b.left && b.left.style && b.left.style !== 'none') return b.left;
+          }
+          return master.border && master.border.left;
+        }
+        if (sideName === 'right') {
+          for (let r = mg.top; r <= mg.bottom; r++) {
+            const b = ws.getCell(r, mg.right).border;
+            if (b && b.right && b.right.style && b.right.style !== 'none') return b.right;
+          }
+          return master.border && master.border.right;
+        }
+        return null;
+      };
+
+      // 6. Bangun <tbody> dengan seluruh format asli Excel
+      let tbodyHtml = '<tbody>';
+      for (let ri = 0; ri < visibleRows.length; ri++) {
+        const vr = visibleRows[ri];
+        const r = vr.r;
+        const rowObj = vr.rowObj;
+        tbodyHtml += `<tr style="height:${vr.height}px;"><td class="excel-row-num">${r}</td>`;
+        for (let ci = 0; ci < visibleCols.length; ci++) {
+          const c = visibleCols[ci].c;
+          const cellKey = r + ':' + c;
+          if (mergeCovered[cellKey]) continue;
+
+          const mg = mergeTopLeft[cellKey] || null;
+          const cell = rowObj ? rowObj.getCell(c) : ws.getCell(r, c);
+          const disp = extractExcelCellDisplay(cell, themePalette);
+
+          let spanAttr = '';
+          if (mg) {
+            // Hitung visible rowspan/colspan yang tidak tersembunyi
+            let visRowSpan = 0;
+            for (let rr = mg.top; rr <= mg.bottom; rr++) {
+              if ((rowHeightsPxBy0Idx[rr - 1] || 0) > 0) visRowSpan++;
+            }
+            let visColSpan = 0;
+            for (let cc = mg.left; cc <= mg.right; cc++) {
+              if ((colWidthsPxBy0Idx[cc - 1] || 0) > 0) visColSpan++;
+            }
+            if (visRowSpan > 1) spanAttr += ` rowspan="${visRowSpan}"`;
+            if (visColSpan > 1) spanAttr += ` colspan="${visColSpan}"`;
+          }
+
+          let styleStr = '';
+          // Fill (Warna Latar Sel)
+          styleStr += buildExcelFillCss(cell.fill, themePalette);
+          // Font (Jenis, Ukuran, Tebal, Miring, Garis Bawah, Warna Teks)
+          styleStr += buildExcelFontCss(cell.font, themePalette);
+          if (disp.colorOverride) {
+            styleStr += `color:${disp.colorOverride};`;
+          } else if (disp.isLink && !(cell.font && cell.font.color)) {
+            styleStr += 'color:#0563c1;text-decoration:underline;';
+          }
+
+          // Border (Atas, Kanan, Bawah, Kiri)
+          const bTop = mg ? getMergedEdgeBorder(mg, 'top') : (cell.border && cell.border.top);
+          const bRight = mg ? getMergedEdgeBorder(mg, 'right') : (cell.border && cell.border.right);
+          const bBottom = mg ? getMergedEdgeBorder(mg, 'bottom') : (cell.border && cell.border.bottom);
+          const bLeft = mg ? getMergedEdgeBorder(mg, 'left') : (cell.border && cell.border.left);
+          const btCss = buildExcelBorderSideCss(bTop, themePalette);
+          const brCss = buildExcelBorderSideCss(bRight, themePalette);
+          const bbCss = buildExcelBorderSideCss(bBottom, themePalette);
+          const blCss = buildExcelBorderSideCss(bLeft, themePalette);
+          if (btCss) styleStr += `border-top:${btCss};`;
+          if (brCss) styleStr += `border-right:${brCss};`;
+          if (bbCss) styleStr += `border-bottom:${bbCss};`;
+          if (blCss) styleStr += `border-left:${blCss};`;
+
+          // Alignment & Wrapping
+          const al = cell.alignment || {};
+          if (al.horizontal) {
+            const hMap = {
+              left: 'left',
+              center: 'center',
+              centerContinuous: 'center',
+              distributed: 'center',
+              right: 'right',
+              justify: 'justify'
+            };
+            if (hMap[al.horizontal]) styleStr += `text-align:${hMap[al.horizontal]};`;
+          } else if (disp.isNumeric) {
+            styleStr += 'text-align:right;';
+          } else {
+            styleStr += 'text-align:left;';
+          }
+
+          if (al.vertical) {
+            const vMap = { top: 'top', middle: 'middle', center: 'middle', bottom: 'bottom', distributed: 'middle', justify: 'middle' };
+            if (vMap[al.vertical]) styleStr += `vertical-align:${vMap[al.vertical]};`;
+          } else {
+            styleStr += 'vertical-align:bottom;';
+          }
+
+          if (al.wrapText) {
+            styleStr += 'white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;';
+          } else if (!disp.isHtml && disp.text.indexOf('\n') !== -1) {
+            styleStr += 'white-space:pre;';
+          } else {
+            styleStr += 'white-space:nowrap;';
+          }
+
+          if (typeof al.indent === 'number' && al.indent > 0) {
+            styleStr += `padding-left:${4 + al.indent * 10}px;`;
+          }
+
+          const contentHtml = disp.isHtml ? disp.text : escapeHtml(disp.text);
+          tbodyHtml += `<td class="xl-cell"${spanAttr}${styleStr ? ` style="${styleStr}"` : ''}>${contentHtml}</td>`;
+        }
+        tbodyHtml += '</tr>';
+      }
+      tbodyHtml += '</tbody>';
+
+      // 7. Render Gambar / Logo Tertanam di Dalam Sheet Excel
+      let imgsHtml = '';
+      if (sheetImages.length > 0 && typeof wb.getImage === 'function') {
+        const resolveAnchorX = function(anchor) {
+          if (!anchor) return 0;
+          if (typeof anchor.nativeCol === 'number') {
+            const idx = Math.max(0, anchor.nativeCol);
+            const base = (idx < colLeftPxBy0Idx.length)
+              ? colLeftPxBy0Idx[idx]
+              : (accumX + (idx - colLeftPxBy0Idx.length) * defaultColW);
+            return base + Math.round((anchor.nativeColOff || 0) / 9525);
+          }
+          if (typeof anchor.col === 'number') {
+            const idx = Math.max(0, Math.floor(anchor.col));
+            const frac = anchor.col - idx;
+            const base = (idx < colLeftPxBy0Idx.length)
+              ? colLeftPxBy0Idx[idx]
+              : (accumX + (idx - colLeftPxBy0Idx.length) * defaultColW);
+            const w = (idx < colWidthsPxBy0Idx.length) ? colWidthsPxBy0Idx[idx] : defaultColW;
+            return base + Math.round(frac * w);
+          }
+          return 0;
+        };
+        const resolveAnchorY = function(anchor) {
+          if (!anchor) return 0;
+          if (typeof anchor.nativeRow === 'number') {
+            const idx = Math.max(0, anchor.nativeRow);
+            const base = (idx < rowTopPxBy0Idx.length)
+              ? rowTopPxBy0Idx[idx]
+              : (accumY + (idx - rowTopPxBy0Idx.length) * defaultRowH);
+            return base + Math.round((anchor.nativeRowOff || 0) / 9525);
+          }
+          if (typeof anchor.row === 'number') {
+            const idx = Math.max(0, Math.floor(anchor.row));
+            const frac = anchor.row - idx;
+            const base = (idx < rowTopPxBy0Idx.length)
+              ? rowTopPxBy0Idx[idx]
+              : (accumY + (idx - rowTopPxBy0Idx.length) * defaultRowH);
+            const h = (idx < rowHeightsPxBy0Idx.length) ? rowHeightsPxBy0Idx[idx] : defaultRowH;
+            return base + Math.round(frac * h);
+          }
+          return 0;
+        };
+
+        sheetImages.forEach(function(imgObj) {
+          try {
+            const media = wb.getImage(imgObj.imageId);
+            if (!media) return;
+            const ext = String(media.extension || 'png').toLowerCase();
+            const mime = ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : (ext === 'gif' ? 'image/gif' : (ext === 'webp' ? 'image/webp' : 'image/png'));
+            let src = '';
+            if (media.base64) {
+              src = media.base64.startsWith('data:') ? media.base64 : (`data:${mime};base64,` + media.base64);
+            } else if (media.buffer) {
+              src = `data:${mime};base64,` + uint8ToBase64Chunked(media.buffer);
+            }
+            if (!src) return;
+            const rg = imgObj.range || {};
+            const x1 = resolveAnchorX(rg.tl);
+            const y1 = resolveAnchorY(rg.tl);
+            let w = 0;
+            let h = 0;
+            if (rg.br) {
+              w = Math.max(16, resolveAnchorX(rg.br) - x1);
+              h = Math.max(16, resolveAnchorY(rg.br) - y1);
+            } else if (rg.ext) {
+              w = rg.ext.width > 10000 ? Math.round(rg.ext.width / 9525) : Math.round(rg.ext.width || 120);
+              h = rg.ext.height > 10000 ? Math.round(rg.ext.height / 9525) : Math.round(rg.ext.height || 80);
+            } else {
+              w = 140;
+              h = 90;
+            }
+            imgsHtml += `<img class="in-app-excel-embedded-img" src="${src}" alt="Gambar Excel" style="left:calc(var(--xl-hdr-left,38px) + ${x1}px); top:calc(var(--xl-hdr-top,23px) + ${y1}px); width:${w}px; height:${h}px;">`;
+          } catch (e) {}
+        });
+      }
+
+      const hdrClass = activeInAppExcelHeadersVisible ? '' : ' hide-headers';
+      const gridClass = showGridLines ? 'show-gridlines' : 'no-gridlines';
+      return `
+        <div class="in-app-excel-zoom-sizer" id="inAppExcelZoomSizer">
+          <div class="in-app-excel-sheet-canvas${hdrClass}" id="inAppExcelSheetCanvas">
+            <table class="in-app-excel-table styled-xlsx ${gridClass}" id="inAppActiveExcelTable">${colgroupHtml}${theadHtml}${tbodyHtml}</table>
+            ${imgsHtml ? `<div class="in-app-excel-img-layer">${imgsHtml}</div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // Fallback SheetJS yang sudah mendukung Merged Cells (!merges), Lebar Kolom (!cols), Tinggi Baris (!rows), & Formatted Text (cell.w) untuk berkas .xls lama
+    function buildStyledSheetJsHtml(ws) {
+      if (!ws || !window.XLSX) {
+        return '<div style="padding:2rem; text-align:center; color:#64748b; font-size:0.86rem;">Sheet ini kosong (tidak ada sel terisi).</div>';
+      }
+      const ref = ws['!ref'];
+      if (!ref) {
+        return '<div style="padding:2rem; text-align:center; color:#64748b; font-size:0.86rem;">Sheet ini kosong (tidak ada sel terisi).</div>';
+      }
+      const range = window.XLSX.utils.decode_range(ref);
+      const maxRow = Math.min(range.e.r, 1499);
+      const maxCol = Math.min(range.e.c, 79);
+
+      const mergeTopLeft = {};
+      const mergeCovered = {};
+      (ws['!merges'] || []).forEach(function(mg) {
+        const key = mg.s.r + ':' + mg.s.c;
+        mergeTopLeft[key] = {
+          rowspan: mg.e.r - mg.s.r + 1,
+          colspan: mg.e.c - mg.s.c + 1
+        };
+        for (let r = mg.s.r; r <= mg.e.r; r++) {
+          for (let c = mg.s.c; c <= mg.e.c; c++) {
+            if (r === mg.s.r && c === mg.s.c) continue;
+            mergeCovered[r + ':' + c] = true;
+          }
+        }
+      });
+
+      const colsMeta = ws['!cols'] || [];
+      const rowsMeta = ws['!rows'] || [];
+      let colgroup = '<colgroup><col class="excel-row-num-col" style="width:38px;">';
+      let thead = '<thead><tr><th class="excel-corner-hdr"></th>';
+      for (let c = 0; c <= maxCol; c++) {
+        const cm = colsMeta[c];
+        if (cm && cm.hidden) continue;
+        let cw = 72;
+        if (cm && typeof cm.wpx === 'number' && cm.wpx > 0) cw = Math.max(18, Math.round(cm.wpx));
+        else if (cm && typeof cm.wch === 'number' && cm.wch > 0) cw = Math.max(18, Math.round(cm.wch * 7.5 + 8));
+        colgroup += `<col style="width:${cw}px;">`;
+        thead += `<th class="excel-col-hdr">${excelColIndexToLetters(c)}</th>`;
+      }
+      colgroup += '</colgroup>';
+      thead += '</tr></thead>';
+
+      let tbody = '<tbody>';
+      for (let r = 0; r <= maxRow; r++) {
+        const rm = rowsMeta[r];
+        if (rm && rm.hidden) continue;
+        let rh = 21;
+        if (rm && typeof rm.hpx === 'number' && rm.hpx > 0) rh = Math.max(16, Math.round(rm.hpx));
+        else if (rm && typeof rm.hpt === 'number' && rm.hpt > 0) rh = Math.max(16, Math.round(rm.hpt * 1.333));
+        tbody += `<tr style="height:${rh}px;"><td class="excel-row-num">${r + 1}</td>`;
+        for (let c = 0; c <= maxCol; c++) {
+          const cm = colsMeta[c];
+          if (cm && cm.hidden) continue;
+          const k = r + ':' + c;
+          if (mergeCovered[k]) continue;
+          const mg = mergeTopLeft[k];
+          let spanAttr = '';
+          if (mg) {
+            if (mg.rowspan > 1) spanAttr += ` rowspan="${mg.rowspan}"`;
+            if (mg.colspan > 1) spanAttr += ` colspan="${mg.colspan}"`;
+          }
+          const addr = window.XLSX.utils.encode_cell({ r: r, c: c });
+          const cell = ws[addr];
+          const textVal = cell ? (cell.w !== undefined ? String(cell.w) : (cell.v !== undefined && cell.v !== null ? String(cell.v) : '')) : '';
+          const alignCss = (cell && cell.t === 'n') ? 'text-align:right;' : (mg && mg.colspan > 1 ? 'text-align:center;' : 'text-align:left;');
+          tbody += `<td class="xl-cell"${spanAttr} style="${alignCss}white-space:pre-wrap;">${escapeHtml(textVal)}</td>`;
+        }
+        tbody += '</tr>';
+      }
+      tbody += '</tbody>';
+      const hdrClass = activeInAppExcelHeadersVisible ? '' : ' hide-headers';
+      return `
+        <div class="in-app-excel-zoom-sizer" id="inAppExcelZoomSizer">
+          <div class="in-app-excel-sheet-canvas${hdrClass}" id="inAppExcelSheetCanvas">
+            <table class="in-app-excel-table styled-xlsx show-gridlines" id="inAppActiveExcelTable">${colgroup}${thead}${tbody}</table>
+          </div>
+        </div>
+      `;
     }
 
     function parseCsvTextToRows(text) {
@@ -17316,9 +18487,9 @@
         }
       }
       maxCols = Math.min(Math.max(maxCols, 1), 60);
-      let thead = '<thead><tr><th class="excel-row-num">#</th>';
+      let thead = '<thead><tr><th class="excel-corner-hdr">#</th>';
       for (let c = 0; c < maxCols; c++) {
-        thead += `<th>${excelColIndexToLetters(c)}</th>`;
+        thead += `<th class="excel-col-hdr">${excelColIndexToLetters(c)}</th>`;
       }
       thead += '</tr></thead>';
       let tbody = '<tbody>';
@@ -17333,91 +18504,344 @@
       }
       tbody += '</tbody>';
       const capNotice = rows.length > maxRows
-        ? `<div style="padding:0.45rem 0.75rem; background:#fef3c7; color:#92400e; font-size:0.74rem; font-weight:700;">Menampilkan ${maxRows} baris pertama dari ${rows.length} baris. Gunakan tombol Unduh Berkas untuk membuka seluruh baris di Microsoft Excel.</div>`
+        ? `<div style="padding:0.45rem 0.75rem; background:#fef3c7; color:#92400e; font-size:0.74rem; font-weight:700;">Menampilkan ${maxRows} baris pertama dari ${rows.length} baris. Gunakan tombol Unduh Berkas untuk membuka seluruh baris.</div>`
         : '';
-      return `${capNotice}<table class="in-app-excel-table" id="inAppActiveExcelTable">${thead}${tbody}</table>`;
+      const hdrClass = activeInAppExcelHeadersVisible ? '' : ' hide-headers';
+      return `${capNotice}<div class="in-app-excel-zoom-sizer" id="inAppExcelZoomSizer"><div class="in-app-excel-sheet-canvas${hdrClass}" id="inAppExcelSheetCanvas"><table class="in-app-excel-table csv-table" id="inAppActiveExcelTable">${thead}${tbody}</table></div></div>`;
+    }
+
+    function applyInAppExcelZoom() {
+      const officeFrame = document.getElementById('inAppOfficeExcelFrame');
+      if (officeFrame) {
+        if (Math.abs(inAppViewerZoom - 1.0) < 0.01) {
+          officeFrame.style.transform = '';
+          officeFrame.style.width = '100%';
+          officeFrame.style.height = '100%';
+        } else {
+          const pct = (100 / inAppViewerZoom).toFixed(2) + '%';
+          officeFrame.style.width = pct;
+          officeFrame.style.height = pct;
+          officeFrame.style.transform = `scale(${inAppViewerZoom})`;
+        }
+        return true;
+      }
+      const canvas = document.getElementById('inAppExcelSheetCanvas');
+      if (canvas) {
+        canvas.style.transform = Math.abs(inAppViewerZoom - 1.0) < 0.01 ? '' : `scale(${inAppViewerZoom})`;
+        const sizer = document.getElementById('inAppExcelZoomSizer');
+        if (sizer) {
+          const baseW = canvas.offsetWidth || 0;
+          const baseH = canvas.offsetHeight || 0;
+          if (Math.abs(inAppViewerZoom - 1.0) < 0.01) {
+            sizer.style.width = '';
+            sizer.style.height = '';
+          } else if (baseW > 0 && baseH > 0) {
+            sizer.style.width = Math.ceil(baseW * inAppViewerZoom) + 'px';
+            sizer.style.height = Math.ceil(baseH * inAppViewerZoom) + 'px';
+          }
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function toggleInAppExcelHeaders() {
+      activeInAppExcelHeadersVisible = !activeInAppExcelHeadersVisible;
+      const canvas = document.getElementById('inAppExcelSheetCanvas');
+      if (canvas) {
+        canvas.classList.toggle('hide-headers', !activeInAppExcelHeadersVisible);
+      }
+      const btn = document.getElementById('inAppBtnExcelHeaders');
+      if (btn) {
+        btn.classList.toggle('active', activeInAppExcelHeadersVisible);
+      }
+      applyInAppExcelZoom();
     }
 
     function switchInAppExcelSheet(sheetIdx) {
-      if (!activeInAppWorkbook || !Array.isArray(activeInAppWorkbook.SheetNames)) return;
-      const idx = Math.max(0, Math.min(sheetIdx, activeInAppWorkbook.SheetNames.length - 1));
-      const sheetName = activeInAppWorkbook.SheetNames[idx];
-      const ws = activeInAppWorkbook.Sheets[sheetName];
-      const rows = (ws && window.XLSX) ? window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' }) : [];
+      const ctx = activeInAppExcelCtx;
       const scrollEl = document.getElementById('inAppExcelScroll');
-      if (scrollEl) {
-        scrollEl.innerHTML = buildExcelTableHtmlFromRows(rows);
+      if (!ctx || !scrollEl) return;
+
+      if (ctx.excelJsWb && Array.isArray(ctx.excelJsSheets) && ctx.excelJsSheets.length > 0) {
+        const idx = Math.max(0, Math.min(sheetIdx, ctx.excelJsSheets.length - 1));
+        ctx.activeSheetIdx = idx;
+        const ws = ctx.excelJsSheets[idx];
+        scrollEl.innerHTML = buildStyledExcelJsSheetHtml(ctx.excelJsWb, ws, ctx.excelJsTheme);
         scrollEl.scrollTop = 0;
         scrollEl.scrollLeft = 0;
+        document.querySelectorAll('#inAppExcelTabs .in-app-excel-tab').forEach(function(btn, bIdx) {
+          btn.classList.toggle('active', bIdx === idx);
+        });
+        applyInAppExcelZoom();
+        return;
       }
+
+      const wb = ctx.sheetJsWb || activeInAppWorkbook;
+      if (!wb || !Array.isArray(wb.SheetNames)) return;
+      const idx = Math.max(0, Math.min(sheetIdx, wb.SheetNames.length - 1));
+      ctx.activeSheetIdx = idx;
+      const sheetName = wb.SheetNames[idx];
+      const ws = wb.Sheets[sheetName];
+      scrollEl.innerHTML = buildStyledSheetJsHtml(ws);
+      scrollEl.scrollTop = 0;
+      scrollEl.scrollLeft = 0;
       document.querySelectorAll('#inAppExcelTabs .in-app-excel-tab').forEach(function(btn, bIdx) {
         btn.classList.toggle('active', bIdx === idx);
       });
-      const tbl = document.getElementById('inAppActiveExcelTable');
-      if (tbl) tbl.style.fontSize = (0.78 * inAppViewerZoom).toFixed(3) + 'rem';
+      applyInAppExcelZoom();
     }
 
-    async function renderInAppExcelViewer(container, uint8Bytes, url, displayName, isCsv, token) {
-      container.innerHTML = `
-        <div class="in-app-excel-wrap" style="align-items:center; justify-content:center; padding:2rem; gap:0.75rem; color:#047857;">
-          <div style="font-size:2rem;">📊</div>
-          <div style="font-weight:700; font-size:0.9rem;">Memuat pratinjau Excel (${escapeHtml(displayName)}) langsung di halaman ini...</div>
+    function buildInAppExcelModeBarHtml(ctx) {
+      const isOffice = ctx.mode === 'office';
+      const showModeToggle = !!ctx.canUseOfficeEmbed;
+      const toggleBtns = showModeToggle ? `
+        <button type="button" class="in-app-excel-modebtn${isOffice ? ' active' : ''}" onclick="switchInAppExcelRenderMode('office')" title="Tampilkan persis seperti Microsoft Excel (warna, border, logo, grafik, rumus)">
+          📊 Excel Asli (Microsoft)
+        </button>
+        <button type="button" class="in-app-excel-modebtn${!isOffice ? ' active' : ''}" onclick="switchInAppExcelRenderMode('local')" title="Tampilkan format lengkap langsung di browser tanpa server Microsoft">
+          🎨 Format Lengkap (Lokal)
+        </button>
+      ` : `
+        <span style="font-size:0.71rem; color:#475569; font-weight:600;">Mode Format Excel Penuh (Dalam Halaman)</span>
+      `;
+      const rightControls = !isOffice ? `
+        <button type="button" class="in-app-excel-modebtn${activeInAppExcelHeadersVisible ? ' active' : ''}" id="inAppBtnExcelHeaders" onclick="toggleInAppExcelHeaders()" title="Tampilkan/Sembunyikan Kolom A-Z & Nomor Baris">
+          Grid A/1
+        </button>
+      ` : `
+        <span style="font-size:0.7rem; color:#475569; font-weight:600;">Tampilan Persis Microsoft Excel</span>
+      `;
+      return `
+        <div class="in-app-excel-modebar">
+          <div class="in-app-excel-modebar-left">
+            <span class="in-app-excel-brand">📗 Excel Viewer</span>
+            ${toggleBtns}
+          </div>
+          <div class="in-app-excel-modebar-right">
+            ${rightControls}
+          </div>
         </div>
       `;
+    }
+
+    async function switchInAppExcelRenderMode(targetMode) {
+      const ctx = activeInAppExcelCtx;
+      if (!ctx || ctx.token !== activeInAppRenderToken) return;
+      if (targetMode === 'office' && !ctx.canUseOfficeEmbed) return;
+      ctx.mode = targetMode;
+      inAppViewerZoom = 1.0;
+      const resetBtn = document.getElementById('inAppBtnZoomReset');
+      if (resetBtn) resetBtn.textContent = '100%';
+      await mountActiveInAppExcelStage(ctx);
+    }
+
+    function onInAppOfficeExcelIframeLoaded(token) {
+      if (token !== activeInAppRenderToken) return;
+      const overlay = document.getElementById('inAppOfficeExcelLoading');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    async function mountActiveInAppExcelStage(ctx) {
+      const container = ctx.container;
+      if (!container || ctx.token !== activeInAppRenderToken) return;
+      container.classList.add('excel-full-mode');
+
+      // MODE 1: MICROSOFT OFFICE ONLINE EMBED (100% IDENTIK MICROSOFT EXCEL DI HALAMAN YANG SAMA)
+      if (ctx.mode === 'office' && ctx.canUseOfficeEmbed && ctx.url) {
+        const officeSrc = 'https://view.officeapps.live.com/op/embed.aspx?src=' + encodeURIComponent(ctx.url)
+          + '&wdAllowInteractivity=True&wdHideGridlines=False&wdHideHeaders=False&wdDownloadButton=False&wdInConfigurator=False';
+        container.innerHTML = `
+          <div class="in-app-excel-wrap">
+            ${buildInAppExcelModeBarHtml(ctx)}
+            <div class="in-app-excel-stage">
+              <div class="in-app-excel-office-wrap">
+                <div class="in-app-excel-office-loading" id="inAppOfficeExcelLoading">
+                  <div style="font-size:2rem;">📊</div>
+                  <div style="font-weight:800; font-size:0.9rem; color:#107c41;">Memuat Tampilan Asli Microsoft Excel...</div>
+                  <div style="font-size:0.76rem; color:#64748b; max-width:420px;">Menampilkan format asli Excel (${escapeHtml(ctx.displayName)}) lengkap dengan warna, border, kolom, gambar, dan tab sheet langsung di halaman ini.</div>
+                  <button type="button" class="in-app-excel-modebtn" style="margin-top:0.35rem;" onclick="switchInAppExcelRenderMode('local')">
+                    ⚡ Buka Instan (Format Lengkap Lokal)
+                  </button>
+                </div>
+                <iframe
+                  id="inAppOfficeExcelFrame"
+                  class="in-app-excel-office-frame"
+                  src="${escapeHtml(officeSrc)}"
+                  title="${escapeHtml(ctx.displayName)}"
+                  onload="onInAppOfficeExcelIframeLoaded(${ctx.token})"
+                  allowfullscreen
+                ></iframe>
+              </div>
+            </div>
+          </div>
+        `;
+        // Sembunyikan overlay loading otomatis setelah batas aman jika iframe sudah siap
+        setTimeout(function() {
+          if (ctx.token === activeInAppRenderToken) {
+            const ov = document.getElementById('inAppOfficeExcelLoading');
+            if (ov) ov.classList.add('hidden');
+          }
+        }, 7000);
+        return;
+      }
+
+      // MODE 2: FORMAT LENGKAP LOKAL (ExcelJS Full-Fidelity Renderer + Fallback SheetJS .xls + CSV)
+      container.innerHTML = `
+        <div class="in-app-excel-wrap">
+          ${buildInAppExcelModeBarHtml(ctx)}
+          <div class="in-app-excel-stage" style="align-items:center; justify-content:center; padding:2rem; gap:0.65rem; color:#107c41;">
+            <div style="font-size:2rem;">📊</div>
+            <div style="font-weight:800; font-size:0.9rem;">Merender format lengkap Excel (${escapeHtml(ctx.displayName)})...</div>
+          </div>
+        </div>
+      `;
+
       try {
-        let bytes = uint8Bytes;
-        if (!bytes && url) {
-          const resp = await fetch(url);
+        if (!ctx.bytes && ctx.url) {
+          const resp = await fetch(ctx.url);
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
           const ab = await resp.arrayBuffer();
-          bytes = new Uint8Array(ab);
+          ctx.bytes = new Uint8Array(ab);
         }
-        if (token !== activeInAppRenderToken) return;
-        if (!bytes || bytes.length === 0) throw new Error('Berkas Excel kosong.');
+        if (ctx.token !== activeInAppRenderToken) return;
+        if (!ctx.bytes || ctx.bytes.length === 0) throw new Error('Berkas Excel kosong.');
 
-        if (isCsv) {
-          const text = new TextDecoder('utf-8').decode(bytes);
+        // CSV
+        if (ctx.isCsv) {
+          const text = new TextDecoder('utf-8').decode(ctx.bytes);
           const rows = parseCsvTextToRows(text);
           activeInAppWorkbook = null;
           container.innerHTML = `
             <div class="in-app-excel-wrap">
-              <div class="in-app-excel-tabs">
-                <button type="button" class="in-app-excel-tab active">📊 ${escapeHtml(displayName)}</button>
+              ${buildInAppExcelModeBarHtml(ctx)}
+              <div class="in-app-excel-stage">
+                <div class="in-app-excel-scroll" id="inAppExcelScroll">${buildExcelTableHtmlFromRows(rows)}</div>
+                <div class="in-app-excel-tabs">
+                  <button type="button" class="in-app-excel-tab active">📊 ${escapeHtml(ctx.displayName)}</button>
+                </div>
               </div>
-              <div class="in-app-excel-scroll" id="inAppExcelScroll">${buildExcelTableHtmlFromRows(rows)}</div>
             </div>
           `;
+          applyInAppExcelZoom();
           return;
         }
 
-        const loaded = await ensureSheetJsLoaded();
-        if (token !== activeInAppRenderToken) return;
-        if (!loaded || typeof window.XLSX === 'undefined') {
-          throw new Error('Library pembaca Excel tidak dapat dimuat (koneksi offline).');
+        // Coba ExcelJS Full-Fidelity untuk .xlsx (termasuk warna, border, font, merge, lebar kolom, tinggi baris, & gambar)
+        let excelJsSuccess = false;
+        if (!ctx.isXlsLegacy) {
+          try {
+            if (!ctx.excelJsWb) {
+              const ejOk = await ensureExcelJsLoaded();
+              if (ctx.token !== activeInAppRenderToken) return;
+              if (ejOk && typeof window.ExcelJS !== 'undefined') {
+                const wb = new window.ExcelJS.Workbook();
+                const abCopy = ctx.bytes.buffer.slice(ctx.bytes.byteOffset, ctx.bytes.byteOffset + ctx.bytes.byteLength);
+                await wb.xlsx.load(abCopy);
+                if (ctx.token !== activeInAppRenderToken) return;
+                const allSheets = wb.worksheets || [];
+                const visibleSheets = allSheets.filter(function(s) {
+                  return !s.state || s.state === 'visible';
+                });
+                ctx.excelJsWb = wb;
+                ctx.excelJsTheme = extractWorkbookThemePalette(wb);
+                ctx.excelJsSheets = visibleSheets.length > 0 ? visibleSheets : allSheets;
+              }
+            }
+            if (ctx.excelJsWb && Array.isArray(ctx.excelJsSheets) && ctx.excelJsSheets.length > 0) {
+              excelJsSuccess = true;
+            }
+          } catch (ejErr) {
+            console.warn('ExcelJS gagal membaca berkas, beralih ke SheetJS:', ejErr);
+          }
         }
-        const wb = window.XLSX.read(bytes, { type: 'array' });
-        activeInAppWorkbook = wb;
-        const tabsHtml = (wb.SheetNames || ['Sheet1']).map(function(sn, sIdx) {
-          return `<button type="button" class="in-app-excel-tab${sIdx === 0 ? ' active' : ''}" onclick="switchInAppExcelSheet(${sIdx})">📄 ${escapeHtml(sn)}</button>`;
+
+        if (excelJsSuccess) {
+          const tabsHtml = ctx.excelJsSheets.map(function(ws, sIdx) {
+            const tabCol = (ws.properties && ws.properties.tabColor)
+              ? resolveExcelColorToCss(ws.properties.tabColor, ctx.excelJsTheme, '')
+              : '';
+            const accentAttr = tabCol ? ` style="--tab-accent:${tabCol}; border-bottom-color:${tabCol};"` : '';
+            return `<button type="button" class="in-app-excel-tab${sIdx === ctx.activeSheetIdx ? ' active' : ''}"${accentAttr} onclick="switchInAppExcelSheet(${sIdx})">${escapeHtml(ws.name || ('Sheet' + (sIdx + 1)))}</button>`;
+          }).join('');
+          container.innerHTML = `
+            <div class="in-app-excel-wrap">
+              ${buildInAppExcelModeBarHtml(ctx)}
+              <div class="in-app-excel-stage">
+                <div class="in-app-excel-scroll" id="inAppExcelScroll"></div>
+                <div class="in-app-excel-tabs" id="inAppExcelTabs">${tabsHtml}</div>
+              </div>
+            </div>
+          `;
+          switchInAppExcelSheet(ctx.activeSheetIdx || 0);
+          return;
+        }
+
+        // Fallback SheetJS (mendukung .xls lama + merged cells + lebar kolom + format teks)
+        if (!ctx.sheetJsWb) {
+          const sjOk = await ensureSheetJsLoaded();
+          if (ctx.token !== activeInAppRenderToken) return;
+          if (!sjOk || typeof window.XLSX === 'undefined') {
+            throw new Error('Library pembaca Excel tidak dapat dimuat (koneksi offline).');
+          }
+          ctx.sheetJsWb = window.XLSX.read(ctx.bytes, { type: 'array', cellNF: true, cellDates: true });
+        }
+        activeInAppWorkbook = ctx.sheetJsWb;
+        const tabsHtml = (ctx.sheetJsWb.SheetNames || ['Sheet1']).map(function(sn, sIdx) {
+          return `<button type="button" class="in-app-excel-tab${sIdx === ctx.activeSheetIdx ? ' active' : ''}" onclick="switchInAppExcelSheet(${sIdx})">${escapeHtml(sn)}</button>`;
         }).join('');
         container.innerHTML = `
           <div class="in-app-excel-wrap">
-            <div class="in-app-excel-tabs" id="inAppExcelTabs">${tabsHtml}</div>
-            <div class="in-app-excel-scroll" id="inAppExcelScroll"></div>
+            ${buildInAppExcelModeBarHtml(ctx)}
+            <div class="in-app-excel-stage">
+              <div class="in-app-excel-scroll" id="inAppExcelScroll"></div>
+              <div class="in-app-excel-tabs" id="inAppExcelTabs">${tabsHtml}</div>
+            </div>
           </div>
         `;
-        switchInAppExcelSheet(0);
+        switchInAppExcelSheet(ctx.activeSheetIdx || 0);
       } catch (err) {
-        if (token !== activeInAppRenderToken) return;
+        if (ctx.token !== activeInAppRenderToken) return;
         console.warn('Pratinjau Excel inline gagal:', err);
         container.innerHTML = `
-          <div class="in-app-preview-stage" style="width:100%; min-height:420px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.85rem; padding:2rem; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; text-align:center;">
-            <div style="font-size:2.8rem;">📊</div>
-            <div style="font-size:1rem; font-weight:800; color:#0f172a;">${escapeHtml(displayName)}</div>
-            <div style="font-size:0.82rem; color:#475569; max-width:460px;">Pratinjau tabel Excel sementara tidak tersedia (${escapeHtml(err.message || 'gagal baca')}). Klik tombol <strong>Unduh Berkas</strong> di bawah untuk membuka langsung di Excel perangkat Anda.</div>
+          <div class="in-app-excel-wrap">
+            ${buildInAppExcelModeBarHtml(ctx)}
+            <div class="in-app-excel-stage" style="align-items:center; justify-content:center; gap:0.85rem; padding:2rem; background:#f8fafc; text-align:center;">
+              <div style="font-size:2.8rem;">📊</div>
+              <div style="font-size:1rem; font-weight:800; color:#0f172a;">${escapeHtml(ctx.displayName)}</div>
+              <div style="font-size:0.82rem; color:#475569; max-width:460px;">Pratinjau Excel sementara tidak tersedia (${escapeHtml(err.message || 'gagal baca')}).${ctx.canUseOfficeEmbed ? ' Coba klik tombol <strong>Excel Asli (Microsoft)</strong> di atas atau ' : ' Klik tombol '}<strong>Unduh Berkas</strong> di bawah.</div>
+            </div>
           </div>
         `;
       }
+    }
+
+    async function renderInAppExcelViewer(container, uint8Bytes, url, displayName, isCsv, token) {
+      const resolvedUrl = url ? resolveAbsoluteFileUrl(url) : '';
+      const lowerCheck = (String(displayName || '') + ' ' + resolvedUrl).toLowerCase();
+      const isXlsLegacy = /\.xls(\?|&|$|\s)/.test(lowerCheck) && !/\.xlsx(\?|&|$|\s)/.test(lowerCheck);
+      const isTooLargeForOffice = !!(uint8Bytes && uint8Bytes.length > 4.8 * 1024 * 1024);
+      const canUseOfficeEmbed = !isCsv && !isTooLargeForOffice && isPublicOfficeEmbeddableUrl(resolvedUrl) && (typeof navigator === 'undefined' || navigator.onLine !== false);
+
+      activeInAppWorkbook = null;
+      activeInAppExcelCtx = {
+        container: container,
+        bytes: uint8Bytes || null,
+        url: resolvedUrl,
+        displayName: displayName || 'Dokumen.xlsx',
+        isCsv: !!isCsv,
+        isXlsLegacy: isXlsLegacy,
+        token: token,
+        mode: canUseOfficeEmbed ? 'office' : 'local',
+        canUseOfficeEmbed: canUseOfficeEmbed,
+        excelJsWb: null,
+        excelJsTheme: null,
+        excelJsSheets: null,
+        sheetJsWb: null,
+        activeSheetIdx: 0
+      };
+
+      await mountActiveInAppExcelStage(activeInAppExcelCtx);
     }
 
     async function renderInAppPdfWithPdfJs(container, uint8Bytes, url, displayName, fallbackIframeUrl, token) {
@@ -17578,6 +19002,8 @@
 
       const token = ++activeInAppRenderToken;
       activeInAppWorkbook = null;
+      activeInAppExcelCtx = null;
+      container.classList.remove('excel-full-mode');
 
       const state = activeInAppViewerState || {};
       const localFile = state.localFile || (fieldKey ? getLocalPreviewFile(p, fieldKey, rawVal) : null);
@@ -17594,6 +19020,37 @@
       const isCsv = /\.csv(\?|&|$|\s)/.test(lowerCheck) || lowerCheck.includes('text/csv');
       const isExcel = isCsv || /\.(xlsx?)(\?|&|$|\s)/.test(lowerCheck) || lowerCheck.includes('spreadsheet') || lowerCheck.includes('ms-excel');
       const isPdf = /\.pdf(\?|&|$|\s)/.test(lowerCheck) || lowerCheck.includes('application/pdf');
+      const isGoogleSheetsUrl = !!(driveId && /docs\.google\.com\/spreadsheets/i.test(url || ''));
+
+      // 0. PRATINJAU EXCEL / SPREADSHEET FORMAT ASLI LANGSUNG DI HALAMAN YANG SAMA
+      if (isGoogleSheetsUrl) {
+        container.classList.add('excel-full-mode');
+        const sheetsPreviewUrl = `https://docs.google.com/spreadsheets/d/${driveId}/preview`;
+        container.innerHTML = `
+          <div class="in-app-excel-wrap">
+            <div class="in-app-excel-modebar">
+              <div class="in-app-excel-modebar-left">
+                <span class="in-app-excel-brand">📗 Google Sheets / Excel Viewer</span>
+              </div>
+              <div class="in-app-excel-modebar-right">
+                <span style="font-size:0.7rem; color:#475569; font-weight:600;">Format Asli Dalam Halaman</span>
+              </div>
+            </div>
+            <div class="in-app-excel-stage">
+              <div class="in-app-excel-office-wrap">
+                <iframe id="inAppOfficeExcelFrame" class="in-app-excel-office-frame" src="${sheetsPreviewUrl}" title="${escapeHtml(displayName)}" allow="autoplay" allowfullscreen></iframe>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (isExcel && !driveId && ((localFile && localFile.base64) || url)) {
+        const localBytes = (localFile && localFile.base64) ? base64ToUint8Array(localFile.base64) : null;
+        renderInAppExcelViewer(container, localBytes, url, displayName, isCsv, token);
+        return;
+      }
 
       // 1. PRATINJAU LANGSUNG DARI MEMORI LOKAL (SESI UPLOAD SAAT INI)
       if (localFile && localFile.base64) {
@@ -17612,11 +19069,6 @@
               <video controls playsinline style="max-width:100%; max-height:68vh; border-radius:6px;" src="${vidBlobUrl}"></video>
             </div>
           `;
-          return;
-        }
-        if (isExcel) {
-          const bytes = base64ToUint8Array(localFile.base64);
-          renderInAppExcelViewer(container, bytes, '', displayName, isCsv, token);
           return;
         }
         if (isPdf) {
@@ -17648,6 +19100,27 @@
       // 2. PRATINJAU GOOGLE DRIVE (MENDUKUNG PDF, EXCEL, WORD, GAMBAR INLINE DI HALAMAN YANG SAMA)
       if (driveId) {
         const previewUrl = `https://drive.google.com/file/d/${driveId}/preview`;
+        if (isExcel) {
+          container.classList.add('excel-full-mode');
+          container.innerHTML = `
+            <div class="in-app-excel-wrap">
+              <div class="in-app-excel-modebar">
+                <div class="in-app-excel-modebar-left">
+                  <span class="in-app-excel-brand">📗 Excel Viewer (Google Drive)</span>
+                </div>
+                <div class="in-app-excel-modebar-right">
+                  <span style="font-size:0.7rem; color:#475569; font-weight:600;">Format Asli Dalam Halaman</span>
+                </div>
+              </div>
+              <div class="in-app-excel-stage">
+                <div class="in-app-excel-office-wrap">
+                  <iframe id="inAppOfficeExcelFrame" class="in-app-excel-office-frame" src="${previewUrl}" title="${escapeHtml(displayName)}" allow="autoplay" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+          `;
+          return;
+        }
         container.innerHTML = `
           <div class="in-app-preview-stage" style="width:100%; height:70vh; min-height:540px; background:#1e293b; border-radius:10px; overflow:hidden; box-shadow:0 6px 24px rgba(15,23,42,0.18); transform:scale(${inAppViewerZoom}); transform-origin:top center; transition:transform 0.15s ease;">
             <iframe src="${previewUrl}" title="${escapeHtml(displayName)}" allow="autoplay" style="width:100%; height:100%; border:0; background:#ffffff;"></iframe>
@@ -17672,10 +19145,6 @@
               <video controls playsinline style="max-width:100%; max-height:68vh; border-radius:6px;" src="${escapeHtml(url)}"></video>
             </div>
           `;
-          return;
-        }
-        if (isExcel) {
-          renderInAppExcelViewer(container, null, url, displayName, isCsv, token);
           return;
         }
         if (isPdf) {
@@ -17731,15 +19200,16 @@
     }
 
     function zoomInAppViewer(delta) {
-      inAppViewerZoom = Math.min(2.5, Math.max(0.5, inAppViewerZoom + delta));
+      inAppViewerZoom = Math.min(2.5, Math.max(0.5, Math.round((inAppViewerZoom + delta) * 10) / 10));
+      const resetBtn = document.getElementById('inAppBtnZoomReset');
+      if (resetBtn) resetBtn.textContent = Math.round(inAppViewerZoom * 100) + '%';
+
       const img = document.getElementById('inAppActiveImage');
       if (img) {
         img.style.transform = `scale(${inAppViewerZoom})`;
         return;
       }
-      const excelTbl = document.getElementById('inAppActiveExcelTable');
-      if (excelTbl) {
-        excelTbl.style.fontSize = (0.78 * inAppViewerZoom).toFixed(3) + 'rem';
+      if (applyInAppExcelZoom()) {
         return;
       }
       const pdfWrap = document.getElementById('inAppPdfPagesWrap');
@@ -17758,10 +19228,12 @@
 
     function resetInAppViewerZoom() {
       inAppViewerZoom = 1.0;
+      const resetBtn = document.getElementById('inAppBtnZoomReset');
+      if (resetBtn) resetBtn.textContent = '100%';
+
       const img = document.getElementById('inAppActiveImage');
       if (img) img.style.transform = 'scale(1.0)';
-      const excelTbl = document.getElementById('inAppActiveExcelTable');
-      if (excelTbl) excelTbl.style.fontSize = '0.78rem';
+      applyInAppExcelZoom();
       const pdfWrap = document.getElementById('inAppPdfPagesWrap');
       if (pdfWrap) {
         pdfWrap.querySelectorAll('canvas').forEach(function(cv) {
