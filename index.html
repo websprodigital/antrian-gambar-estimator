@@ -11218,19 +11218,39 @@
           if (Array.isArray(remoteItem.unifiedChatHistory)) {
             target.unifiedChatHistory = mergeNotesHistoryClient(target.unifiedChatHistory, remoteItem.unifiedChatHistory);
           }
+          var isAuthRec = isAuthoritativePhp && (remoteItem._fromPhp !== false);
+          var pendingClearedQuotes = Array.isArray(target._pendingClearedQuoteSlots) ? target._pendingClearedQuoteSlots : [];
           for (var qp = 1; qp <= 8; qp++) {
-            if (remoteItem['quoteRev' + qp]) target['quoteRev' + qp] = remoteItem['quoteRev' + qp];
+            var qk = 'quoteRev' + qp;
+            if (remoteItem[qk] !== undefined) {
+              target[qk] = mergeRemoteSlotField(
+                target[qk],
+                remoteItem[qk],
+                isAuthRec,
+                pendingClearedQuotes.includes(qk)
+              );
+            }
           }
-          if (remoteItem.quoteFinalDoc) target.quoteFinalDoc = remoteItem.quoteFinalDoc;
-          if (remoteItem.docsText && remoteItem.docsText !== '-') target.driveLink = remoteItem.docsText;
+          if (remoteItem.quoteFinalDoc !== undefined) {
+            target.quoteFinalDoc = mergeRemoteSlotField(
+              target.quoteFinalDoc,
+              remoteItem.quoteFinalDoc,
+              isAuthRec,
+              pendingClearedQuotes.includes('quoteFinalDoc')
+            );
+          }
+          if (isAuthRec && remoteItem.docsText !== undefined) {
+            target.driveLink = (remoteItem.docsText && remoteItem.docsText !== '-') ? remoteItem.docsText : '';
+          } else if (remoteItem.docsText && remoteItem.docsText !== '-') {
+            target.driveLink = remoteItem.docsText;
+          }
           for (var s = 1; s <= 8; s++) {
             if (remoteItem['extraImg' + s] !== undefined) {
               var pendingClearedList = Array.isArray(target._pendingClearedExtraSlots) ? target._pendingClearedExtraSlots : [];
-              var isSlotAuth = isAuthoritativePhp && (remoteItem._fromPhp !== false);
               target['extraImg' + s] = mergeRemoteSlotField(
                 target['extraImg' + s],
                 remoteItem['extraImg' + s],
-                isSlotAuth,
+                isAuthRec,
                 pendingClearedList.includes(s)
               );
             }
@@ -11347,7 +11367,8 @@
       return updatedCount;
     }
 
-    async function syncOnlineProfileAndHistory(isSilent) {
+    async function syncOnlineProfileAndHistory(isSilent, syncProfileOpts) {
+      var skipRecords = Boolean(syncProfileOpts && syncProfileOpts.skipRecords);
       var gasUrl = (typeof getGoogleScriptUrl === 'function') ? getGoogleScriptUrl() : '';
       if (!gasUrl || !gasUrl.startsWith('http') || !currentUser) {
         if (!isSilent && (!gasUrl || !gasUrl.startsWith('http'))) {
@@ -11367,6 +11388,12 @@
         '&t=' + Date.now();
 
       try {
+        var phpApiUrl = (typeof ensureHostingPhpApiDetected === 'function')
+          ? await ensureHostingPhpApiDetected()
+          : ((typeof getDetectedHostingPhpApiUrl === 'function') ? getDetectedHostingPhpApiUrl() : '');
+        var hasAuthPhp = Boolean(phpApiUrl && phpApiUrl.startsWith('http'));
+        var isGasSameAsPhp = hasAuthPhp && (gasUrl.replace(/\?.*$/, '') === phpApiUrl.replace(/\?.*$/, ''));
+
         var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
         var timer = controller ? setTimeout(function() { controller.abort(); }, 9000) : null;
         var res = await fetch(fetchUrl, controller ? { signal: controller.signal } : undefined);
@@ -11396,12 +11423,24 @@
           if (Array.isArray(data.history)) {
             saveUserOnlineHistory(currentUser, data.history);
           }
-          if (Array.isArray(data.records)) {
-            applyRemoteRecordsToDatabase(data.records);
-            populateFilters();
-            renderAllTables();
-            updateDashboardView();
-            applyRecentTableFilters();
+          // Jangan pernah menimpa projectDatabase dengan data GAS lama ketika api.php hosting aktif
+          // (mencegah berkas yang sudah dihapus pada Revisi Desain 0..8 / Gambar Tambahan 1..8 muncul kembali)
+          if (!skipRecords && Array.isArray(data.records)) {
+            if (isGasSameAsPhp) {
+              applyRemoteRecordsToDatabase(data.records, { source: 'php', preserveMissingRows: false });
+              populateFilters();
+              renderAllTables();
+              updateDashboardView();
+              applyRecentTableFilters();
+            } else if (!hasAuthPhp) {
+              applyRemoteRecordsToDatabase(data.records, { source: 'gas', preserveMissingRows: false });
+              populateFilters();
+              renderAllTables();
+              updateDashboardView();
+              applyRecentTableFilters();
+            } else if (typeof syncFromGoogleSpreadsheet === 'function' && !isSyncingWithSheet) {
+              syncFromGoogleSpreadsheet(true);
+            }
           }
           if (Array.isArray(data.notifications) && typeof processIncomingCloudNotifications === 'function') {
             processIncomingCloudNotifications(data.notifications, false);
@@ -11751,9 +11790,23 @@
             saveUserOnlineHistory(userDef, data.history);
           }
           if (Array.isArray(data.records)) {
-            applyRemoteRecordsToDatabase(data.records);
-            if (typeof lastOnlineSyncAt !== 'undefined') lastOnlineSyncAt = Date.now();
-            if (typeof populateFilters === 'function') populateFilters();
+            const loginPhpUrl = (typeof ensureHostingPhpApiDetected === 'function')
+              ? await ensureHostingPhpApiDetected()
+              : ((typeof getDetectedHostingPhpApiUrl === 'function') ? getDetectedHostingPhpApiUrl() : '');
+            const hasLoginPhp = Boolean(loginPhpUrl && loginPhpUrl.startsWith('http'));
+            const isLoginGasSameAsPhp = hasLoginPhp && (gasUrl.replace(/\?.*$/, '') === loginPhpUrl.replace(/\?.*$/, ''));
+            if (isLoginGasSameAsPhp) {
+              applyRemoteRecordsToDatabase(data.records, { source: 'php', preserveMissingRows: false });
+              if (typeof lastOnlineSyncAt !== 'undefined') lastOnlineSyncAt = Date.now();
+              if (typeof populateFilters === 'function') populateFilters();
+            } else if (!hasLoginPhp) {
+              applyRemoteRecordsToDatabase(data.records, { source: 'gas', preserveMissingRows: false });
+              if (typeof lastOnlineSyncAt !== 'undefined') lastOnlineSyncAt = Date.now();
+              if (typeof populateFilters === 'function') populateFilters();
+            } else if (!Array.isArray(projectDatabase) || projectDatabase.length === 0) {
+              applyRemoteRecordsToDatabase(data.records, { source: 'gas', preserveMissingRows: true });
+              if (typeof populateFilters === 'function') populateFilters();
+            }
           }
           if (Array.isArray(data.notifications) && typeof processIncomingCloudNotifications === 'function') {
             processIncomingCloudNotifications(data.notifications, true);
@@ -20555,9 +20608,10 @@
             const prevSlots = (window.__salesInitialExtraSlots && typeof window.__salesInitialExtraSlots === 'object') ? window.__salesInitialExtraSlots : {};
             for (let sNum = 1; sNum <= 8; sNum++) {
               const keptVal = String(keptExtraSlotsMap[sNum] || '').trim();
-              if (keptVal !== '') {
+              const hasNewForSlot = filesToSend.some(f => f && Number(f.slotIndex) === sNum);
+              if (keptVal !== '' || hasNewForSlot) {
                 clearedSet.delete(sNum);
-              } else if (prevSlots[sNum] && String(prevSlots[sNum]).trim() !== '') {
+              } else {
                 clearedSet.add(sNum);
               }
               if (prevSlots[sNum] && typeof computeRemovedSlotEntries === 'function') {
@@ -21022,10 +21076,12 @@
 
           if (keptRevSlotsMap[i] !== '' || pendingList.length > 0) {
             revClearedSet.delete(i);
-          }
-          if (keptRevSlotsMap[i] === '' && prevRevSlots[i] && String(prevRevSlots[i]).trim() !== '') {
+            if (keptRevSlotsMap[i] === '' && prevRevSlots[i] && String(prevRevSlots[i]).trim() !== '') {
+              clearedRevSlots.push(i);
+            }
+          } else {
             clearedRevSlots.push(i);
-            if (pendingList.length === 0) revClearedSet.add(i);
+            revClearedSet.add(i);
           }
           if (prevRevSlots[i] && typeof computeRemovedSlotEntries === 'function') {
             estRemovedDocs = estRemovedDocs.concat(computeRemovedSlotEntries(prevRevSlots[i], keptRevSlotsMap[i], 'revGambar' + i));
@@ -21234,6 +21290,7 @@
       const prevQuoteSlots = (window.__rosaInitialQuoteSlots && typeof window.__rosaInitialQuoteSlots === 'object') ? window.__rosaInitialQuoteSlots : {};
       const clearedQuoteSlots = [];
       let rosaRemovedDocs = [];
+      const quoteClearedSet = new Set(Array.isArray(projectDatabase[idx]._pendingClearedQuoteSlots) ? projectDatabase[idx]._pendingClearedQuoteSlots : []);
 
       projectDatabase[idx].quoteNumber = quoteNoVal;
       projectDatabase[idx].quoteStatus = quoteStatusVal;
@@ -21241,8 +21298,11 @@
         const fk = 'quoteRev' + i;
         const nextVal = document.getElementById('rosaInputRev' + i)?.value?.trim() || '';
         projectDatabase[idx][fk] = nextVal;
-        if (nextVal === '' && prevQuoteSlots[fk] && String(prevQuoteSlots[fk]).trim() !== '') {
+        if (nextVal !== '' || rosaFilesData[fk]) {
+          quoteClearedSet.delete(fk);
+        } else {
           clearedQuoteSlots.push(fk);
+          quoteClearedSet.add(fk);
         }
         if (prevQuoteSlots[fk] && typeof computeRemovedSlotEntries === 'function') {
           rosaRemovedDocs = rosaRemovedDocs.concat(computeRemovedSlotEntries(prevQuoteSlots[fk], nextVal, fk));
@@ -21250,11 +21310,19 @@
       }
       const nextFinalVal = document.getElementById('rosaInputFinalDoc')?.value?.trim() || '';
       projectDatabase[idx].quoteFinalDoc = nextFinalVal;
-      if (nextFinalVal === '' && prevQuoteSlots['quoteFinalDoc'] && String(prevQuoteSlots['quoteFinalDoc']).trim() !== '') {
+      if (nextFinalVal !== '' || rosaFilesData['quoteFinalDoc']) {
+        quoteClearedSet.delete('quoteFinalDoc');
+      } else {
         clearedQuoteSlots.push('quoteFinalDoc');
+        quoteClearedSet.add('quoteFinalDoc');
       }
       if (prevQuoteSlots['quoteFinalDoc'] && typeof computeRemovedSlotEntries === 'function') {
         rosaRemovedDocs = rosaRemovedDocs.concat(computeRemovedSlotEntries(prevQuoteSlots['quoteFinalDoc'], nextFinalVal, 'quoteFinalDoc'));
+      }
+      if (quoteClearedSet.size > 0) {
+        projectDatabase[idx]._pendingClearedQuoteSlots = Array.from(quoteClearedSet);
+      } else {
+        delete projectDatabase[idx]._pendingClearedQuoteSlots;
       }
       window.__rosaInitialQuoteSlots = {};
       const prevQuoteNote = String(projectDatabase[idx].quoteNotes || '').trim();
@@ -22512,6 +22580,11 @@
               localRec._pendingClearedRevSlots = localRec._pendingClearedRevSlots.filter(s => !clearedRevDone.has(Number(s)));
               if (localRec._pendingClearedRevSlots.length === 0) delete localRec._pendingClearedRevSlots;
             }
+            if (Array.isArray(localRec._pendingClearedQuoteSlots) && Array.isArray(payload.clearedQuoteSlots) && payload.clearedQuoteSlots.length > 0) {
+              const clearedQuoteDone = new Set(payload.clearedQuoteSlots.map(String));
+              localRec._pendingClearedQuoteSlots = localRec._pendingClearedQuoteSlots.filter(s => !clearedQuoteDone.has(String(s)));
+              if (localRec._pendingClearedQuoteSlots.length === 0) delete localRec._pendingClearedQuoteSlots;
+            }
             localRec._syncedToSheet = true;
             localRec._dirtyOnline = false;
             localRec._isNewInsert = false;
@@ -22815,6 +22888,21 @@
             if (!normQ || normQ === '-') return;
             const prevGas = byCode.get(normQ);
             const merged = Object.assign({}, prevGas || {}, pRec, { queueCode: normQ, _fromPhp: true });
+            // Pastikan seluruh 26 slot dokumen pada record yang ada di api.php selalu 100% mengikuti api.php
+            // agar nilai lama di Spreadsheet (yang sudah dihapus user) tidak pernah bocor/muncul kembali
+            for (let s = 1; s <= 8; s++) {
+              const sk = 'extraImg' + s;
+              merged[sk] = (pRec[sk] !== undefined && pRec[sk] !== null) ? String(pRec[sk]) : '';
+            }
+            for (let r = 0; r <= 8; r++) {
+              const rk = 'revGambar' + r;
+              merged[rk] = (pRec[rk] !== undefined && pRec[rk] !== null) ? String(pRec[rk]) : '';
+            }
+            for (let q = 1; q <= 8; q++) {
+              const qk = 'quoteRev' + q;
+              merged[qk] = (pRec[qk] !== undefined && pRec[qk] !== null) ? String(pRec[qk]) : '';
+            }
+            merged.quoteFinalDoc = (pRec.quoteFinalDoc !== undefined && pRec.quoteFinalDoc !== null) ? String(pRec.quoteFinalDoc) : '';
             if (prevGas) {
               if ((!merged.customerFolderUrl || merged.customerFolderUrl === '-') && prevGas.customerFolderUrl) {
                 merged.customerFolderUrl = prevGas.customerFolderUrl;
@@ -22840,29 +22928,36 @@
           finalRecords = phpRecords.map(r => Object.assign({}, r, { _fromPhp: true }));
           applyOpts = { source: 'php', preserveMissingRows: isGasDistinct };
         } else {
-          finalRecords = gasRecords.map(r => Object.assign({}, r, { _fromPhp: false }));
-          applyOpts = { source: 'gas', preserveMissingRows: hasPhp };
+          // Jika api.php hosting aktif namun gagal sesaat & data lokal sudah ada, jangan timpa dengan data GAS lama
+          if (hasPhp && Array.isArray(projectDatabase) && projectDatabase.length > 0) {
+            finalRecords = null;
+          } else {
+            finalRecords = gasRecords.map(r => Object.assign({}, r, { _fromPhp: false }));
+            applyOpts = { source: 'gas', preserveMissingRows: hasPhp };
+          }
         }
 
-        applyRemoteRecordsToDatabase(finalRecords, applyOpts);
-        lastOnlineSyncAt = Date.now();
-        populateFilters();
-        renderAllTables();
-        updateDashboardView();
-        applyRecentTableFilters();
-        if (typeof updateEstimatorCards === 'function') updateEstimatorCards();
-        if (typeof renderSpreadsheetTable === 'function') renderSpreadsheetTable();
-        if (typeof renderOnlineHistoryContainers === 'function') renderOnlineHistoryContainers();
-        const openChatModal = document.getElementById('modalNotesHistory');
-        if (openChatModal && openChatModal.classList.contains('open')) {
-          const openRowId = document.getElementById('notesHistoryRowId')?.value || '';
-          const openItem = projectDatabase.find(x => x.id === openRowId || x.queueCode === openRowId);
-          if (openItem && typeof renderNotesHistoryModalTimeline === 'function') {
-            renderNotesHistoryModalTimeline(openItem, { preserveIfSameSig: true });
+        if (Array.isArray(finalRecords)) {
+          applyRemoteRecordsToDatabase(finalRecords, applyOpts);
+          lastOnlineSyncAt = Date.now();
+          populateFilters();
+          renderAllTables();
+          updateDashboardView();
+          applyRecentTableFilters();
+          if (typeof updateEstimatorCards === 'function') updateEstimatorCards();
+          if (typeof renderSpreadsheetTable === 'function') renderSpreadsheetTable();
+          if (typeof renderOnlineHistoryContainers === 'function') renderOnlineHistoryContainers();
+          const openChatModal = document.getElementById('modalNotesHistory');
+          if (openChatModal && openChatModal.classList.contains('open')) {
+            const openRowId = document.getElementById('notesHistoryRowId')?.value || '';
+            const openItem = projectDatabase.find(x => x.id === openRowId || x.queueCode === openRowId);
+            if (openItem && typeof renderNotesHistoryModalTimeline === 'function') {
+              renderNotesHistoryModalTimeline(openItem, { preserveIfSameSig: true });
+            }
           }
         }
         if (currentUser && typeof syncOnlineProfileAndHistory === 'function') {
-          try { await syncOnlineProfileAndHistory(true); } catch (histErr) {}
+          try { await syncOnlineProfileAndHistory(true, { skipRecords: true }); } catch (histErr) {}
         }
         const mergedNotifs = []
           .concat(phpPack && Array.isArray(phpPack.data.notifications) ? phpPack.data.notifications : [])
@@ -22870,13 +22965,15 @@
         if (mergedNotifs.length > 0 && typeof processIncomingCloudNotifications === 'function') {
           processIncomingCloudNotifications(mergedNotifs, false);
         }
-        if (!isSilent) {
+        if (!isSilent && Array.isArray(finalRecords)) {
           showSpreadsheetSyncToast(`Sinkronisasi selesai: ${finalRecords.length} data diperbarui dari Server & Spreadsheet.`);
         }
       } catch (err) {
-        try {
-          await fetchSpreadsheetPublicGvizFallback(true);
-        } catch (fbErr) {}
+        if (!Array.isArray(projectDatabase) || projectDatabase.length === 0) {
+          try {
+            await fetchSpreadsheetPublicGvizFallback(true);
+          } catch (fbErr) {}
+        }
         if (!isSilent) {
           console.warn('Gagal membaca data sinkronisasi via GET:', err);
         }
