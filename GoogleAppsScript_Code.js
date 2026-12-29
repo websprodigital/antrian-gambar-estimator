@@ -842,15 +842,28 @@ function doPost(e) {
       return handleSaveUserProfile(data);
     }
 
-    // 1. Aksi Clear All Rows (Arsipkan seluruh data ke History_Data terlebih dahulu lalu kosongkan Sheet1)
+    // 1. Aksi Clear All Rows (Arsipkan seluruh data ke History_Data terlebih dahulu lalu kosongkan Sheet1 & bersihkan Folder Proyek di Drive)
     if (action === "clear_all_rows" || action === "reset_zero") {
       var ssClear = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
       var sheetClear = getOrCreateSheet(ssClear);
       var lastRowClear = sheetClear.getLastRow();
       var clearedRecords = [];
+      var rawClearRows = [];
       if (lastRowClear >= 2) {
         clearedRecords = getAllRowsAsJSON(sheetClear);
+        rawClearRows = sheetClear.getRange(2, 1, lastRowClear - 1, Math.min(sheetClear.getLastColumn(), HEADERS.length)).getValues();
         sheetClear.deleteRows(2, lastRowClear - 1);
+      }
+      var clearTrashedFolders = 0;
+      var clearTrashedFiles = 0;
+      if (data.keepDriveFiles !== true && rawClearRows.length > 0) {
+        for (var crIdx = 0; crIdx < rawClearRows.length; crIdx++) {
+          try {
+            var crRes = cleanupDeletedProjectDriveFolderGas(sheetClear, rawClearRows[crIdx], {});
+            clearTrashedFolders += (crRes.trashedFolders || 0);
+            clearTrashedFiles += (crRes.trashedFiles || 0);
+          } catch (crErr) {}
+        }
       }
       appendOnlineHistory(
         ssClear,
@@ -861,32 +874,50 @@ function doPost(e) {
         "-",
         "Reset " + clearedRecords.length + " baris data aktif",
         "Terarsip Online",
-        JSON.stringify({ clearedCount: clearedRecords.length, archive: clearedRecords.slice(0, 50) })
+        JSON.stringify({ clearedCount: clearedRecords.length, driveTrashedFolders: clearTrashedFolders, driveTrashedFiles: clearTrashedFiles, archive: clearedRecords.slice(0, 50) })
       );
       return createJsonResponse({
         status: "success",
-        message: "Seluruh baris data aktif di Spreadsheet dikosongkan dan history tetap terarsip online."
+        driveTrashedFolders: clearTrashedFolders,
+        driveTrashedFiles: clearTrashedFiles,
+        message: "Seluruh baris data aktif di Spreadsheet & folder proyek Google Drive berhasil dibersihkan (history tetap terarsip online)."
       });
     }
 
-    // 2. Aksi Hapus 1 Baris berdasarkan queueCode (Arsipkan snapshot ke History_Data sebelum hapus)
+    // 2. Aksi Hapus 1 Baris berdasarkan queueCode (Arsipkan snapshot ke History_Data + hapus file/folder proyek terkait di Google Drive)
     if (action === "delete_row" && (data.queueCode || data.noAntrian)) {
       var ssDel = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
       var sheetDel = getOrCreateSheet(ssDel);
       var delCode = normalizeQueueCodeTo2027Gas(data.queueCode || data.noAntrian);
       var delRowIdx = findRowIndexByQueue(sheetDel, delCode);
+      var oldRowVals = null;
+      var snapSummary = {
+        queueCode: delCode,
+        salesName: (data.salesName || "").toString(),
+        customerName: (data.customerName || "").toString(),
+        projectName: (data.projectName || "").toString(),
+        status: "Dihapus",
+        estimatorName: "",
+        quoteNumber: ""
+      };
       if (delRowIdx > 0) {
-        var oldRowVals = sheetDel.getRange(delRowIdx, 1, 1, HEADERS.length).getValues()[0];
-        var snapSummary = {
+        oldRowVals = sheetDel.getRange(delRowIdx, 1, 1, Math.min(sheetDel.getLastColumn(), HEADERS.length)).getValues()[0];
+        snapSummary = {
           queueCode: delCode,
-          salesName: oldRowVals[3] || "",
-          customerName: oldRowVals[4] || "",
-          projectName: oldRowVals[5] || "",
+          salesName: oldRowVals[3] || snapSummary.salesName,
+          customerName: oldRowVals[4] || snapSummary.customerName,
+          projectName: oldRowVals[5] || snapSummary.projectName,
           status: oldRowVals[20] || "",
           estimatorName: oldRowVals[21] || "",
-          quoteNumber: oldRowVals[33] || ""
+          quoteNumber: oldRowVals[34] || oldRowVals[33] || ""
         };
         sheetDel.deleteRow(delRowIdx);
+      }
+
+      // Sinkronkan penghapusan ke Folder Proyek Google Drive (hapus file & folder proyek jika tidak dipakai baris aktif lain)
+      var driveDelInfo = cleanupDeletedProjectDriveFolderGas(sheetDel, oldRowVals, data);
+
+      if (delRowIdx > 0 || driveDelInfo.trashedFiles > 0 || driveDelInfo.trashedFolders > 0) {
         appendOnlineHistory(
           ssDel,
           actorUsername,
@@ -895,8 +926,12 @@ function doPost(e) {
           "HAPUS_DATA",
           delCode,
           (snapSummary.customerName || "-") + " / " + (snapSummary.projectName || "-"),
-          "Dihapus dari Aktif (Arsip History)",
-          JSON.stringify(snapSummary)
+          "Dihapus dari Aktif & Google Drive",
+          JSON.stringify({
+            summary: snapSummary,
+            driveTrashedFiles: driveDelInfo.trashedFiles,
+            driveTrashedFolders: driveDelInfo.trashedFolders
+          })
         );
         var gasDelActor = (actorUsername && actorUsername !== "Sistem") ? actorUsername : (snapSummary.salesName || "Sales");
         appendRealtimeNotificationGas(
@@ -913,7 +948,9 @@ function doPost(e) {
         );
         return createJsonResponse({
           status: "success",
-          message: "Data antrian " + delCode + " berhasil dihapus dari Sheet1 & diarsipkan di History_Data."
+          driveTrashedFiles: driveDelInfo.trashedFiles,
+          driveTrashedFolders: driveDelInfo.trashedFolders,
+          message: "Data antrian " + delCode + " berhasil dihapus dari Sheet, Folder Proyek Google Drive & diarsipkan di History_Data."
         });
       }
       return createJsonResponse({
@@ -1031,16 +1068,44 @@ function doPost(e) {
       return handleBatchSave(data.records, actorUsername, actorKey, deviceInfo);
     }
 
-    // 5. Aksi Utama: Simpan / Perbarui Data Baris & Upload Berkas ke Folder Customer
+    // 5. Aksi Utama: Simpan / Perbarui Data Baris, Upload Berkas & Sinkronisasi Penuh Folder Proyek Google Drive
     var ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
     var sheet = getOrCreateSheet(ss);
     setupHeadersIfEmpty(sheet);
 
-    var salesName = (data.salesName || data.namaSales || "Sales").toString().trim();
-    var customerName = (data.customerName || data.namaCustomer || "Customer").toString().trim();
-    var projectName = (data.projectName || data.namaProyek || "").toString().trim();
-    var queueCode = normalizeQueueCodeTo2027Gas(data.queueCode || data.noAntrian || "", salesName);
+    var rawSalesName = (data.salesName || data.namaSales || "Sales").toString().trim();
+    var rawCustomerName = (data.customerName || data.namaCustomer || "Customer").toString().trim();
+    var rawProjectName = (data.projectName || data.namaProyek || "").toString().trim();
+    var queueCode = normalizeQueueCodeTo2027Gas(data.queueCode || data.noAntrian || "", rawSalesName);
     var isFileAppendGas = (data.appendSlotFile === true || data.appendSlotFile === "true" || data.updatedBy === "sales_file_append" || data.updatedBy === "estimator_file_append" || data.updatedBy === "contract_file_append");
+    var isNewInsertReq = (data.isNewInsert === true || data.isNewInsert === "true");
+    var isSalesSide = (data.updatedBy === "sales" || data.updatedBy === "sales_new");
+
+    // Cari baris existing LEBIH AWAL agar Folder Proyek Drive existing & data kolom peran lain selalu akurat
+    var existingRowIndex = findRowIndexByQueue(sheet, queueCode);
+    if (existingRowIndex > 0 && isNewInsertReq && !isFileAppendGas) {
+      queueCode = getNextFreeQueueCode(sheet, queueCode);
+      existingRowIndex = -1;
+    }
+    var existingRowData = null;
+    if (existingRowIndex > 0) {
+      var existCols = Math.min(sheet.getLastColumn(), HEADERS.length);
+      var rawExistRow = sheet.getRange(existingRowIndex, 1, 1, existCols).getValues()[0];
+      existingRowData = [];
+      for (var ec = 0; ec < HEADERS.length; ec++) {
+        existingRowData.push(ec < rawExistRow.length ? rawExistRow[ec] : "");
+      }
+    }
+
+    var salesName = ((data.updatedBy === "estimator" || data.updatedBy === "contract") && existingRowData && existingRowData[3] && existingRowData[3] !== "-")
+      ? existingRowData[3].toString().trim()
+      : rawSalesName;
+    var customerName = ((data.updatedBy === "estimator" || data.updatedBy === "contract") && existingRowData && existingRowData[4] && existingRowData[4] !== "-")
+      ? existingRowData[4].toString().trim()
+      : rawCustomerName;
+    var projectName = ((data.updatedBy === "estimator" || data.updatedBy === "contract") && existingRowData && existingRowData[5] && existingRowData[5] !== "-")
+      ? existingRowData[5].toString().trim()
+      : rawProjectName;
 
     // Tentukan Folder Sales Target (Priyo Utomo / Rini Eldiarty / Samuel)
     var salesFolderId = getSalesFolderId(salesName);
@@ -1048,17 +1113,22 @@ function doPost(e) {
     var customerFolderUrl = "";
     var driveFolderId = "";
 
-    // Prioritas 1: Gunakan driveFolderId eksplisit (saat upload multi-file beruntun agar semua dokumen masuk ke 1 folder proyek yang sama)
+    // Prioritas 1: Gunakan driveFolderId / customerFolderUrl eksplisit dari request atau dari baris Spreadsheet existing
     var reqDriveFolderId = (data.driveFolderId || "").toString().trim();
     if (!reqDriveFolderId && data.customerFolderUrl) {
-      var mReqF = String(data.customerFolderUrl).match(/\/folders\/([a-zA-Z0-9_\-]+)/);
-      if (mReqF && mReqF[1]) reqDriveFolderId = mReqF[1];
+      reqDriveFolderId = extractDriveIdFromUrlGas(data.customerFolderUrl);
+    }
+    if (!reqDriveFolderId && existingRowData && existingRowData[10]) {
+      reqDriveFolderId = extractDriveIdFromUrlGas(existingRowData[10]);
     }
     if (reqDriveFolderId) {
       try {
-        customerFolder = DriveApp.getFolderById(reqDriveFolderId);
-        customerFolderUrl = customerFolder.getUrl();
-        driveFolderId = customerFolder.getId();
+        var candFolder = DriveApp.getFolderById(reqDriveFolderId);
+        if (candFolder && !candFolder.isTrashed()) {
+          customerFolder = candFolder;
+          customerFolderUrl = customerFolder.getUrl();
+          driveFolderId = customerFolder.getId();
+        }
       } catch (openByIdErr) {
         customerFolder = null;
       }
@@ -1066,6 +1136,7 @@ function doPost(e) {
 
     // Prioritas 2: Jika belum ada folder, cari atau buat otomatis subfolder bernama NAMA PROYEK di dalam folder Google Drive Sales terkait
     var targetProjectFolderName = (projectName && projectName !== "-") ? projectName : (customerName || "Proyek Estimasi");
+    var safeTargetFolderName = sanitizeDriveFolderNameGas(targetProjectFolderName);
     if (!customerFolder && targetProjectFolderName) {
       try {
         customerFolder = getOrCreateProjectFolder(salesFolderId, targetProjectFolderName);
@@ -1076,9 +1147,16 @@ function doPost(e) {
       } catch (folderErr) {
         Logger.log("Gagal membuat folder proyek di Drive Sales: " + folderErr);
       }
+    } else if (customerFolder && isSalesSide && existingRowIndex > 0 && safeTargetFolderName) {
+      // Jika Sales mengubah Nama Proyek pada data existing, sesuaikan juga nama folder proyek di Drive (jika folder tidak dipakai proyek lain)
+      try {
+        if (customerFolder.getName() !== safeTargetFolderName && !isDriveFolderSharedWithOtherRowsGas(sheet, existingRowIndex, driveFolderId)) {
+          customerFolder.setName(safeTargetFolderName);
+        }
+      } catch (renErr) {}
     }
 
-    // Simpan Berkas Unggahan Sales (Slot 1 s/d 8 — mendukung banyak file dalam 1 slot)
+    // Simpan Berkas Unggahan Sales (Slot 1 s/d 8 — mendukung banyak file dalam 1 slot, tanpa duplikat nama)
     var uploadedFiles = [];
     var uploadedLinks = [];
     var slotNewEntriesMap = {};
@@ -1094,11 +1172,7 @@ function doPost(e) {
             }
             var fileBytes = Utilities.base64Decode(cleanB64);
             var fileBlob = Utilities.newBlob(fileBytes, fileItem.mimeType || "application/octet-stream", fileItem.name);
-            var savedFile = customerFolder.createFile(fileBlob);
-            try {
-              savedFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-            } catch (shareErr) {}
-
+            var savedFile = upsertFileInProjectFolderGas(customerFolder, fileBlob);
             var fileUrl = savedFile.getUrl();
             var slotNum = (fileItem.slotIndex !== undefined && fileItem.slotIndex !== null && fileItem.slotIndex !== "") ? Number(fileItem.slotIndex) : (fIdx + 1);
             var entryStr = String(fileItem.name).trim() + "|" + fileUrl;
@@ -1119,7 +1193,7 @@ function doPost(e) {
       }
     }
 
-    // Simpan Berkas Revisi Estimator (revGambar0 s/d 8 — mendukung banyak file dalam 1 slot)
+    // Simpan Berkas Revisi Estimator (revGambar0 s/d 8 — mendukung banyak file dalam 1 slot, tanpa duplikat nama)
     var revNewEntriesMap = {};
     var revFilesUploaded = [];
     if (customerFolder && data.revFiles && Array.isArray(data.revFiles)) {
@@ -1133,10 +1207,7 @@ function doPost(e) {
             }
             var revBytes = Utilities.base64Decode(revB64);
             var revBlob = Utilities.newBlob(revBytes, revItem.mimeType || "application/octet-stream", revItem.name);
-            var savedRev = customerFolder.createFile(revBlob);
-            try {
-              savedRev.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-            } catch (revShareErr) {}
+            var savedRev = upsertFileInProjectFolderGas(customerFolder, revBlob);
             var revUrl = savedRev.getUrl();
             var revNum = (revItem.revIndex !== undefined && revItem.revIndex !== null && revItem.revIndex !== "")
               ? Number(revItem.revIndex)
@@ -1159,7 +1230,7 @@ function doPost(e) {
       }
     }
 
-    // Simpan Berkas Penawaran Admin Kontrak (quoteRev1..8 & quoteFinalDoc)
+    // Simpan Berkas Penawaran Admin Kontrak (quoteRev1..8 & quoteFinalDoc, tanpa duplikat nama)
     var quoteNewEntriesMap = {};
     var quoteFilesUploaded = [];
     if (customerFolder && data.quoteFiles && Array.isArray(data.quoteFiles)) {
@@ -1173,10 +1244,7 @@ function doPost(e) {
             }
             var qBytes = Utilities.base64Decode(qB64);
             var qBlob = Utilities.newBlob(qBytes, qItem.mimeType || "application/octet-stream", qItem.name);
-            var savedQuote = customerFolder.createFile(qBlob);
-            try {
-              savedQuote.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-            } catch (qShareErr) {}
+            var savedQuote = upsertFileInProjectFolderGas(customerFolder, qBlob);
             var qUrl = savedQuote.getUrl();
             var qEntryStr = String(qItem.name).trim() + "|" + qUrl;
             if (!quoteNewEntriesMap[qItem.fieldKey]) quoteNewEntriesMap[qItem.fieldKey] = [];
@@ -1195,10 +1263,9 @@ function doPost(e) {
       }
     }
 
-    // Mode append chunk file (1 file per request): lampirkan langsung ke sel kolom terkait tanpa menimpa kolom lain
-    var existingRowIndex = findRowIndexByQueue(sheet, queueCode);
+    // Mode append chunk file (1 file per request): lampirkan langsung ke sel kolom terkait & folder proyek tanpa menimpa kolom lain
     if (isFileAppendGas && existingRowIndex > 0) {
-      var curRowVals = sheet.getRange(existingRowIndex, 1, 1, HEADERS.length).getValues()[0];
+      var curRowVals = existingRowData ? existingRowData.slice() : sheet.getRange(existingRowIndex, 1, 1, HEADERS.length).getValues()[0];
       if (customerFolderUrl && (!curRowVals[10] || curRowVals[10] === "-")) {
         curRowVals[10] = customerFolderUrl;
       }
@@ -1293,14 +1360,13 @@ function doPost(e) {
     var formattedEstimateEnd = formatGasDateDMY(data.estimateEndDate || "-") || "-";
     var quoteNoVal = (data.quoteNumber || "-").toString().trim() || "-";
 
-    var isSalesSide = (data.updatedBy === "sales" || data.updatedBy === "sales_new");
     var rowValues = [
       nowTimestamp,
       queueCode || "-",
       formattedUploadDateTime,
       salesName,
       customerName,
-      data.projectName || data.namaProyek || "-",
+      projectName || "-",
       data.scopeOfWork || data.skopPengerjaan || "-",
       data.projectMaterial || data.projectMaterialValue || "-",
       formattedTargetSelesai,
@@ -1348,34 +1414,53 @@ function doPost(e) {
       JSON.stringify(mergeNotesHistoryGas([], data.unifiedChatHistory))
     ];
 
-    // BALANCE UPDATE: Cari apakah nomor antrian sudah ada di sheet
-    var isNewInsertReq = (data.isNewInsert === true || data.isNewInsert === "true");
-    if (existingRowIndex > 0 && isNewInsertReq) {
-      queueCode = getNextFreeQueueCode(sheet, queueCode);
-      rowValues[1] = queueCode || "-";
-      existingRowIndex = -1;
+    // Daftar berkas yang dihapus eksplisit dari web (Kelola Estimasi / Edit Sales / Edit Admin Kontrak)
+    var removedDocsList = [];
+    if (data.removedDocs && Array.isArray(data.removedDocs)) {
+      for (var rdi = 0; rdi < data.removedDocs.length; rdi++) {
+        var rItem = data.removedDocs[rdi];
+        if (rItem && typeof rItem === "object") {
+          removedDocsList.push({
+            fieldKey: (rItem.fieldKey || "").toString(),
+            name: (rItem.name || "").toString().trim(),
+            url: (rItem.url || "").toString().trim(),
+            driveId: (rItem.driveId || extractDriveIdFromUrlGas(rItem.url || "")).toString().trim()
+          });
+        }
+      }
     }
+
     var operationType = "inserted";
 
-    if (existingRowIndex > 0) {
-      var existingRowData = sheet.getRange(existingRowIndex, 1, 1, HEADERS.length).getValues()[0];
+    if (existingRowIndex > 0 && existingRowData) {
       if ((!customerFolderUrl || customerFolderUrl === "-") && existingRowData[10] && existingRowData[10] !== "-") {
         customerFolderUrl = existingRowData[10];
         rowValues[10] = customerFolderUrl;
       }
-      if ((!docsSummary || docsSummary === "-") && existingRowData[11] && existingRowData[11] !== "-") {
-        rowValues[11] = existingRowData[11];
-      }
+
+      // 1) Sinkronisasi Slot Gambar Tambahan 1..8 (Sales otoritatif: bisa tambah, hapus sebagian file, atau kosongkan slot)
       var clearedExtraSlotsGas = (isSalesSide && data.clearedExtraSlots && Array.isArray(data.clearedExtraSlots)) ? data.clearedExtraSlots.map(Number) : [];
       for (var sIdx = 1; sIdx <= 8; sIdx++) {
         var colIndex = 11 + sIdx;
-        if (!rowValues[colIndex] && existingRowData[colIndex] && clearedExtraSlotsGas.indexOf(sIdx) === -1) {
-          rowValues[colIndex] = existingRowData[colIndex];
-        } else if (!isSalesSide && existingRowData[colIndex] && !(slotNewEntriesMap[sIdx] && slotNewEntriesMap[sIdx].length > 0)) {
+        if (isSalesSide) {
+          var isSlotCleared = clearedExtraSlotsGas.indexOf(sIdx) !== -1;
+          var recExtra = reconcileSlotWithExistingDriveUrlsGas(rowValues[colIndex], existingRowData[colIndex], isSlotCleared);
+          rowValues[colIndex] = recExtra.value;
+          for (var reI = 0; reI < recExtra.removedEntries.length; reI++) {
+            recExtra.removedEntries[reI].fieldKey = "extraImg" + sIdx;
+            removedDocsList.push(recExtra.removedEntries[reI]);
+          }
+        } else if (existingRowData[colIndex] && !(slotNewEntriesMap[sIdx] && slotNewEntriesMap[sIdx].length > 0)) {
           rowValues[colIndex] = existingRowData[colIndex];
         }
       }
-      if (rowValues[12]) rowValues[11] = rowValues[12];
+      if (rowValues[12]) {
+        rowValues[11] = rowValues[12];
+      } else if (isSalesSide && clearedExtraSlotsGas.indexOf(1) !== -1) {
+        rowValues[11] = customerFolderUrl || "-";
+      } else if ((!rowValues[11] || rowValues[11] === "-") && existingRowData[11] && existingRowData[11] !== "-") {
+        rowValues[11] = existingRowData[11];
+      }
 
       // Cegah editan dari 1 peran/perangkat menimpa progres terbaru milik peran/perangkat lain
       if (data.updatedBy === "estimator" || data.updatedBy === "contract") {
@@ -1417,18 +1502,27 @@ function doPost(e) {
       }
       rowValues[50] = JSON.stringify(mergeNotesHistoryGas(existingRowData[50], data.unifiedChatHistory));
 
+      // 2) Sinkronisasi Slot Revisi Desain 0..8 (Estimator otoritatif: bisa tambah, hapus sebagian file, atau kosongkan slot)
       var clearedRevSlotsGas = (data.updatedBy === "estimator" && data.clearedRevSlots && Array.isArray(data.clearedRevSlots)) ? data.clearedRevSlots.map(Number) : [];
       for (var r = 0; r <= 8; r++) {
         var rCol = 24 + r;
-        if ((!rowValues[rCol] && clearedRevSlotsGas.indexOf(r) === -1) || isSalesSide || data.updatedBy === "contract") {
-          if (existingRowData[rCol]) {
-            rowValues[rCol] = existingRowData[rCol];
+        if (data.updatedBy === "estimator") {
+          var isRevCleared = clearedRevSlotsGas.indexOf(r) !== -1;
+          var recRev = reconcileSlotWithExistingDriveUrlsGas(rowValues[rCol], existingRowData[rCol], isRevCleared);
+          rowValues[rCol] = recRev.value;
+          for (var rrI = 0; rrI < recRev.removedEntries.length; rrI++) {
+            recRev.removedEntries[rrI].fieldKey = "revGambar" + r;
+            removedDocsList.push(recRev.removedEntries[rrI]);
           }
+        } else if (existingRowData[rCol]) {
+          rowValues[rCol] = existingRowData[rCol];
         }
       }
       if ((!rowValues[33] || rowValues[33] === "-" || isSalesSide) && existingRowData[33] && existingRowData[33] !== "-") {
         rowValues[33] = existingRowData[33];
       }
+
+      // 3) Sinkronisasi Slot Penawaran Admin Kontrak (quoteRev1..8 & quoteFinalDoc)
       var existingQuoteNo = (existingRowData[34] || existingRowData[37] || "").toString().trim();
       if ((!rowValues[34] || rowValues[34] === "-" || data.updatedBy !== "contract") && existingQuoteNo && existingQuoteNo !== "-") {
         rowValues[34] = existingQuoteNo;
@@ -1440,19 +1534,66 @@ function doPost(e) {
       if ((!rowValues[36] || rowValues[36] === "-" || data.updatedBy !== "contract") && existingRowData[36] && existingRowData[36] !== "-") {
         rowValues[36] = existingRowData[36];
       }
+      var clearedQuoteSlotsGas = (data.updatedBy === "contract" && data.clearedQuoteSlots && Array.isArray(data.clearedQuoteSlots)) ? data.clearedQuoteSlots.map(String) : [];
       for (var qp = 1; qp <= 8; qp++) {
         var qpCol = 37 + qp;
-        if ((!rowValues[qpCol] || data.updatedBy !== "contract") && existingRowData[qpCol]) {
+        var qpKey = "quoteRev" + qp;
+        if (data.updatedBy === "contract") {
+          var isQpCleared = clearedQuoteSlotsGas.indexOf(qpKey) !== -1;
+          var recQp = reconcileSlotWithExistingDriveUrlsGas(rowValues[qpCol], existingRowData[qpCol], isQpCleared);
+          rowValues[qpCol] = recQp.value;
+          for (var rqi = 0; rqi < recQp.removedEntries.length; rqi++) {
+            recQp.removedEntries[rqi].fieldKey = qpKey;
+            removedDocsList.push(recQp.removedEntries[rqi]);
+          }
+        } else if (existingRowData[qpCol]) {
           rowValues[qpCol] = existingRowData[qpCol];
         }
       }
-      if ((!rowValues[46] || data.updatedBy !== "contract") && existingRowData[46]) {
+      if (data.updatedBy === "contract") {
+        var isFinalCleared = clearedQuoteSlotsGas.indexOf("quoteFinalDoc") !== -1;
+        var recFinal = reconcileSlotWithExistingDriveUrlsGas(rowValues[46], existingRowData[46], isFinalCleared);
+        rowValues[46] = recFinal.value;
+        for (var rfiC = 0; rfiC < recFinal.removedEntries.length; rfiC++) {
+          recFinal.removedEntries[rfiC].fieldKey = "quoteFinalDoc";
+          removedDocsList.push(recFinal.removedEntries[rfiC]);
+        }
+      } else if (existingRowData[46]) {
         rowValues[46] = existingRowData[46];
       }
 
+      operationType = "updated";
+    }
+
+    // SINKRONISASI PENUH FOLDER PROYEK GOOGLE DRIVE DENGAN DATA KOLOM WEB
+    // - Hapus (Trash) berkas di Folder Proyek Drive yang sudah dihapus oleh Estimator / Sales / Admin Kontrak
+    // - Pastikan isi Folder Proyek Drive sama persis dengan dokumen aktif di seluruh kolom web proyek ini
+    // - Auto-tarik berkas aktif dari server web (hosting) jika belum ada di Folder Proyek Drive
+    var driveSyncSummary = { trashedCount: 0, trashedNames: [], pulledCount: 0 };
+    if (customerFolder) {
+      try {
+        var pendingUpNames = (data.pendingUploadNames && Array.isArray(data.pendingUploadNames)) ? data.pendingUploadNames : [];
+        var shouldExactMirror = (data.syncDriveFolder === true || data.syncDriveFolder === "true" || removedDocsList.length > 0);
+        driveSyncSummary = syncProjectDriveFolderWithWebSlotsGas(
+          sheet,
+          existingRowIndex,
+          customerFolder,
+          rowValues,
+          removedDocsList,
+          pendingUpNames,
+          {
+            exactMirror: shouldExactMirror,
+            autoPullMissing: (data.syncDriveFolder === true || data.syncDriveFolder === "true")
+          }
+        );
+      } catch (drvSyncErr) {
+        Logger.log("Gagal sinkronisasi mirror folder Drive proyek: " + drvSyncErr);
+      }
+    }
+
+    if (existingRowIndex > 0) {
       applyPlainTextDateFormat(sheet, existingRowIndex);
       sheet.getRange(existingRowIndex, 1, 1, rowValues.length).setValues([rowValues]);
-      operationType = "updated";
     } else {
       existingRowIndex = sheet.getLastRow() + 1;
       applyPlainTextDateFormat(sheet, existingRowIndex);
@@ -1484,9 +1625,11 @@ function doPost(e) {
       deviceInfo,
       operationType === "updated" ? "UPDATE_DATA" : "SIMPAN_DATA_BARU",
       queueCode || "-",
-      customerName + " / " + (data.projectName || data.namaProyek || "-"),
+      customerName + " / " + (projectName || "-"),
       rowValues[20] || "Masih Antrian Gambar",
       "Sales: " + rowValues[3] + " | Estimator: " + (rowValues[21] || "-") + " | SPH: " + (rowValues[34] || "-") + " (" + (rowValues[35] || "Draft") + ")"
+        + (driveSyncSummary.trashedCount > 0 ? (" | Drive Dihapus: " + driveSyncSummary.trashedCount + " file") : "")
+        + (driveSyncSummary.pulledCount > 0 ? (" | Drive Disimpan: " + driveSyncSummary.pulledCount + " file") : "")
     );
 
     var createdGasNotif = null;
@@ -1559,8 +1702,9 @@ function doPost(e) {
       filesUploaded: uploadedFiles,
       revFilesUploaded: revFilesUploaded,
       quoteFilesUploaded: quoteFilesUploaded,
+      driveSync: driveSyncSummary,
       notification: createdGasNotif,
-      message: "Data " + queueCode + " berhasil " + (operationType === "updated" ? "diperbarui" : "disimpan") + " di Spreadsheet & Folder Proyek Google Drive!"
+      message: "Data " + queueCode + " berhasil " + (operationType === "updated" ? "diperbarui" : "disimpan") + " & Folder Proyek Google Drive tersinkron!"
     });
 
   } catch (err) {
@@ -1709,27 +1853,553 @@ function normalizeMultiDocCellValueGas(val) {
   return out.join("\n");
 }
 
+function extractDriveIdFromUrlGas(rawUrl) {
+  if (!rawUrl) return "";
+  var s = rawUrl.toString().trim();
+  if (s.indexOf("drive.google.com") === -1 && s.indexOf("docs.google.com") === -1) return "";
+  var m = s.match(/\/folders\/([a-zA-Z0-9_\-]+)/);
+  if (m && m[1]) return m[1];
+  m = s.match(/\/file\/d\/([a-zA-Z0-9_\-]+)/);
+  if (m && m[1]) return m[1];
+  m = s.match(/\/d\/([a-zA-Z0-9_\-]+)/);
+  if (m && m[1]) return m[1];
+  m = s.match(/[?&]id=([a-zA-Z0-9_\-]+)/);
+  if (m && m[1]) return m[1];
+  return "";
+}
+
+function normalizeDocFileNameGas(rawName) {
+  return (rawName || "").toString().replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+function sanitizeDriveFolderNameGas(rawName) {
+  var s = (rawName || "").toString().replace(/[\\/:*?"<>|]/g, " ").replace(/\s+/g, " ").trim();
+  return (!s || s === "-") ? "Proyek Estimasi" : s;
+}
+
+function parseSlotDocEntriesGas(rawVal) {
+  var out = [];
+  if (!rawVal) return out;
+  var parts = rawVal.toString().split(/\r?\n/);
+  for (var i = 0; i < parts.length; i++) {
+    var line = parts[i].trim();
+    if (!line || line === "-") continue;
+    var name = "";
+    var url = "";
+    var pipeIdx = line.indexOf("|http");
+    if (pipeIdx > 0) {
+      name = line.substring(0, pipeIdx).trim();
+      url = line.substring(pipeIdx + 1).trim();
+    } else if (/^https?:\/\//i.test(line)) {
+      url = line;
+    } else {
+      var uMatch = line.match(/https?:\/\/[^\s\|\)\;]+/);
+      if (uMatch) {
+        url = uMatch[0];
+        name = line.replace(url, "").replace(/[|\-\s]+$/, "").trim();
+      } else {
+        name = line;
+      }
+    }
+    var dId = extractDriveIdFromUrlGas(url);
+    out.push({
+      raw: line,
+      name: name,
+      nameNorm: normalizeDocFileNameGas(name),
+      url: url,
+      driveId: dId
+    });
+  }
+  return out;
+}
+
 function mergeSlotDocEntriesGas(existingVal, newEntries) {
-  var lines = [];
-  var seen = {};
-  function addLine(raw) {
-    var t = (raw || "").toString().trim();
-    if (!t || t === "-") return;
-    var key = t;
-    var m = t.match(/https?:\/\/[^\s\|\)\;]+/);
-    if (m) key = m[0];
-    if (seen[key]) return;
-    seen[key] = true;
-    lines.push(t);
+  var entries = [];
+  var urlIdxMap = {};
+  var nameIdxMap = {};
+
+  function addEntry(raw, preferReplaceByName) {
+    var parsedList = parseSlotDocEntriesGas(raw);
+    for (var p = 0; p < parsedList.length; p++) {
+      var ent = parsedList[p];
+      if (!ent || !ent.raw) continue;
+      if (ent.url && urlIdxMap[ent.url] !== undefined) {
+        var uPos = urlIdxMap[ent.url];
+        if (ent.name && !entries[uPos].name) {
+          entries[uPos] = ent;
+          if (ent.nameNorm) nameIdxMap[ent.nameNorm] = uPos;
+        }
+        continue;
+      }
+      if (ent.nameNorm && nameIdxMap[ent.nameNorm] !== undefined) {
+        var nPos = nameIdxMap[ent.nameNorm];
+        var oldEnt = entries[nPos];
+        // Jika entri baru membawa link Google Drive (atau mengganti nama polos tanpa link), ganti di tempat agar tidak ganda
+        var newIsDrive = Boolean(ent.driveId);
+        var oldIsDrive = Boolean(oldEnt && oldEnt.driveId);
+        if (preferReplaceByName || (!oldEnt.url && ent.url) || (newIsDrive && !oldIsDrive)) {
+          if (oldEnt.url) delete urlIdxMap[oldEnt.url];
+          entries[nPos] = ent;
+          if (ent.url) urlIdxMap[ent.url] = nPos;
+        }
+        continue;
+      }
+      var idx = entries.length;
+      entries.push(ent);
+      if (ent.url) urlIdxMap[ent.url] = idx;
+      if (ent.nameNorm) nameIdxMap[ent.nameNorm] = idx;
+    }
   }
-  if (existingVal) {
-    var oldParts = existingVal.toString().split(/\r?\n/);
-    for (var i = 0; i < oldParts.length; i++) addLine(oldParts[i]);
-  }
+
+  if (existingVal) addEntry(existingVal, false);
   if (newEntries && Array.isArray(newEntries)) {
-    for (var j = 0; j < newEntries.length; j++) addLine(newEntries[j]);
+    for (var j = 0; j < newEntries.length; j++) addEntry(newEntries[j], true);
+  }
+  var lines = [];
+  for (var k = 0; k < entries.length; k++) {
+    lines.push(entries[k].raw);
   }
   return lines.join("\n");
+}
+
+/**
+ * Bandingkan nilai slot baru dari web terhadap nilai slot existing di Spreadsheet:
+ * - Mempertahankan tautan Google Drive existing untuk berkas yang masih disimpan
+ * - Mendeteksi secara tepat berkas yang dihapus (baik 1 berkas dari multi-file maupun slot yang dikosongkan total)
+ */
+function reconcileSlotWithExistingDriveUrlsGas(incomingVal, existingVal, isCleared) {
+  var existingEntries = parseSlotDocEntriesGas(existingVal);
+  if (isCleared) {
+    return { value: "", removedEntries: existingEntries };
+  }
+  var incomingEntries = parseSlotDocEntriesGas(incomingVal);
+  if (incomingEntries.length === 0) {
+    return { value: "", removedEntries: existingEntries };
+  }
+
+  var existingByName = {};
+  var existingByDriveId = {};
+  for (var i = 0; i < existingEntries.length; i++) {
+    var ex = existingEntries[i];
+    if (ex.nameNorm && ex.driveId) existingByName[ex.nameNorm] = ex;
+    if (ex.driveId) existingByDriveId[ex.driveId] = ex;
+  }
+
+  var keptNames = {};
+  var keptDriveIds = {};
+  var keptUrls = {};
+  var finalLines = [];
+
+  for (var j = 0; j < incomingEntries.length; j++) {
+    var inc = incomingEntries[j];
+    if (inc.nameNorm) keptNames[inc.nameNorm] = true;
+    if (inc.driveId) keptDriveIds[inc.driveId] = true;
+    if (inc.url) keptUrls[inc.url] = true;
+
+    if (!inc.driveId && inc.nameNorm && existingByName[inc.nameNorm]) {
+      var matchedDrive = existingByName[inc.nameNorm];
+      keptDriveIds[matchedDrive.driveId] = true;
+      finalLines.push((inc.name || matchedDrive.name) + "|" + matchedDrive.url);
+    } else if (inc.driveId && !inc.name && existingByDriveId[inc.driveId] && existingByDriveId[inc.driveId].name) {
+      var namedEx = existingByDriveId[inc.driveId];
+      if (namedEx.nameNorm) keptNames[namedEx.nameNorm] = true;
+      finalLines.push(namedEx.name + "|" + inc.url);
+    } else {
+      finalLines.push(inc.raw);
+    }
+  }
+
+  var removedEntries = [];
+  for (var k = 0; k < existingEntries.length; k++) {
+    var oldE = existingEntries[k];
+    var stillKept = false;
+    if (oldE.driveId && keptDriveIds[oldE.driveId]) stillKept = true;
+    if (oldE.url && keptUrls[oldE.url]) stillKept = true;
+    if (oldE.nameNorm && keptNames[oldE.nameNorm]) stillKept = true;
+    if (!stillKept) {
+      removedEntries.push(oldE);
+    }
+  }
+
+  return { value: finalLines.join("\n"), removedEntries: removedEntries };
+}
+
+/**
+ * Simpan berkas ke Folder Proyek Google Drive tanpa menciptakan file duplikat dengan nama sama
+ */
+function upsertFileInProjectFolderGas(folder, blob) {
+  var targetNorm = normalizeDocFileNameGas(blob.getName());
+  if (folder && targetNorm) {
+    try {
+      var existingFiles = folder.getFiles();
+      while (existingFiles.hasNext()) {
+        var f = existingFiles.next();
+        if (!f.isTrashed() && normalizeDocFileNameGas(f.getName()) === targetNorm) {
+          try { f.setTrashed(true); } catch (trErr) {}
+        }
+      }
+    } catch (scanErr) {}
+  }
+  var created = folder.createFile(blob);
+  try {
+    created.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  } catch (shareErr) {}
+  return created;
+}
+
+/**
+ * Daftar seluruh indeks kolom slot dokumen pada Sheet 2027 (0-based)
+ */
+function getDocSlotColIndicesGas() {
+  return [12, 13, 14, 15, 16, 17, 18, 19, 24, 25, 26, 27, 28, 29, 30, 31, 32, 38, 39, 40, 41, 42, 43, 44, 45, 46];
+}
+
+function isDriveFolderSharedWithOtherRowsGas(sheet, excludeRowIndex, folderId) {
+  if (!sheet || !folderId) return false;
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return false;
+  var folderColVals = sheet.getRange(2, 11, lastRow - 1, 1).getValues();
+  for (var i = 0; i < folderColVals.length; i++) {
+    var rNum = i + 2;
+    if (excludeRowIndex > 0 && rNum === excludeRowIndex) continue;
+    var otherId = extractDriveIdFromUrlGas(folderColVals[i][0]);
+    if (otherId && otherId === folderId) return true;
+  }
+  return false;
+}
+
+/**
+ * Sinkronkan isi Folder Proyek Google Drive agar 100% sesuai dengan seluruh dokumen aktif di kolom web proyek ini:
+ * 1) Hapus (Trash) berkas yang dihapus di Kelola Estimasi, Edit Sales, maupun Edit Admin Kontrak
+ * 2) Bersihkan berkas lama di Folder Proyek Drive yang sudah tidak ada di kolom web (melindungi berkas baris lain jika folder berbagi)
+ * 3) Auto-tarik berkas aktif dari server web (hosting) jika belum tersimpan di Folder Proyek Drive
+ */
+function syncProjectDriveFolderWithWebSlotsGas(sheet, currentRowIndex, customerFolder, rowValues, removedDocsList, pendingUploadNames, options) {
+  var summary = { trashedCount: 0, trashedNames: [], pulledCount: 0 };
+  if (!customerFolder) return summary;
+  var opts = options || {};
+  var folderId = customerFolder.getId();
+  var slotCols = getDocSlotColIndicesGas();
+
+  var activeDriveIds = {};
+  var activeFileNames = {};
+  var pendingNamesMap = {};
+
+  if (pendingUploadNames && Array.isArray(pendingUploadNames)) {
+    for (var pi = 0; pi < pendingUploadNames.length; pi++) {
+      var pn = normalizeDocFileNameGas(pendingUploadNames[pi]);
+      if (pn) {
+        pendingNamesMap[pn] = true;
+        activeFileNames[pn] = true;
+      }
+    }
+  }
+
+  // Kumpulkan seluruh berkas aktif dari semua kolom proyek ini (Sales + Estimator + Admin Kontrak)
+  for (var sc = 0; sc < slotCols.length; sc++) {
+    var colI = slotCols[sc];
+    var ents = parseSlotDocEntriesGas(rowValues[colI]);
+    for (var ei = 0; ei < ents.length; ei++) {
+      if (ents[ei].driveId) activeDriveIds[ents[ei].driveId] = true;
+      if (ents[ei].nameNorm) activeFileNames[ents[ei].nameNorm] = true;
+    }
+  }
+
+  // Lindungi juga berkas milik baris proyek lain jika kebetulan memakai Folder Drive yang sama
+  if (sheet && sheet.getLastRow() >= 2) {
+    try {
+      var allRowsCount = sheet.getLastRow() - 1;
+      var colCount = Math.min(sheet.getLastColumn(), HEADERS.length);
+      var allVals = sheet.getRange(2, 1, allRowsCount, colCount).getValues();
+      for (var ar = 0; ar < allVals.length; ar++) {
+        var rNum = ar + 2;
+        if (currentRowIndex > 0 && rNum === currentRowIndex) continue;
+        var otherFolderId = extractDriveIdFromUrlGas(allVals[ar][10]);
+        if (otherFolderId && otherFolderId === folderId) {
+          for (var osc = 0; osc < slotCols.length; osc++) {
+            var oCol = slotCols[osc];
+            if (oCol >= allVals[ar].length) continue;
+            var oEnts = parseSlotDocEntriesGas(allVals[ar][oCol]);
+            for (var oei = 0; oei < oEnts.length; oei++) {
+              if (oEnts[oei].driveId) activeDriveIds[oEnts[oei].driveId] = true;
+              if (oEnts[oei].nameNorm) activeFileNames[oEnts[oei].nameNorm] = true;
+            }
+          }
+        }
+      }
+    } catch (sibErr) {}
+  }
+
+  var trashedIdSet = {};
+  var removedNameSet = {};
+
+  // Tahap 1: Hapus eksplisit berkas yang dihapus user (removedDocsList)
+  if (removedDocsList && Array.isArray(removedDocsList)) {
+    for (var ri = 0; ri < removedDocsList.length; ri++) {
+      var rem = removedDocsList[ri];
+      if (!rem) continue;
+      var remNameNorm = normalizeDocFileNameGas(rem.name);
+      if (remNameNorm && !activeFileNames[remNameNorm]) {
+        removedNameSet[remNameNorm] = true;
+      }
+      var remDriveId = (rem.driveId || extractDriveIdFromUrlGas(rem.url || "")).toString().trim();
+      if (remDriveId && !activeDriveIds[remDriveId] && !trashedIdSet[remDriveId]) {
+        try {
+          var fById = DriveApp.getFileById(remDriveId);
+          if (fById && !fById.isTrashed()) {
+            var fByIdName = fById.getName();
+            fById.setTrashed(true);
+            trashedIdSet[remDriveId] = true;
+            summary.trashedCount++;
+            summary.trashedNames.push(fByIdName);
+          }
+        } catch (delIdErr) {}
+      }
+    }
+  }
+
+  // Tahap 2: Pindai seluruh file di dalam Folder Proyek Drive -> hapus yang tidak ada lagi di kolom web
+  var existingFolderNames = {};
+  try {
+    var folderFiles = customerFolder.getFiles();
+    while (folderFiles.hasNext()) {
+      var drvFile = folderFiles.next();
+      if (drvFile.isTrashed()) continue;
+      var dId = drvFile.getId();
+      var dName = drvFile.getName();
+      var dNameNorm = normalizeDocFileNameGas(dName);
+      var isProtected = Boolean(activeDriveIds[dId] || (dNameNorm && activeFileNames[dNameNorm]));
+
+      if (!isProtected && (opts.exactMirror || (dNameNorm && removedNameSet[dNameNorm]))) {
+        try {
+          drvFile.setTrashed(true);
+          trashedIdSet[dId] = true;
+          summary.trashedCount++;
+          summary.trashedNames.push(dName);
+          continue;
+        } catch (trFileErr) {}
+      }
+      if (dNameNorm) {
+        existingFolderNames[dNameNorm] = { id: dId, url: drvFile.getUrl(), name: dName };
+      }
+    }
+  } catch (scanFolderErr) {}
+
+  // Tahap 3: Auto-tarik berkas aktif dari hosting web (api.php?action=file&f=...) jika belum ada di Folder Proyek Drive
+  if (opts.autoPullMissing) {
+    var pullBudgetCount = 0;
+    var pullBudgetBytes = 0;
+    var MAX_PULL_FILES = 6;
+    var MAX_PULL_BYTES = 25 * 1024 * 1024;
+    var pulledUrlByName = {};
+
+    for (var pc = 0; pc < slotCols.length; pc++) {
+      var pCol = slotCols[pc];
+      var pEnts = parseSlotDocEntriesGas(rowValues[pCol]);
+      if (pEnts.length === 0) continue;
+      var slotChanged = false;
+      var updatedSlotLines = [];
+
+      for (var pei = 0; pei < pEnts.length; pei++) {
+        var pEnt = pEnts[pei];
+        if (!pEnt.driveId && pEnt.nameNorm && existingFolderNames[pEnt.nameNorm]) {
+          // Berkas sudah ada di Folder Proyek Drive -> tautkan URL Drive di Sheet 2027
+          updatedSlotLines.push((pEnt.name || existingFolderNames[pEnt.nameNorm].name) + "|" + existingFolderNames[pEnt.nameNorm].url);
+          slotChanged = true;
+          continue;
+        }
+        if (!pEnt.driveId && pEnt.nameNorm && pulledUrlByName[pEnt.nameNorm]) {
+          updatedSlotLines.push(pEnt.name + "|" + pulledUrlByName[pEnt.nameNorm]);
+          slotChanged = true;
+          continue;
+        }
+        if (!pEnt.driveId && pEnt.url && /^https?:\/\//i.test(pEnt.url) && pEnt.nameNorm && !pendingNamesMap[pEnt.nameNorm] && pullBudgetCount < MAX_PULL_FILES && pullBudgetBytes < MAX_PULL_BYTES) {
+          try {
+            var fetchResp = UrlFetchApp.fetch(pEnt.url, { muteHttpExceptions: true, followRedirects: true });
+            if (fetchResp && fetchResp.getResponseCode() === 200) {
+              var blob = fetchResp.getBlob();
+              var blobLen = blob.getBytes().length;
+              if (blobLen > 0 && (pullBudgetBytes + blobLen) <= MAX_PULL_BYTES) {
+                blob.setName(pEnt.name || "dokumen");
+                var createdFromWeb = upsertFileInProjectFolderGas(customerFolder, blob);
+                var createdUrl = createdFromWeb.getUrl();
+                pullBudgetCount++;
+                pullBudgetBytes += blobLen;
+                summary.pulledCount++;
+                pulledUrlByName[pEnt.nameNorm] = createdUrl;
+                existingFolderNames[pEnt.nameNorm] = { id: createdFromWeb.getId(), url: createdUrl, name: pEnt.name };
+                updatedSlotLines.push(pEnt.name + "|" + createdUrl);
+                slotChanged = true;
+                continue;
+              }
+            }
+          } catch (pullErr) {
+            Logger.log("Gagal menarik berkas web ke Drive (" + pEnt.name + "): " + pullErr);
+          }
+        }
+        updatedSlotLines.push(pEnt.raw);
+      }
+
+      if (slotChanged) {
+        rowValues[pCol] = updatedSlotLines.join("\n");
+        if (pCol === 12 && rowValues[12]) {
+          rowValues[11] = rowValues[12];
+        }
+      }
+    }
+  }
+
+  return summary;
+}
+
+/**
+ * Cari subfolder proyek yang SUDAH ADA di folder Sales tanpa membuat folder baru
+ */
+function findExistingProjectFolderGas(salesFolderId, projectName) {
+  var salesFolder = null;
+  if (salesFolderId) {
+    try { salesFolder = DriveApp.getFolderById(salesFolderId); } catch (e1) {}
+  }
+  if (!salesFolder) salesFolder = getFallbackRootFolder();
+  var folderName = sanitizeDriveFolderNameGas(projectName);
+  try {
+    var subFolders = salesFolder.getFoldersByName(folderName);
+    while (subFolders.hasNext()) {
+      var cand = subFolders.next();
+      if (!cand.isTrashed()) return cand;
+    }
+  } catch (e2) {}
+  return null;
+}
+
+/**
+ * Hapus (Trash) seluruh berkas & folder proyek di Google Drive saat 1 baris proyek dihapus dari web
+ */
+function cleanupDeletedProjectDriveFolderGas(sheet, oldRowVals, reqData) {
+  var result = { trashedFiles: 0, trashedFolders: 0 };
+  var data = reqData || {};
+  var slotCols = getDocSlotColIndicesGas();
+
+  // Kumpulkan folder & file ID yang masih dipakai oleh baris aktif lainnya di Sheet 2027
+  var stillUsedFolderIds = {};
+  var stillUsedDriveIds = {};
+  if (sheet && sheet.getLastRow() >= 2) {
+    try {
+      var remCount = sheet.getLastRow() - 1;
+      var remCols = Math.min(sheet.getLastColumn(), HEADERS.length);
+      var remRows = sheet.getRange(2, 1, remCount, remCols).getValues();
+      for (var r = 0; r < remRows.length; r++) {
+        var fId = extractDriveIdFromUrlGas(remRows[r][10]);
+        if (fId) stillUsedFolderIds[fId] = true;
+        for (var sc = 0; sc < slotCols.length; sc++) {
+          var ci = slotCols[sc];
+          if (ci >= remRows[r].length) continue;
+          var ents = parseSlotDocEntriesGas(remRows[r][ci]);
+          for (var ei = 0; ei < ents.length; ei++) {
+            if (ents[ei].driveId) stillUsedDriveIds[ents[ei].driveId] = true;
+          }
+        }
+      }
+    } catch (remErr) {}
+  }
+
+  var salesName = ((oldRowVals && oldRowVals[3]) || data.salesName || "").toString().trim();
+  var projectName = ((oldRowVals && oldRowVals[5]) || data.projectName || "").toString().trim();
+  var customerName = ((oldRowVals && oldRowVals[4]) || data.customerName || "").toString().trim();
+  var folderUrl = ((oldRowVals && oldRowVals[10]) || data.customerFolderUrl || "").toString().trim();
+  var targetFolderId = (data.driveFolderId || extractDriveIdFromUrlGas(folderUrl) || "").toString().trim();
+
+  var targetFolder = null;
+  if (targetFolderId) {
+    try {
+      var fCand = DriveApp.getFolderById(targetFolderId);
+      if (fCand && !fCand.isTrashed()) targetFolder = fCand;
+    } catch (fErr) {}
+  }
+  if (!targetFolder && (projectName || customerName)) {
+    var salesFolderId = getSalesFolderId(salesName);
+    targetFolder = findExistingProjectFolderGas(salesFolderId, (projectName && projectName !== "-") ? projectName : customerName);
+    if (targetFolder) targetFolderId = targetFolder.getId();
+  }
+
+  // Kumpulkan semua berkas milik baris yang dihapus
+  var deletedDriveIds = {};
+  var deletedNames = {};
+  if (oldRowVals && Array.isArray(oldRowVals)) {
+    for (var dc = 0; dc < slotCols.length; dc++) {
+      var dCol = slotCols[dc];
+      if (dCol >= oldRowVals.length) continue;
+      var dEnts = parseSlotDocEntriesGas(oldRowVals[dCol]);
+      for (var di = 0; di < dEnts.length; di++) {
+        if (dEnts[di].driveId) deletedDriveIds[dEnts[di].driveId] = true;
+        if (dEnts[di].nameNorm) deletedNames[dEnts[di].nameNorm] = true;
+      }
+    }
+  }
+  if (data.removedDocs && Array.isArray(data.removedDocs)) {
+    for (var rd = 0; rd < data.removedDocs.length; rd++) {
+      var rdObj = data.removedDocs[rd];
+      if (!rdObj) continue;
+      var rdId = (rdObj.driveId || extractDriveIdFromUrlGas(rdObj.url || "")).toString().trim();
+      var rdNorm = normalizeDocFileNameGas(rdObj.name);
+      if (rdId) deletedDriveIds[rdId] = true;
+      if (rdNorm) deletedNames[rdNorm] = true;
+    }
+  }
+
+  var trashedIds = {};
+  if (targetFolder && targetFolderId) {
+    var folderShared = Boolean(stillUsedFolderIds[targetFolderId]);
+    try {
+      var filesIter = targetFolder.getFiles();
+      while (filesIter.hasNext()) {
+        var fObj = filesIter.next();
+        if (fObj.isTrashed()) continue;
+        var curId = fObj.getId();
+        if (stillUsedDriveIds[curId]) continue;
+        var curNorm = normalizeDocFileNameGas(fObj.getName());
+        if (!folderShared || deletedDriveIds[curId] || (curNorm && deletedNames[curNorm])) {
+          try {
+            fObj.setTrashed(true);
+            trashedIds[curId] = true;
+            result.trashedFiles++;
+          } catch (tfErr) {}
+        }
+      }
+      if (!folderShared) {
+        // Jangan hapus folder root sales secara tidak sengaja
+        var protectedRootIds = {};
+        if (CONFIG.ROOT_FOLDER_ID) protectedRootIds[CONFIG.ROOT_FOLDER_ID] = true;
+        if (CONFIG.SALES_FOLDERS) {
+          for (var sk in CONFIG.SALES_FOLDERS) {
+            if (CONFIG.SALES_FOLDERS.hasOwnProperty(sk) && CONFIG.SALES_FOLDERS[sk]) {
+              protectedRootIds[CONFIG.SALES_FOLDERS[sk]] = true;
+            }
+          }
+        }
+        if (!protectedRootIds[targetFolderId]) {
+          targetFolder.setTrashed(true);
+          result.trashedFolders++;
+        }
+      }
+    } catch (fCleanErr) {}
+  }
+
+  // Hapus juga berkas Drive eksplisit yang tidak berada di targetFolder (jika tidak dipakai baris lain)
+  for (var delId in deletedDriveIds) {
+    if (!deletedDriveIds.hasOwnProperty(delId)) continue;
+    if (trashedIds[delId] || stillUsedDriveIds[delId]) continue;
+    try {
+      var extraF = DriveApp.getFileById(delId);
+      if (extraF && !extraF.isTrashed()) {
+        extraF.setTrashed(true);
+        trashedIds[delId] = true;
+        result.trashedFiles++;
+      }
+    } catch (exErr) {}
+  }
+
+  return result;
 }
 
 /**
@@ -1780,19 +2450,18 @@ function getOrCreateProjectFolder(salesFolderId, projectName) {
     salesFolder = getFallbackRootFolder();
   }
 
-  var folderName = (projectName || "Proyek Estimasi").toString().replace(/[\\/:*?"<>|]/g, " ").replace(/\s+/g, " ").trim();
-  if (!folderName || folderName === "-") folderName = "Proyek Estimasi";
+  var folderName = sanitizeDriveFolderNameGas(projectName);
   try {
     var subFolders = salesFolder.getFoldersByName(folderName);
-    if (subFolders.hasNext()) {
-      return subFolders.next();
-    } else {
-      var newFolder = salesFolder.createFolder(folderName);
-      try {
-        newFolder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-      } catch (e) {}
-      return newFolder;
+    while (subFolders.hasNext()) {
+      var cand = subFolders.next();
+      if (!cand.isTrashed()) return cand;
     }
+    var newFolder = salesFolder.createFolder(folderName);
+    try {
+      newFolder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    } catch (e) {}
+    return newFolder;
   } catch (err3) {
     Logger.log("Gagal membuat subfolder proyek: " + err3);
     return null;

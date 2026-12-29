@@ -963,6 +963,66 @@ function mergeSlotDocEntriesPhp($existingVal, $newEntries) {
 }
 
 /**
+ * Ekstrak daftar nama file fisik uploads_estimator/ dari URL action=file&f=... pada suatu nilai kolom
+ */
+function extractHostingUploadFileNamesFromVal($rawVal) {
+    $out = [];
+    if (!is_string($rawVal) || trim($rawVal) === '') return $out;
+    if (preg_match_all('/[?&]f=([a-zA-Z0-9_.\-%]+)/', $rawVal, $matches)) {
+        foreach ($matches[1] as $rawF) {
+            $cleanF = basename(rawurldecode($rawF));
+            if ($cleanF !== '' && preg_match('/^[a-zA-Z0-9_.-]+$/', $cleanF)) {
+                $out[$cleanF] = true;
+            }
+        }
+    }
+    return array_keys($out);
+}
+
+/**
+ * Hapus berkas fisik di uploads_estimator/ yang sudah dihapus user & tidak dipakai lagi oleh baris proyek aktif mana pun
+ */
+function cleanupUnreferencedHostingFilesPhp($uploadDir, $candidateFileNames, $activeRecords) {
+    if (empty($candidateFileNames) || !is_array($candidateFileNames)) return 0;
+    $realDir = realpath($uploadDir);
+    if (!$realDir) return 0;
+
+    $slotKeys = ['docsText'];
+    for ($s = 1; $s <= 8; $s++) $slotKeys[] = 'extraImg' . $s;
+    for ($r = 0; $r <= 8; $r++) $slotKeys[] = 'revGambar' . $r;
+    for ($q = 1; $q <= 8; $q++) $slotKeys[] = 'quoteRev' . $q;
+    $slotKeys[] = 'quoteFinalDoc';
+
+    $stillUsed = [];
+    if (is_array($activeRecords)) {
+        foreach ($activeRecords as $rec) {
+            if (!is_array($rec)) continue;
+            foreach ($slotKeys as $sk) {
+                if (!empty($rec[$sk]) && is_string($rec[$sk])) {
+                    foreach (extractHostingUploadFileNamesFromVal($rec[$sk]) as $fn) {
+                        $stillUsed[$fn] = true;
+                    }
+                }
+            }
+        }
+    }
+
+    $deletedCount = 0;
+    foreach (array_unique($candidateFileNames) as $cand) {
+        $safe = basename((string)$cand);
+        if ($safe === '' || !preg_match('/^[a-zA-Z0-9_.-]+$/', $safe)) continue;
+        if (isset($stillUsed[$safe])) continue;
+        $realTarget = realpath($realDir . '/' . $safe);
+        if ($realTarget && strpos($realTarget, $realDir . DIRECTORY_SEPARATOR) === 0 && is_file($realTarget)) {
+            if (@unlink($realTarget)) {
+                $deletedCount++;
+            }
+        }
+    }
+    return $deletedCount;
+}
+
+/**
  * Tentukan action yang diminta
  */
 $action = isset($_GET['action']) ? trim((string)$_GET['action']) : '';
@@ -1548,13 +1608,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // --- C. DELETE_ROW ---
     if ($postAction === 'delete_row' && (!empty($data['queueCode']) || !empty($data['noAntrian']))) {
         $delCode = normalizeQueueCodeTo2027($data['queueCode'] ?? $data['noAntrian'] ?? '');
-        $res = withDatabaseStore(function (&$store, &$shouldSave) use ($delCode, $actorUsername, $actorKey, $deviceInfo) {
+        $res = withDatabaseStore(function (&$store, &$shouldSave) use ($delCode, $actorUsername, $actorKey, $deviceInfo, $uploadDir) {
             $idx = findRecordIndexByQueue($store['records'], $delCode);
             if ($idx < 0) {
                 return ['success' => true, 'status' => 'not_found', 'message' => 'Kode antrian ' . $delCode . ' tidak ditemukan.'];
             }
             $oldRec = $store['records'][$idx];
             array_splice($store['records'], $idx, 1);
+
+            $delCandidates = [];
+            $slotKeys = ['docsText', 'quoteFinalDoc'];
+            for ($s = 1; $s <= 8; $s++) $slotKeys[] = 'extraImg' . $s;
+            for ($r = 0; $r <= 8; $r++) $slotKeys[] = 'revGambar' . $r;
+            for ($q = 1; $q <= 8; $q++) $slotKeys[] = 'quoteRev' . $q;
+            foreach ($slotKeys as $sk) {
+                if (!empty($oldRec[$sk]) && is_string($oldRec[$sk])) {
+                    $delCandidates = array_merge($delCandidates, extractHostingUploadFileNamesFromVal($oldRec[$sk]));
+                }
+            }
+            cleanupUnreferencedHostingFilesPhp($uploadDir, $delCandidates, $store['records']);
+
             appendOnlineHistory(
                 $store,
                 $actorUsername,
@@ -1967,6 +2040,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             if (!empty($record['extraImg1'])) {
                 $record['docsText'] = $record['extraImg1'];
+            } elseif ($isSalesSide && in_array(1, $clearedExtraSlots, true)) {
+                $record['docsText'] = !empty($record['customerFolderUrl']) ? $record['customerFolderUrl'] : '-';
             }
 
             $clearedRevSlots = ($updatedBy === 'estimator' && is_array($data['clearedRevSlots'] ?? null))
@@ -1989,6 +2064,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $record['revGambar' . $r] = $val;
             }
 
+            $clearedQuoteSlots = ($updatedBy === 'contract' && is_array($data['clearedQuoteSlots'] ?? null))
+                ? array_map('strval', $data['clearedQuoteSlots'])
+                : [];
             for ($qp = 1; $qp <= 8; $qp++) {
                 $k = 'quoteRev' . $qp;
                 $incomingQ = trim((string)($data[$k] ?? ''));
@@ -1997,7 +2075,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $val = mergeSlotDocEntriesPhp($incomingQ, $newQList);
                 } else {
                     $val = $incomingQ;
-                    if (($val === '' || $updatedBy !== 'contract') && !empty($existing[$k])) {
+                    if ((($val === '' && !in_array($k, $clearedQuoteSlots, true)) || $updatedBy !== 'contract') && !empty($existing[$k])) {
                         $val = $existing[$k];
                     }
                 }
@@ -2009,7 +2087,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $finalDocVal = mergeSlotDocEntriesPhp($incomingFinal, $newFinalList);
             } else {
                 $finalDocVal = $incomingFinal;
-                if (($finalDocVal === '' || $updatedBy !== 'contract') && !empty($existing['quoteFinalDoc'])) {
+                if ((($finalDocVal === '' && !in_array('quoteFinalDoc', $clearedQuoteSlots, true)) || $updatedBy !== 'contract') && !empty($existing['quoteFinalDoc'])) {
                     $finalDocVal = $existing['quoteFinalDoc'];
                 }
             }
@@ -2060,6 +2138,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $store['records'][] = $record;
                 $operation = 'inserted';
+            }
+
+            // Bersihkan file fisik uploads_estimator/ yang telah dihapus user pada edit ini & tidak dipakai baris lain
+            $removedHostingCandidates = [];
+            if (!empty($existing) && is_array($existing)) {
+                $allCheckSlotKeys = ['docsText', 'quoteFinalDoc'];
+                for ($cs = 1; $cs <= 8; $cs++) $allCheckSlotKeys[] = 'extraImg' . $cs;
+                for ($cr = 0; $cr <= 8; $cr++) $allCheckSlotKeys[] = 'revGambar' . $cr;
+                for ($cq = 1; $cq <= 8; $cq++) $allCheckSlotKeys[] = 'quoteRev' . $cq;
+                foreach ($allCheckSlotKeys as $chkK) {
+                    if (!empty($existing[$chkK]) && is_string($existing[$chkK])) {
+                        $oldFns = extractHostingUploadFileNamesFromVal($existing[$chkK]);
+                        $newFns = (!empty($record[$chkK]) && is_string($record[$chkK])) ? extractHostingUploadFileNamesFromVal($record[$chkK]) : [];
+                        foreach ($oldFns as $ofn) {
+                            if (!in_array($ofn, $newFns, true)) {
+                                $removedHostingCandidates[] = $ofn;
+                            }
+                        }
+                    }
+                }
+            }
+            if (!empty($data['removedDocs']) && is_array($data['removedDocs'])) {
+                foreach ($data['removedDocs'] as $rdItem) {
+                    if (is_array($rdItem) && !empty($rdItem['url'])) {
+                        $removedHostingCandidates = array_merge($removedHostingCandidates, extractHostingUploadFileNamesFromVal((string)$rdItem['url']));
+                    }
+                }
+            }
+            if (!empty($removedHostingCandidates)) {
+                cleanupUnreferencedHostingFilesPhp($uploadDir, $removedHostingCandidates, $store['records']);
             }
 
             appendOnlineHistory(

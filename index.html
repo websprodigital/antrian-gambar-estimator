@@ -12829,6 +12829,11 @@
             action: 'delete_row',
             queueCode: item.queueCode || '',
             id: item.id || '',
+            salesName: item.salesName || '',
+            customerName: item.customerName || '',
+            projectName: item.projectName || '',
+            customerFolderUrl: item.customerFolderUrl || '',
+            removedDocs: (typeof collectAllDocsFromRecord === 'function') ? collectAllDocsFromRecord(item) : [],
             actorUsername: actorName,
             actorUserKey: actorKey,
             device: devSummary
@@ -20498,6 +20503,7 @@
         const clientEventId = 'EVT-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
 
         let targetSavedRecord = null;
+        let salesRemovedDocs = [];
         if (editId) {
           let idx = projectDatabase.findIndex(x => x.id === editId);
           if (idx === -1 && queueCode) {
@@ -20553,6 +20559,9 @@
                 clearedSet.delete(sNum);
               } else if (prevSlots[sNum] && String(prevSlots[sNum]).trim() !== '') {
                 clearedSet.add(sNum);
+              }
+              if (prevSlots[sNum] && typeof computeRemovedSlotEntries === 'function') {
+                salesRemovedDocs = salesRemovedDocs.concat(computeRemovedSlotEntries(prevSlots[sNum], keptVal, 'extraImg' + sNum));
               }
             }
             if (clearedSet.size > 0) {
@@ -20674,7 +20683,8 @@
               clientEventId: clientEventId,
               notifyEventType: notifyEventType,
               clearedExtraSlots: clearedForDispatch,
-              keptExtraSlotsMap: keptExtraSlotsMap
+              keptExtraSlotsMap: keptExtraSlotsMap,
+              removedDocs: salesRemovedDocs
             });
           };
           if (!getGoogleScriptUrl() && typeof shouldProbePhpCloudApi === 'function' && shouldProbePhpCloudApi() && typeof ensureCloudApiDetected === 'function') {
@@ -20765,7 +20775,14 @@
           const delBody = JSON.stringify({
             action: 'delete_row',
             queueCode: delQCode,
-            actorUsername: delActor
+            salesName: (deletedItem && deletedItem.salesName) ? deletedItem.salesName : '',
+            customerName: delCust,
+            projectName: delProj,
+            customerFolderUrl: (deletedItem && deletedItem.customerFolderUrl) ? deletedItem.customerFolderUrl : '',
+            removedDocs: (deletedItem && typeof collectAllDocsFromRecord === 'function') ? collectAllDocsFromRecord(deletedItem) : [],
+            actorUsername: delActor,
+            actorUserKey: currentUser ? getProfileStorageKey(currentUser) : '',
+            device: getDeviceSummary()
           });
           Promise.all(delEndpoints.map(ep => {
             try {
@@ -20987,7 +21004,9 @@
         const keptRevSlotsMap = {};
         const clearedRevSlots = [];
         const revFilesToSend = [];
+        let estRemovedDocs = [];
         const prevRevSlots = (window.__estInitialRevSlots && typeof window.__estInitialRevSlots === 'object') ? window.__estInitialRevSlots : {};
+        const revClearedSet = new Set(Array.isArray(projectDatabase[idx]._pendingClearedRevSlots) ? projectDatabase[idx]._pendingClearedRevSlots : []);
 
         for (let i = 0; i <= 8; i++) {
           const existingList = Array.isArray(revExistingEntries[i]) ? revExistingEntries[i].filter(Boolean) : [];
@@ -21001,8 +21020,15 @@
           const pendingList = Array.isArray(revPendingFiles[i]) ? revPendingFiles[i].filter(f => f && (f.base64 || f.rawFile)) : [];
           projectDatabase[idx]['revGambar' + i] = keptLines.concat(pendingList.map(f => f.name)).filter(Boolean).join('\n');
 
+          if (keptRevSlotsMap[i] !== '' || pendingList.length > 0) {
+            revClearedSet.delete(i);
+          }
           if (keptRevSlotsMap[i] === '' && prevRevSlots[i] && String(prevRevSlots[i]).trim() !== '') {
             clearedRevSlots.push(i);
+            if (pendingList.length === 0) revClearedSet.add(i);
+          }
+          if (prevRevSlots[i] && typeof computeRemovedSlotEntries === 'function') {
+            estRemovedDocs = estRemovedDocs.concat(computeRemovedSlotEntries(prevRevSlots[i], keptRevSlotsMap[i], 'revGambar' + i));
           }
 
           pendingList.forEach(fileObj => {
@@ -21020,6 +21046,11 @@
             saveLocalPreviewFile(projectDatabase[idx], 'revGambar' + i, payloadFile);
           });
           revPendingFiles[i] = [];
+        }
+        if (revClearedSet.size > 0) {
+          projectDatabase[idx]._pendingClearedRevSlots = Array.from(revClearedSet);
+        } else {
+          delete projectDatabase[idx]._pendingClearedRevSlots;
         }
         window.__estInitialRevSlots = {};
 
@@ -21076,7 +21107,8 @@
           clientEventId: clientEventId,
           notifyEventType: 'estimator_edit',
           clearedRevSlots: clearedRevSlots,
-          keptRevSlotsMap: keptRevSlotsMap
+          keptRevSlotsMap: keptRevSlotsMap,
+          removedDocs: estRemovedDocs
         });
       } catch (err) {
         console.error('Error during handleEstimatorSubmit:', err);
@@ -21137,12 +21169,17 @@
       document.getElementById('rosaInputQuoteNo').value = (item.quoteNumber && item.quoteNumber !== '-') ? item.quoteNumber : '';
       document.getElementById('rosaInputStatus').value = item.quoteStatus || '';
 
+      window.__rosaInitialQuoteSlots = {};
       for (let i = 1; i <= 8; i++) {
+        const qVal = item['quoteRev' + i] || '';
+        window.__rosaInitialQuoteSlots['quoteRev' + i] = qVal;
         const revEl = document.getElementById('rosaInputRev' + i);
-        if (revEl) revEl.value = item['quoteRev' + i] || '';
+        if (revEl) revEl.value = qVal;
       }
+      const finalQVal = item.quoteFinalDoc || '';
+      window.__rosaInitialQuoteSlots['quoteFinalDoc'] = finalQVal;
       const finalEl = document.getElementById('rosaInputFinalDoc');
-      if (finalEl) finalEl.value = item.quoteFinalDoc || '';
+      if (finalEl) finalEl.value = finalQVal;
 
       document.getElementById('rosaInputNotes').value = (item.quoteNotes && item.quoteNotes !== '-') ? item.quoteNotes : '';
 
@@ -21194,12 +21231,32 @@
         return;
       }
 
+      const prevQuoteSlots = (window.__rosaInitialQuoteSlots && typeof window.__rosaInitialQuoteSlots === 'object') ? window.__rosaInitialQuoteSlots : {};
+      const clearedQuoteSlots = [];
+      let rosaRemovedDocs = [];
+
       projectDatabase[idx].quoteNumber = quoteNoVal;
       projectDatabase[idx].quoteStatus = quoteStatusVal;
       for (let i = 1; i <= 8; i++) {
-        projectDatabase[idx]['quoteRev' + i] = document.getElementById('rosaInputRev' + i)?.value?.trim() || '';
+        const fk = 'quoteRev' + i;
+        const nextVal = document.getElementById('rosaInputRev' + i)?.value?.trim() || '';
+        projectDatabase[idx][fk] = nextVal;
+        if (nextVal === '' && prevQuoteSlots[fk] && String(prevQuoteSlots[fk]).trim() !== '') {
+          clearedQuoteSlots.push(fk);
+        }
+        if (prevQuoteSlots[fk] && typeof computeRemovedSlotEntries === 'function') {
+          rosaRemovedDocs = rosaRemovedDocs.concat(computeRemovedSlotEntries(prevQuoteSlots[fk], nextVal, fk));
+        }
       }
-      projectDatabase[idx].quoteFinalDoc = document.getElementById('rosaInputFinalDoc')?.value?.trim() || '';
+      const nextFinalVal = document.getElementById('rosaInputFinalDoc')?.value?.trim() || '';
+      projectDatabase[idx].quoteFinalDoc = nextFinalVal;
+      if (nextFinalVal === '' && prevQuoteSlots['quoteFinalDoc'] && String(prevQuoteSlots['quoteFinalDoc']).trim() !== '') {
+        clearedQuoteSlots.push('quoteFinalDoc');
+      }
+      if (prevQuoteSlots['quoteFinalDoc'] && typeof computeRemovedSlotEntries === 'function') {
+        rosaRemovedDocs = rosaRemovedDocs.concat(computeRemovedSlotEntries(prevQuoteSlots['quoteFinalDoc'], nextFinalVal, 'quoteFinalDoc'));
+      }
+      window.__rosaInitialQuoteSlots = {};
       const prevQuoteNote = String(projectDatabase[idx].quoteNotes || '').trim();
       const notesRaw = document.getElementById('rosaInputNotes')?.value?.trim() || '';
       const rosaAuthor = (currentUser && currentUser.name) ? currentUser.name : 'Rosa';
@@ -21255,7 +21312,9 @@
       sendRecordToGoogleSpreadsheet(contractRec, false, [], [], quoteFilesToSend, {
         updatedBy: 'contract',
         clientEventId: contractEventId,
-        notifyEventType: 'contract_edit'
+        notifyEventType: 'contract_edit',
+        clearedQuoteSlots: clearedQuoteSlots,
+        removedDocs: rosaRemovedDocs
       });
     }
 
@@ -21893,6 +21952,68 @@
       }
     }
 
+    function computeRemovedSlotEntries(prevRaw, nextRaw, fieldKey) {
+      const prevEntries = (typeof parseSlotDocEntries === 'function') ? parseSlotDocEntries(prevRaw) : [];
+      if (prevEntries.length === 0) return [];
+      const nextEntries = (typeof parseSlotDocEntries === 'function') ? parseSlotDocEntries(nextRaw) : [];
+      const keptUrls = new Set();
+      const keptNames = new Set();
+      const keptDriveIds = new Set();
+      nextEntries.forEach(function(ne) {
+        if (!ne) return;
+        if (ne.url) {
+          keptUrls.add(ne.url.trim());
+          const dId = (typeof extractGoogleDriveFileId === 'function') ? extractGoogleDriveFileId(ne.url) : '';
+          if (dId) keptDriveIds.add(dId);
+        }
+        if (ne.name) keptNames.add(String(ne.name).replace(/\s+/g, ' ').trim().toLowerCase());
+      });
+      const removed = [];
+      prevEntries.forEach(function(pe) {
+        if (!pe) return;
+        const pUrl = pe.url ? pe.url.trim() : '';
+        const pName = pe.name ? String(pe.name).trim() : '';
+        const pNameNorm = pName.replace(/\s+/g, ' ').toLowerCase();
+        const pDriveId = (pUrl && typeof extractGoogleDriveFileId === 'function') ? extractGoogleDriveFileId(pUrl) : '';
+        const stillKept = (pUrl && keptUrls.has(pUrl))
+          || (pDriveId && keptDriveIds.has(pDriveId))
+          || (pNameNorm && keptNames.has(pNameNorm));
+        if (!stillKept && (pName || pUrl || pDriveId)) {
+          removed.push({
+            fieldKey: fieldKey || '',
+            name: pName,
+            url: pUrl,
+            driveId: pDriveId
+          });
+        }
+      });
+      return removed;
+    }
+
+    function collectAllDocsFromRecord(rec) {
+      if (!rec || typeof rec !== 'object' || typeof parseSlotDocEntries !== 'function') return [];
+      const all = [];
+      const keys = [];
+      for (let s = 1; s <= 8; s++) keys.push('extraImg' + s);
+      for (let r = 0; r <= 8; r++) keys.push('revGambar' + r);
+      for (let q = 1; q <= 8; q++) keys.push('quoteRev' + q);
+      keys.push('quoteFinalDoc');
+      keys.forEach(function(k) {
+        const val = rec[k];
+        if (!val) return;
+        parseSlotDocEntries(val).forEach(function(ent) {
+          if (!ent) return;
+          const u = ent.url ? ent.url.trim() : '';
+          const n = ent.name ? String(ent.name).trim() : '';
+          const dId = (u && typeof extractGoogleDriveFileId === 'function') ? extractGoogleDriveFileId(u) : '';
+          if (n || u || dId) {
+            all.push({ fieldKey: k, name: n, url: u, driveId: dId });
+          }
+        });
+      });
+      return all;
+    }
+
     function sendRecordToGoogleSpreadsheet(record, isSilent, uploadedFilesList, revFilesList, quoteFilesList, extraMeta) {
       const gasUrl = getGoogleScriptUrl();
       const noticeText = document.getElementById('salesModalSyncStatusText');
@@ -21928,13 +22049,16 @@
           if (v) dList.push(`Gbr-${i}: ${v}`);
         }
         if (dList.length === 0 && record.imageFile) dList.push('Berkas Proyek');
-        return dList.length > 0 ? dList.join('; ') : (record.driveLink || '-');
+        return dList.length > 0 ? dList.join('; ') : (record.customerFolderUrl || record.driveLink || '-');
       };
 
       const fmtUploadDT = formatDateTimeDMY(record.uploadDateTime || new Date(), '-');
       const fmtDeadline = formatDateDMY(record.requestDeadline, '-') || '-';
       const fmtEstStart = formatDateDMY(record.estimateStartDate, '-') || '-';
       const fmtEstEnd = formatDateDMY(record.estimateEndDate, '-') || '-';
+      const recFolderUrl = (record.customerFolderUrl && record.customerFolderUrl !== '-') ? String(record.customerFolderUrl).trim() : '';
+      const recFolderIdMatch = recFolderUrl ? recFolderUrl.match(/\/folders\/([a-zA-Z0-9_\-]+)/) : null;
+      const recDriveFolderId = (recFolderIdMatch && recFolderIdMatch[1]) ? recFolderIdMatch[1] : '';
 
       const payload = {
         action: 'save_row',
@@ -21949,6 +22073,8 @@
         salesName: record.salesName || '-',
         customerName: record.customerName || '-',
         projectName: record.projectName || '-',
+        customerFolderUrl: recFolderUrl,
+        driveFolderId: recDriveFolderId,
         scopeOfWork: record.scopeOfWork || '-',
         projectMaterial: record.projectMaterial || '-',
         requestDeadline: fmtDeadline,
@@ -22000,7 +22126,12 @@
           : (Array.isArray(record._pendingClearedExtraSlots)
             ? record._pendingClearedExtraSlots.slice()
             : (Array.isArray(record._clearedExtraSlots) ? record._clearedExtraSlots.slice() : [])),
-        clearedRevSlots: (extraMeta && Array.isArray(extraMeta.clearedRevSlots)) ? extraMeta.clearedRevSlots.slice() : [],
+        clearedRevSlots: (extraMeta && Array.isArray(extraMeta.clearedRevSlots))
+          ? extraMeta.clearedRevSlots.slice()
+          : (Array.isArray(record._pendingClearedRevSlots) ? record._pendingClearedRevSlots.slice() : []),
+        clearedQuoteSlots: (extraMeta && Array.isArray(extraMeta.clearedQuoteSlots)) ? extraMeta.clearedQuoteSlots.slice() : [],
+        removedDocs: (extraMeta && Array.isArray(extraMeta.removedDocs)) ? extraMeta.removedDocs.slice() : [],
+        syncDriveFolder: true,
         files: [],
         revFiles: [],
         quoteFiles: [],
@@ -22243,8 +22374,13 @@
               noticeText.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyinkronkan backup ke Google Spreadsheet &amp; Google Drive...';
             }
             try {
+              const gasPendingUploadNames = uploadChunkQueue
+                .filter(entry => entry && entry.item && entry.item.name && entry.item.base64 && (!phpSaveOk || entry.item.base64.length <= 15000000))
+                .map(entry => String(entry.item.name).trim());
               const gasPayload = Object.assign({}, payload, {
-                isNewInsert: phpSaveOk ? false : payload.isNewInsert
+                isNewInsert: phpSaveOk ? false : payload.isNewInsert,
+                syncDriveFolder: true,
+                pendingUploadNames: gasPendingUploadNames
               });
               const gasRes = await postJsonEndpoint(gasUrl, gasPayload);
               gasSaveOk = true;
