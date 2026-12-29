@@ -2826,6 +2826,21 @@
       gap: 1.25rem;
       margin-bottom: 1.35rem;
     }
+    .dashboard-stats-grid-7 .stat-card,
+    .estimator-stats-grid-3 .stat-card {
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .dashboard-stats-grid-7 .stat-card:hover,
+    .estimator-stats-grid-3 .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .dashboard-stats-grid-7 .stat-card.active-filter-card,
+    .estimator-stats-grid-3 .stat-card.active-filter-card {
+      border-color: #20409a;
+      box-shadow: 0 0 0 2px rgba(32, 64, 154, 0.24);
+    }
 
     .badge-estimator-pill {
       font-size: 0.72rem;
@@ -2860,9 +2875,22 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0.18rem 0;
+      padding: 0.22rem 0.38rem;
+      margin: 0 -0.38rem;
+      border-radius: 6px;
       color: var(--text-main);
       font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .est-breakdown-item:hover {
+      background: #eff6ff;
+      color: #1e3a8a;
+    }
+    .est-breakdown-item.active-breakdown-filter {
+      background: #dbeafe;
+      color: #1e3a8a;
+      box-shadow: inset 0 0 0 1px #93c5fd;
     }
 
     .est-breakdown-item strong {
@@ -8571,11 +8599,11 @@
              ================================================================== -->
         <section class="page-tab-pane active" id="pane-dashboard">
 
-          <!-- 7 Metrik Utama Sesuai Instruksi User -->
-          <div class="dashboard-stats-grid-7">
+          <!-- 7 Metrik Utama Sesuai Instruksi User (Bisa Diklik untuk Filter Tabel di Bawahnya) -->
+          <div class="dashboard-stats-grid-7" id="dashboardStatsGrid">
             
             <!-- 1. Upload Sales -->
-            <div class="stat-card card-upload">
+            <div class="stat-card card-upload" id="dashCardUpload" onclick="filterDashboardBySummaryCard('', 'upload')" title="Klik untuk menampilkan semua data Upload Sales">
               <div class="stat-header">
                 <div class="stat-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
@@ -8587,7 +8615,7 @@
             </div>
 
             <!-- 2. Antrian Gambar -->
-            <div class="stat-card card-belum-edit">
+            <div class="stat-card card-belum-edit" id="dashCardAntrian" onclick="filterDashboardBySummaryCard('Masih Antrian Gambar', 'antrian')" title="Klik untuk filter Antrian Gambar">
               <div class="stat-header">
                 <div class="stat-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
@@ -8599,7 +8627,7 @@
             </div>
 
             <!-- 3. Cek Kelengkapan Gambar -->
-            <div class="stat-card card-cek-kelengkapan">
+            <div class="stat-card card-cek-kelengkapan" id="dashCardCek" onclick="filterDashboardBySummaryCard('Cek Kelengkapan Desain', 'cek')" title="Klik untuk filter Cek Kelengkapan Gambar">
               <div class="stat-header">
                 <div class="stat-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
@@ -8611,7 +8639,7 @@
             </div>
 
             <!-- 4. Sedang Desain -->
-            <div class="stat-card card-sedang-edit">
+            <div class="stat-card card-sedang-edit" id="dashCardSedang" onclick="filterDashboardBySummaryCard('Sedang Desain', 'sedang')" title="Klik untuk filter Sedang Desain">
               <div class="stat-header">
                 <div class="stat-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
@@ -8623,7 +8651,7 @@
             </div>
 
             <!-- 5. Revisi Desain -->
-            <div class="stat-card card-revision">
+            <div class="stat-card card-revision" id="dashCardRevisi" onclick="filterDashboardBySummaryCard('Revisi Desain', 'revisi')" title="Klik untuk filter Revisi Desain">
               <div class="stat-header">
                 <div class="stat-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
@@ -8635,7 +8663,7 @@
             </div>
 
             <!-- 6. Desain Selesai -->
-            <div class="stat-card card-finish">
+            <div class="stat-card card-finish" id="dashCardSelesai" onclick="filterDashboardBySummaryCard('Desain Selesai', 'selesai')" title="Klik untuk filter Desain Selesai">
               <div class="stat-header">
                 <div class="stat-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
@@ -8647,7 +8675,7 @@
             </div>
 
             <!-- 7. Admin Kontrak (Data diambil dari Desain Selesai) -->
-            <div class="stat-card card-contract">
+            <div class="stat-card card-contract" id="dashCardContract" onclick="filterDashboardBySummaryCard('Desain Selesai', 'contract')" title="Klik untuk filter data Admin Kontrak (Desain Selesai)">
               <div class="stat-header">
                 <div class="stat-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line></svg>
@@ -8911,11 +8939,11 @@
              ================================================================== -->
         <section class="page-tab-pane" id="pane-bagan-estimator">
           
-          <!-- 3 KOLOM DATA ESTIMATOR SESUAI INSTRUKSI USER: Pak Setiawan, Bayu, Pajal -->
-          <div class="estimator-stats-grid-3">
+          <!-- 3 KOLOM DATA ESTIMATOR SESUAI INSTRUKSI USER: Pak Setiawan, Bayu, Pajal (Bisa Diklik untuk Filter Tabel di Bawahnya) -->
+          <div class="estimator-stats-grid-3" id="estimatorStatsGrid">
             
             <!-- 1. Estimator: Pak Setiawan -->
-            <div class="stat-card card-estimator-setiawan">
+            <div class="stat-card card-estimator-setiawan" id="estCardSetiawan" onclick="filterEstimatorBySummaryCard('Pak Setiawan')" title="Klik untuk menampilkan semua proyek Estimator Pak Setiawan">
               <div class="stat-header">
                 <span style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Nama Estimator</span>
                 <span class="badge-estimator-pill">Estimator</span>
@@ -8925,23 +8953,23 @@
               <div class="stat-value" id="estCountSetiawan" style="font-size: 2.1rem; margin-bottom: 0.85rem; color: #20409a;">0</div>
               <div class="est-status-breakdown-box">
                 <div class="est-breakdown-title">Rinci Status Pengerjaan Desain</div>
-                <div class="est-breakdown-item">
+                <div class="est-breakdown-item" data-est-name="Pak Setiawan" data-est-status="Masih Antrian Gambar" onclick="filterEstimatorByBreakdownStatus(event, 'Pak Setiawan', 'Masih Antrian Gambar')" title="Klik untuk filter Pak Setiawan — Masih Antrian Gambar">
                   <span>Masih Antrian Gambar :</span>
                   <strong id="estBelumSetiawan">0</strong>
                 </div>
-                <div class="est-breakdown-item">
+                <div class="est-breakdown-item" data-est-name="Pak Setiawan" data-est-status="Cek Kelengkapan Desain" onclick="filterEstimatorByBreakdownStatus(event, 'Pak Setiawan', 'Cek Kelengkapan Desain')" title="Klik untuk filter Pak Setiawan — Cek Kelengkapan Desain">
                   <span>Cek Kelengkapan Desain :</span>
                   <strong id="estCekSetiawan" style="color: #0f766e;">0</strong>
                 </div>
-                <div class="est-breakdown-item">
+                <div class="est-breakdown-item" data-est-name="Pak Setiawan" data-est-status="Sedang Desain" onclick="filterEstimatorByBreakdownStatus(event, 'Pak Setiawan', 'Sedang Desain')" title="Klik untuk filter Pak Setiawan — Sedang Desain">
                   <span>Sedang Desain :</span>
                   <strong id="estSedangSetiawan" style="color: #0284c7;">0</strong>
                 </div>
-                <div class="est-breakdown-item">
+                <div class="est-breakdown-item" data-est-name="Pak Setiawan" data-est-status="Revisi Desain" onclick="filterEstimatorByBreakdownStatus(event, 'Pak Setiawan', 'Revisi Desain')" title="Klik untuk filter Pak Setiawan — Revisi Desain">
                   <span>Revisi Desain :</span>
                   <strong id="estRevisiSetiawan" style="color: #dc2626;">0</strong>
                 </div>
-                <div class="est-breakdown-item">
+                <div class="est-breakdown-item" data-est-name="Pak Setiawan" data-est-status="Desain Selesai" onclick="filterEstimatorByBreakdownStatus(event, 'Pak Setiawan', 'Desain Selesai')" title="Klik untuk filter Pak Setiawan — Desain Selesai">
                   <span>Desain Selesai :</span>
                   <strong id="estSelesaiSetiawan" style="color: #16a34a;">0</strong>
                 </div>
@@ -8949,7 +8977,7 @@
             </div>
 
             <!-- 2. Estimator: Bayu -->
-            <div class="stat-card card-estimator-bayu">
+            <div class="stat-card card-estimator-bayu" id="estCardBayu" onclick="filterEstimatorBySummaryCard('Bayu')" title="Klik untuk menampilkan semua proyek Estimator Bayu">
               <div class="stat-header">
                 <span style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Nama Estimator</span>
                 <span class="badge-estimator-pill">Estimator</span>
@@ -8959,23 +8987,23 @@
               <div class="stat-value" id="estCountBayu" style="font-size: 2.1rem; margin-bottom: 0.85rem; color: #0284c7;">0</div>
               <div class="est-status-breakdown-box">
                 <div class="est-breakdown-title">Rinci Status Pengerjaan Desain</div>
-                <div class="est-breakdown-item">
+                <div class="est-breakdown-item" data-est-name="Bayu" data-est-status="Masih Antrian Gambar" onclick="filterEstimatorByBreakdownStatus(event, 'Bayu', 'Masih Antrian Gambar')" title="Klik untuk filter Bayu — Masih Antrian Gambar">
                   <span>Masih Antrian Gambar :</span>
                   <strong id="estBelumBayu">0</strong>
                 </div>
-                <div class="est-breakdown-item">
+                <div class="est-breakdown-item" data-est-name="Bayu" data-est-status="Cek Kelengkapan Desain" onclick="filterEstimatorByBreakdownStatus(event, 'Bayu', 'Cek Kelengkapan Desain')" title="Klik untuk filter Bayu — Cek Kelengkapan Desain">
                   <span>Cek Kelengkapan Desain :</span>
                   <strong id="estCekBayu" style="color: #0f766e;">0</strong>
                 </div>
-                <div class="est-breakdown-item">
+                <div class="est-breakdown-item" data-est-name="Bayu" data-est-status="Sedang Desain" onclick="filterEstimatorByBreakdownStatus(event, 'Bayu', 'Sedang Desain')" title="Klik untuk filter Bayu — Sedang Desain">
                   <span>Sedang Desain :</span>
                   <strong id="estSedangBayu" style="color: #0284c7;">0</strong>
                 </div>
-                <div class="est-breakdown-item">
+                <div class="est-breakdown-item" data-est-name="Bayu" data-est-status="Revisi Desain" onclick="filterEstimatorByBreakdownStatus(event, 'Bayu', 'Revisi Desain')" title="Klik untuk filter Bayu — Revisi Desain">
                   <span>Revisi Desain :</span>
                   <strong id="estRevisiBayu" style="color: #dc2626;">0</strong>
                 </div>
-                <div class="est-breakdown-item">
+                <div class="est-breakdown-item" data-est-name="Bayu" data-est-status="Desain Selesai" onclick="filterEstimatorByBreakdownStatus(event, 'Bayu', 'Desain Selesai')" title="Klik untuk filter Bayu — Desain Selesai">
                   <span>Desain Selesai :</span>
                   <strong id="estSelesaiBayu" style="color: #16a34a;">0</strong>
                 </div>
@@ -8983,7 +9011,7 @@
             </div>
 
             <!-- 3. Estimator: Pajal -->
-            <div class="stat-card card-estimator-pajal">
+            <div class="stat-card card-estimator-pajal" id="estCardPajal" onclick="filterEstimatorBySummaryCard('Pajal')" title="Klik untuk menampilkan semua proyek Estimator Pajal">
               <div class="stat-header">
                 <span style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Nama Estimator</span>
                 <span class="badge-estimator-pill">Estimator</span>
@@ -8993,23 +9021,23 @@
               <div class="stat-value" id="estCountPajal" style="font-size: 2.1rem; margin-bottom: 0.85rem; color: #10b981;">0</div>
               <div class="est-status-breakdown-box">
                 <div class="est-breakdown-title">Rinci Status Pengerjaan Desain</div>
-                <div class="est-breakdown-item">
+                <div class="est-breakdown-item" data-est-name="Pajal" data-est-status="Masih Antrian Gambar" onclick="filterEstimatorByBreakdownStatus(event, 'Pajal', 'Masih Antrian Gambar')" title="Klik untuk filter Pajal — Masih Antrian Gambar">
                   <span>Masih Antrian Gambar :</span>
                   <strong id="estBelumPajal">0</strong>
                 </div>
-                <div class="est-breakdown-item">
+                <div class="est-breakdown-item" data-est-name="Pajal" data-est-status="Cek Kelengkapan Desain" onclick="filterEstimatorByBreakdownStatus(event, 'Pajal', 'Cek Kelengkapan Desain')" title="Klik untuk filter Pajal — Cek Kelengkapan Desain">
                   <span>Cek Kelengkapan Desain :</span>
                   <strong id="estCekPajal" style="color: #0f766e;">0</strong>
                 </div>
-                <div class="est-breakdown-item">
+                <div class="est-breakdown-item" data-est-name="Pajal" data-est-status="Sedang Desain" onclick="filterEstimatorByBreakdownStatus(event, 'Pajal', 'Sedang Desain')" title="Klik untuk filter Pajal — Sedang Desain">
                   <span>Sedang Desain :</span>
                   <strong id="estSedangPajal" style="color: #0284c7;">0</strong>
                 </div>
-                <div class="est-breakdown-item">
+                <div class="est-breakdown-item" data-est-name="Pajal" data-est-status="Revisi Desain" onclick="filterEstimatorByBreakdownStatus(event, 'Pajal', 'Revisi Desain')" title="Klik untuk filter Pajal — Revisi Desain">
                   <span>Revisi Desain :</span>
                   <strong id="estRevisiPajal" style="color: #dc2626;">0</strong>
                 </div>
-                <div class="est-breakdown-item">
+                <div class="est-breakdown-item" data-est-name="Pajal" data-est-status="Desain Selesai" onclick="filterEstimatorByBreakdownStatus(event, 'Pajal', 'Desain Selesai')" title="Klik untuk filter Pajal — Desain Selesai">
                   <span>Desain Selesai :</span>
                   <strong id="estSelesaiPajal" style="color: #16a34a;">0</strong>
                 </div>
@@ -14199,6 +14227,26 @@
       updateEstimatorCards();
     }
 
+    let activeDashboardCardKey = '';
+
+    function filterDashboardBySummaryCard(targetStatus, cardKey) {
+      const sel = document.getElementById('recentFilterStatus');
+      if (!sel) return;
+      const curBucket = sel.value ? getStatusBucket(sel.value) : '';
+      const targetBucket = targetStatus ? getStatusBucket(targetStatus) : '';
+      if (!targetStatus) {
+        sel.value = '';
+        activeDashboardCardKey = '';
+      } else if (curBucket === targetBucket && (!cardKey || !activeDashboardCardKey || activeDashboardCardKey === cardKey)) {
+        sel.value = '';
+        activeDashboardCardKey = '';
+      } else {
+        sel.value = targetStatus;
+        activeDashboardCardKey = cardKey || '';
+      }
+      applyDashboardUnifiedFilter();
+    }
+
     function updateDashboardView() {
       const baseData = getAccessibleDatabase();
       const isSalesUser = currentUser && currentUser.role === 'sales';
@@ -14208,33 +14256,36 @@
       const fCustomer = document.getElementById('recentFilterCustomer')?.value || '';
       const fProject = document.getElementById('recentFilterProject')?.value || '';
 
-      let filteredData = baseData;
+      let baseFilteredData = baseData;
       if (fSales && fSales.trim() !== '') {
-        filteredData = filteredData.filter(d => isSalesNameMatch(d.salesName, fSales));
+        baseFilteredData = baseFilteredData.filter(d => isSalesNameMatch(d.salesName, fSales));
       }
 
       if (fCustomer.trim() || fProject.trim()) {
-        filteredData = filteredData.filter(item => matchesCustomerAndProjectFilter(item, fCustomer, fProject));
+        baseFilteredData = baseFilteredData.filter(item => matchesCustomerAndProjectFilter(item, fCustomer, fProject));
       }
 
       // Filter Pilih Tanggal Dashboard
       const fDate = document.getElementById('dashFilterDate')?.value || '';
       if (fDate) {
-        filteredData = filteredData.filter(item => matchesSingleDate(item, fDate));
+        baseFilteredData = baseFilteredData.filter(item => matchesSingleDate(item, fDate));
       }
 
-      // Filter Status Pengerjaan (Mengikuti filter di bawah Aktivitas Proyek agar data keseluruhan ikut terfilter)
+      // Filter Status Pengerjaan untuk list tabel di bawahnya
+      let filteredData = baseFilteredData;
       if (fStatus && fStatus.trim() !== '') {
-        filteredData = filteredData.filter(item => getStatusBucket(item.status) === getStatusBucket(fStatus));
+        filteredData = baseFilteredData.filter(item => getStatusBucket(item.status) === getStatusBucket(fStatus));
+      } else {
+        activeDashboardCardKey = '';
       }
 
-      // Hitung 7 Metrik Utama Dashboard (Termasuk Cek Kelengkapan Gambar)
-      const totalUpload = filteredData.length;
-      const totalBelumEdit = filteredData.filter(d => getStatusBucket(d.status) === 'antrian').length;
-      const totalCekKelengkapan = filteredData.filter(d => getStatusBucket(d.status) === 'cek_kelengkapan').length;
-      const totalSedangEdit = filteredData.filter(d => getStatusBucket(d.status) === 'sedang_desain').length;
-      const totalRevisi = filteredData.filter(d => getStatusBucket(d.status) === 'revisi_desain').length;
-      const totalFinish = filteredData.filter(d => getStatusBucket(d.status) === 'desain_selesai').length;
+      // Hitung 7 Metrik Utama Dashboard (Tetap menampilkan angka lengkap sesuai Sales/Tanggal/Customer/Proyek saat kartu diklik)
+      const totalUpload = baseFilteredData.length;
+      const totalBelumEdit = baseFilteredData.filter(d => getStatusBucket(d.status) === 'antrian').length;
+      const totalCekKelengkapan = baseFilteredData.filter(d => getStatusBucket(d.status) === 'cek_kelengkapan').length;
+      const totalSedangEdit = baseFilteredData.filter(d => getStatusBucket(d.status) === 'sedang_desain').length;
+      const totalRevisi = baseFilteredData.filter(d => getStatusBucket(d.status) === 'revisi_desain').length;
+      const totalFinish = baseFilteredData.filter(d => getStatusBucket(d.status) === 'desain_selesai').length;
       const totalContract = totalFinish;
 
       document.getElementById('countUploadSales').textContent = totalUpload;
@@ -14246,6 +14297,25 @@
       document.getElementById('countRevisiGambar').textContent = totalRevisi;
       document.getElementById('countFinishSelesai').textContent = totalFinish;
       document.getElementById('countPenawaranTerbit').textContent = totalContract;
+
+      // Sorot kartu rekap yang sedang aktif memfilter tabel di bawahnya
+      const activeBucket = fStatus ? getStatusBucket(fStatus) : '';
+      if (activeBucket !== 'desain_selesai' && activeDashboardCardKey === 'contract') {
+        activeDashboardCardKey = '';
+      }
+      const dashCardsMap = [
+        { id: 'dashCardUpload', active: false },
+        { id: 'dashCardAntrian', active: activeBucket === 'antrian' },
+        { id: 'dashCardCek', active: activeBucket === 'cek_kelengkapan' },
+        { id: 'dashCardSedang', active: activeBucket === 'sedang_desain' },
+        { id: 'dashCardRevisi', active: activeBucket === 'revisi_desain' },
+        { id: 'dashCardSelesai', active: activeBucket === 'desain_selesai' && activeDashboardCardKey !== 'contract' },
+        { id: 'dashCardContract', active: activeBucket === 'desain_selesai' && activeDashboardCardKey === 'contract' }
+      ];
+      dashCardsMap.forEach(function(c) {
+        const el = document.getElementById(c.id);
+        if (el) el.classList.toggle('active-filter-card', Boolean(c.active));
+      });
 
       const activeSalesLabel = fSales || 'Semua Sales';
       const salesSuffix = ` (${activeSalesLabel})`;
@@ -14348,6 +14418,7 @@
         salesEl.value = (currentUser && currentUser.role === 'sales') ? (currentUser.salesName || '') : '';
       }
       if (statEl) statEl.value = '';
+      activeDashboardCardKey = '';
       currentDashboardSales = (currentUser && currentUser.role === 'sales') ? (currentUser.salesName || '') : '';
       closeAllFilterComboDropdowns();
       syncFilterDatePlaceholderStates();
@@ -17260,13 +17331,61 @@
       }
     }
 
-    // Pembaruan Metrik 3 Estimator (Pak Setiawan, Bayu, Pajal)
+    function filterEstimatorBySummaryCard(targetEstName) {
+      const estSel = document.getElementById('filterEstimatorName');
+      const statusSel = document.getElementById('filterEstimatorStatus');
+      if (!estSel) return;
+      const curEst = (estSel.value || '').trim().toLowerCase();
+      const targetLow = (targetEstName || '').trim().toLowerCase();
+      const curStatus = statusSel ? (statusSel.value || '').trim() : '';
+
+      if (curEst === targetLow && !curStatus) {
+        estSel.value = '';
+      } else {
+        estSel.value = targetEstName || '';
+        if (statusSel) statusSel.value = '';
+      }
+      renderAllTables();
+    }
+
+    function filterEstimatorByBreakdownStatus(ev, targetEstName, targetStatus) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      const estSel = document.getElementById('filterEstimatorName');
+      const statusSel = document.getElementById('filterEstimatorStatus');
+      if (!estSel || !statusSel) return;
+
+      const curEst = (estSel.value || '').trim().toLowerCase();
+      const targetLow = (targetEstName || '').trim().toLowerCase();
+      const curBucket = statusSel.value ? getStatusBucket(statusSel.value) : '';
+      const targetBucket = targetStatus ? getStatusBucket(targetStatus) : '';
+
+      if (curEst === targetLow && curBucket === targetBucket) {
+        statusSel.value = '';
+      } else {
+        estSel.value = targetEstName || '';
+        statusSel.value = targetStatus || '';
+      }
+      renderAllTables();
+    }
+
+    // Pembaruan Metrik 3 Estimator (Pak Setiawan, Bayu, Pajal) + Sorot Kartu / Rinci Status Aktif
     function updateEstimatorCards() {
       let baseData = getAccessibleDatabase();
-      if (currentUser && currentUser.role === 'sales' && currentUser.salesName) {
-        baseData = baseData.filter(d => isSalesNameMatch(d.salesName, currentUser.salesName));
-      } else if (currentDashboardSales && currentDashboardSales.trim() !== '') {
-        baseData = baseData.filter(d => isSalesNameMatch(d.salesName, currentDashboardSales));
+      const isSalesUser = currentUser && currentUser.role === 'sales';
+      const lockedSalesName = (isSalesUser && currentUser.salesName) ? currentUser.salesName : '';
+      const fEstSales = lockedSalesName || (document.getElementById('filterEstimatorSales')?.value || '');
+      const fEstDate = document.getElementById('filterEstimatorDate')?.value || '';
+      const fEstCustomer = document.getElementById('filterEstimatorCustomer')?.value || '';
+      const fEstProject = document.getElementById('filterEstimatorProject')?.value || '';
+
+      if (fEstSales && fEstSales.trim() !== '') {
+        baseData = baseData.filter(d => isSalesNameMatch(d.salesName, fEstSales));
+      }
+      if (fEstDate) {
+        baseData = baseData.filter(item => matchesSingleDate(item, fEstDate));
+      }
+      if (fEstCustomer.trim() || fEstProject.trim()) {
+        baseData = baseData.filter(item => matchesCustomerAndProjectFilter(item, fEstCustomer, fEstProject));
       }
 
       function matchesEst(item, targetKey) {
@@ -17281,10 +17400,14 @@
         return false;
       }
 
+      const activeEstVal = (document.getElementById('filterEstimatorName')?.value || '').trim().toLowerCase();
+      const activeEstStatus = document.getElementById('filterEstimatorStatus')?.value || '';
+      const activeEstBucket = activeEstStatus ? getStatusBucket(activeEstStatus) : '';
+
       const estimators = [
-        { key: 'setiawan', countId: 'estCountSetiawan', belumId: 'estBelumSetiawan', cekId: 'estCekSetiawan', sedangId: 'estSedangSetiawan', revisiId: 'estRevisiSetiawan', selesaiId: 'estSelesaiSetiawan' },
-        { key: 'bayu', countId: 'estCountBayu', belumId: 'estBelumBayu', cekId: 'estCekBayu', sedangId: 'estSedangBayu', revisiId: 'estRevisiBayu', selesaiId: 'estSelesaiBayu' },
-        { key: 'pajal', countId: 'estCountPajal', belumId: 'estBelumPajal', cekId: 'estCekPajal', sedangId: 'estSedangPajal', revisiId: 'estRevisiPajal', selesaiId: 'estSelesaiPajal' }
+        { key: 'setiawan', fullName: 'pak setiawan', cardId: 'estCardSetiawan', countId: 'estCountSetiawan', belumId: 'estBelumSetiawan', cekId: 'estCekSetiawan', sedangId: 'estSedangSetiawan', revisiId: 'estRevisiSetiawan', selesaiId: 'estSelesaiSetiawan' },
+        { key: 'bayu', fullName: 'bayu', cardId: 'estCardBayu', countId: 'estCountBayu', belumId: 'estBelumBayu', cekId: 'estCekBayu', sedangId: 'estSedangBayu', revisiId: 'estRevisiBayu', selesaiId: 'estSelesaiBayu' },
+        { key: 'pajal', fullName: 'pajal', cardId: 'estCardPajal', countId: 'estCountPajal', belumId: 'estBelumPajal', cekId: 'estCekPajal', sedangId: 'estSedangPajal', revisiId: 'estRevisiPajal', selesaiId: 'estSelesaiPajal' }
       ];
 
       estimators.forEach(est => {
@@ -17308,6 +17431,16 @@
         if (elRevisi) elRevisi.textContent = revisi;
         const elSelesai = document.getElementById(est.selesaiId);
         if (elSelesai) elSelesai.textContent = selesai;
+
+        const cardEl = document.getElementById(est.cardId);
+        const isCardActive = Boolean(activeEstVal && (activeEstVal === est.fullName || activeEstVal.includes(est.key)));
+        if (cardEl) {
+          cardEl.classList.toggle('active-filter-card', isCardActive);
+          cardEl.querySelectorAll('.est-breakdown-item[data-est-status]').forEach(function(rowEl) {
+            const rBucket = getStatusBucket(rowEl.getAttribute('data-est-status') || '');
+            rowEl.classList.toggle('active-breakdown-filter', Boolean(isCardActive && activeEstBucket && rBucket === activeEstBucket));
+          });
+        }
       });
     }
 
@@ -17357,11 +17490,15 @@
       const fEstCustomer = document.getElementById('filterEstimatorCustomer')?.value || '';
       const fEstProject = document.getElementById('filterEstimatorProject')?.value || '';
 
+      const fEstLow = fEstName.trim().toLowerCase();
       const estimatorList = baseData.filter(item => {
         const mSearch = matchesSearch(item);
-        const mEst = !fEstName || (item.estimatorName && (
-          item.estimatorName === fEstName ||
-          (fEstName.includes('Setiawan') && item.estimatorName.includes('Setiawan'))
+        const itemEstLow = (item.estimatorName || '').trim().toLowerCase();
+        const mEst = !fEstLow || (itemEstLow && (
+          itemEstLow === fEstLow ||
+          (fEstLow.includes('setiawan') && itemEstLow.includes('setiawan')) ||
+          (fEstLow.includes('bayu') && itemEstLow.includes('bayu')) ||
+          (fEstLow.includes('pajal') && itemEstLow.includes('pajal'))
         ));
         const mSales = !fEstSales || isSalesNameMatch(item.salesName, fEstSales);
         const mDate = matchesSingleDate(item, fEstDate);
