@@ -2,7 +2,7 @@
 // Mendukung Instalasi PWA (Windows & Android), Web Push (VAPID), Periodic Background Sync, Background Sync, dan OS Sound/Vibration
 const SW_DB_NAME = 'EstimatorSwNotifStore_v1';
 const SW_STORE_NAME = 'kv';
-const SW_CACHE_NAME = 'estimator-pwa-shell-v16';
+const SW_CACHE_NAME = 'estimator-pwa-shell-v17';
 const NOTIF_ICON_URL = 'app-icon-192.png?v=20261216_5';
 const NOTIF_BADGE_URL = 'notif-badge-a.png?v=20261216_5';
 
@@ -199,7 +199,8 @@ self.addEventListener('install', function(event) {
         './app-icon-192.png?v=20261216_5',
         './app-icon-512.png?v=20261216_5',
         './notif-badge-a.png?v=20261216_5',
-        './logo.png'
+        './logo.png',
+        './kop-aps-brand.png?v=20261230_1'
       ]);
     } catch (e) {}
     await self.skipWaiting();
